@@ -2,7 +2,7 @@
 
 **Projeto:** IF Esportes — Plataforma de Esportes e Gestão Atlética do IFAL Campus Maceió
 **Disciplina:** Projeto Integrador em Sistemas de Informação
-**Versão:** 1.0 · 04/11/2026
+**Versão:** 2.0 · 27/11/2026
 **Base:** TAP v1.1 (set/2026) + leitura do escopo + protótipo de alta fidelidade
 
 > Este documento **não substitui o TAP**: ele refina o que já está lá, mantendo a numeração original (RF-01 a RF-09, RNF-01 a RNF-05 e RN-01 a RN-06) para preservar a rastreabilidade. Requisitos novos aparecem marcados como **sugeridos** e só entram no escopo após aprovação da equipe e do orientador.
@@ -79,6 +79,7 @@ Legenda de prioridade (MoSCoW): **M** = Must (MVP), **S** = Should, **C** = Coul
 | RF-04.5 | Lançar e homologar resultados | M | Resultado homologado não pode ser editado sem justificativa registrada em log | 15 |
 | RF-04.6 | Calcular classificação automaticamente | S | Pontos, saldo e critérios de desempate atualizados após homologação | 06 |
 | RF-04.7 | Publicar regulamento e documentos | S | Anexos disponíveis para download na página do torneio | 05, 06 |
+| RF-04.8 | Convidar e agendar amistosos com atléticas externas | C | Convite registrado e jogo externo aparece no calendário de torneios | 05, 06 |
 
 **Regras associadas:** RN-03, RN-05, RN-06.
 
@@ -128,12 +129,47 @@ Legenda de prioridade (MoSCoW): **M** = Must (MVP), **S** = Should, **C** = Coul
 | RF-09.2 | Filtros combináveis | M | Estado dos filtros visível e limpável | 02, 05, 07 |
 | RF-09.3 | Ordenação de resultados | C | Por relevância, data, nome e vagas | 02, 05 |
 
+### RF-11 — Registro de presença e frequência
+
+| Código | Requisito | Prioridade | Critério de aceitação | Telas |
+|---|---|---|---|---|
+| RF-11.1 | Check-in de presença por treino | M | Atleta confirma presença a partir de minutos antes do treino, com registro datado | 19 |
+| RF-11.2 | Registro de presença pelo professor | M | Professor/coordenação marca presente/falta por sessão, sem planilhas externas | 19 |
+| RF-11.3 | Justificativa de falta | S | Atleta anexa justificativa; falta justificada não conta para o desligamento | 19 |
+| RF-11.4 | Alerta e desligamento por frequência abaixo do mínimo | M | Abaixo de 75%, alerta; mantendo-se, desliga e libera a vaga para a fila | 10, 11, 19 |
+
+**Regras associadas:** RN-01, RN-07.
+
+### RF-13 — Gestão de espaços e reservas
+
+| Código | Requisito | Prioridade | Critério de aceitação | Telas |
+|---|---|---|---|---|
+| RF-13.1 | Cadastrar espaços esportivos | S | Espaço com nome, tipo, capacidade e responsável | 20 |
+| RF-13.2 | Exibir disponibilidade e reservas de espaços | S | Grade semanal com horários livres/ocupados e conflito com aulas sinalizado | 20 |
+| RF-13.3 | Reservar espaço para treino/evento | S | Reserva evita sobreposição e informa conflito com a grade acadêmica | 20 |
+
+**Regras associadas:** RN-06.
+
+### RF-14 — Loja e estoque da atlética
+
+| Código | Requisito | Prioridade | Critério de aceitação | Telas |
+|---|---|---|---|---|
+| RF-14.1 | Controlar estoque de itens da atlética | C | Item com nome, preço, quantidade e alerta de estoque baixo | 21 |
+| RF-14.2 | Registrar encomendas coletivas | C | Formulário registra quantidade e personalização (nome/número em camisas) | 21 |
+| RF-14.3 | Controlar materiais esportivos | C | Material com responsável e status (disponível/emprestado) | 21 |
+
+### RF-15 — Gamificação e engajamento
+
+| Código | Requisito | Prioridade | Critério de aceitação | Telas |
+|---|---|---|---|---|
+| RF-15.1 | Ranking de atividades físicas | C | Pontuação por atividade registrada e ranking mensal visível ao atleta | 10, 12 |
+| RF-15.2 | Conquistas digitais | C | Medalhas/conquistas virtuais por marcos, exibidas no passaporte | 12 |
+
 ### Requisitos sugeridos para a próxima revisão do TAP
 
 | Código | Requisito | Prioridade | Justificativa |
 |---|---|---|---|
 | RF-10 | Notificações transacionais e central de avisos | S | OTP, confirmação de inscrição, promoção da fila e resultado homologado |
-| RF-11 | Registro de presença/check-in por turma | S | Sustenta a frequência exibida no passaporte e a RN de 75% |
 | RF-12 | Auditoria de ações administrativas | S | Já prevista na EAP e na RN-03; precisa de tela e exportação próprias |
 
 ---
@@ -167,7 +203,7 @@ Legenda de prioridade (MoSCoW): **M** = Must (MVP), **S** = Should, **C** = Coul
 | RN-04 | Unicidade documental e vínculo acadêmico | CPF único; e-mail institucional validado por OTP; matrícula/SIAPE obrigatória; permissões elevadas separadas |
 | RN-05 | Criação de atlética e permissões | Atlética só é criada/aprovada por Administrador/Coordenação; representantes são associados depois |
 | RN-06 | Disponibilidade dos dados | Alterações homologadas refletem em até 5 s nas telas de modalidades, torneios e perfil |
-| RN-07 (sugerida) | Frequência mínima | 75% de presença para certificado e permanência na turma; abaixo disso, alerta e revisão da coordenação |
+| RN-07 | Frequência mínima de 75% | Abaixo de 75%: alerta ao atleta; mantendo-se, desligamento automático e liberação da vaga para o próximo da fila, com notificação |
 | RN-08 (sugerida) | Vínculo esportivo único | Um atleta por equipe e por modalidade em cada torneio; limite de 8 a 14 atletas por equipe |
 
 ---
@@ -233,17 +269,23 @@ Cenário: cadastro com e-mail institucional
 
 ## 6. Priorização e MVP
 
-**Must (MVP até a entrega):** RF-01.1–01.4, RF-02.1–02.3, RF-03.1–03.4, RF-04.1–04.5, RF-05.1–05.4, RF-06.1–06.3, RF-07.1–07.2, RF-08.1, RF-09.1–09.2.
+**Must (MVP até a entrega):** RF-01.1–01.4, RF-02.1–02.3, RF-03.1–03.4, RF-04.1–04.5, RF-05.1–05.4, RF-06.1–06.3, RF-07.1–07.2, RF-08.1, RF-09.1–09.2, RF-11.1, RF-11.2, RF-11.4.
 
-**Should:** RF-01.5, RF-02.4–02.5, RF-03.5–03.6, RF-04.6–04.7, RF-05.5, RF-06.4–06.5, RF-07.3–07.4, RF-08.2–08.3, RF-09.3, RF-10, RF-11.
+**Should:** RF-01.5, RF-02.4–02.5, RF-03.5–03.6, RF-04.6–04.7, RF-05.5, RF-06.4–06.5, RF-07.3–07.4, RF-08.2–08.3, RF-09.3, RF-10, RF-11.3, RF-13.1–13.3.
 
-**Could:** RF-03.7, RF-05.6, RF-12.
+**Could:** RF-03.7, RF-04.8, RF-05.6, RF-12, RF-14.1–14.3, RF-15.1–15.2.
 
 **Won't neste semestre:** venda de ingressos, transmissão ao vivo, aplicativo nativo, integração com catraca física.
 
 ---
 
 ## 7. Matriz de rastreabilidade
+
+> **Fonte única de rastreabilidade:** esta matriz também é mantida, de forma navegável e interativa,
+> na galeria (`/galeria` → seção “Matriz de rastreabilidade”), alimentada pelo arquivo
+> `src/data/rastreabilidade.ts`. Nesse arquivo cada tela declara os requisitos (RF/RN) que atende, as
+> perguntas de entrevista que a informaram e as tarefas de validação que a cobrem. Ao alterar um
+> requisito aqui, reflita a mudança nesse arquivo — e vice-versa.
 
 | Requisito | Telas | Casos de uso | Regras |
 |---|---|---|---|
@@ -256,10 +298,18 @@ Cenário: cadastro com e-mail institucional
 | RF-07 | 16, 18 | Emitir relatórios | RN-06 |
 | RF-08 | 18 | Exportar dados | RN-03 |
 | RF-09 | 02, 05, 07 | Buscar e filtrar | — |
+| RF-11 | 10, 11, 19 | Registrar presença / acompanhar frequência | RN-01, RN-07 |
+| RF-13 | 20 | Gerenciar espaços e reservas | RN-06 |
+| RF-14 | 21 | Gerenciar loja e estoque | — |
+| RF-15 | 10, 12 | Acompanhar ranking e conquistas | — |
 
 ---
 
 ## 8. Roteiro de entrevistas
+
+> **Entrevista realizada:** a conversa com a presidente da Atlética Overclock (Letícia) já foi conduzida e os
+> requisitos extraídos estão consolidados em `docs/rf-aluna/requisitos-extraidos.md`. Os novos RF-11, RF-13, RF-14
+> e RF-15 desta versão vêm dessa entrevista.
 
 ### Coordenação de Esportes (30–40 min)
 

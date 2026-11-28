@@ -2,12 +2,24 @@
 
 **Plataforma de Esportes e Gestão Atlética do IFAL Campus Maceió** — protótipo acadêmico do Projeto Integrador em Sistemas de Informação.
 
-> **Nome provisório.** A marca está centralizada em [`src/config/brand.ts`](src/config/brand.ts); trocar o nome não exige alterar as telas.
-
 ![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/Tailwind-3.4-06B6D4?logo=tailwindcss&logoColor=white)
+
+![Home do IF Esportes](docs/prints/home.png)
+
+*Home do protótipo em 1440 px: hero, destaque de torneio ao vivo e indicadores do campus.*
+
+---
+
+## Repositório
+
+- **GitHub:** [RaphaelPhillipe07/IF-Esportes](https://github.com/RaphaelPhillipe07/IF-Esportes)
+- **Site publicado:** [raphaelphillipe07.github.io/IF-Esportes](https://raphaelphillipe07.github.io/IF-Esportes/)
+- **Branches:** `main` (estável, publicada no GitHub Pages) e `feat/telas` (entrega das telas e rastreabilidade).
+
+Processo completo — branches, commits, PR, CI/CD, issues e qualidade — em [`docs/04-repositorio-e-processo.md`](docs/04-repositorio-e-processo.md).
 
 ---
 
@@ -26,15 +38,15 @@ Uma plataforma web responsiva para centralizar modalidades, turmas, inscrições
 
 | Entrega | Situação |
 |---|---|
-| 18 telas de alta fidelidade | ✅ prontas |
-| 8 wireframes de referência (SVG) | ✅ prontos · versão final no Figma |
-| Galeria navegável | ✅ pronta |
+| 21 telas de alta fidelidade | ✅ prontas |
+| 8 wireframes de referência (SVG) | ✅ prontos · consultáveis na galeria |
+| Galeria navegável + matriz de rastreabilidade | ✅ pronta · entrega oficial das telas |
+| 58 RF aprovados mapeados em tela | ✅ 58/58 atendidos |
 | Requisitos refinados | ✅ documentados |
-| Guia do Figma | ✅ documentado |
-| Exportação PNG | ⏳ aguardando aprovação das telas |
+| CI + deploy no GitHub Pages | ✅ ativos (`.github/workflows/`) |
 | Backend/API | ⏳ próxima etapa |
 
-O preview atual está em `http://localhost:4173` após `npm run build && npm run preview`. Para desenvolvimento, use `http://localhost:5173`.
+Publicado em `https://raphaelphillipe07.github.io/IF-Esportes/` (deploy automático a cada push na `main`). Em desenvolvimento, `npm run dev` serve `http://localhost:5173`; o build de produção roda em `http://localhost:4173/IF-Esportes/` após `npm run build && npm run preview`. A entrega das telas fica em `/galeria`.
 
 ---
 
@@ -45,7 +57,6 @@ O preview atual está em `http://localhost:4173` após `npm run build && npm run
 - **React Router 7**
 - **Lucide React** para ícones
 - **Fontes variáveis** Archivo (display) e Inter (texto), via `@fontsource-variable`
-- **Playwright** para a exportação futura em PNG
 
 ---
 
@@ -71,23 +82,8 @@ npm run preview
 | `npm run build` | Typecheck + build de produção em `dist/` (com `404.html` para o Pages) |
 | `npm run preview` | Serve o build em `http://localhost:4173/IF-Esportes/` |
 | `npm run typecheck` | Verificação de tipos |
-| `npm run export:figma` | Exporta PNGs para o Figma (requer navegador do Playwright) |
 | `python scripts/generate-wireframes.py` | Regenera os 8 SVGs de referência dos wireframes |
-
-### Deploy no GitHub Pages
-
-O build de produção usa `base: '/IF-Esportes/'` (definido em `vite.config.ts`), porque o site fica em
-`https://<usuario>.github.io/IF-Esportes/`.
-
-1. Em **Settings → Pages → Source**, selecione **GitHub Actions**.
-2. Faça push na `main`: o workflow `.github/workflows/deploy-pages.yml` builda e publica `dist/`.
-3. Se o repositório tiver outro nome (ou for um domínio próprio / `<usuario>.github.io`), ajuste
-   `PAGES_BASE` em `vite.config.ts` — o valor precisa bater com o caminho público do site.
-
-O script de build gera `dist/404.html` (fallback das rotas do React Router) e `dist/.nojekyll`.
-
 ---
-
 ## Telas
 
 | # | Tela | Rota |
@@ -110,8 +106,11 @@ O script de build gera `dist/404.html` (fallback das rotas do React Router) e `d
 | 16 | Painel administrativo | `/admin` |
 | 17 | Modalidades e turmas | `/admin/modalidades` |
 | 18 | Relatórios e auditoria | `/admin/relatorios` |
+| 19 | Presença e faltas | `/app/presenca` |
+| 20 | Espaços e reservas | `/admin/espacos` |
+| 21 | Loja e estoque | `/gestao/loja` |
 
-Galeria com todas as telas: `/galeria`.
+Galeria com todas as telas: `/galeria`. Essa galeria é a **entrega oficial das telas** — cada card abre a tela real e navegável no próprio app, com badges de evidência (requisitos · entrevistas · validação) e uma **matriz de rastreabilidade interativa**, tudo alimentado pela fonte única `src/data/rastreabilidade.ts`.
 
 ---
 
@@ -120,8 +119,8 @@ Galeria com todas as telas: `/galeria`.
 - [Requisitos refinados](docs/01-requisitos.md) — RF, RNF, RN, histórias, Gherkin, matriz e roteiro de entrevistas.
 - [Inspiração e design](docs/02-inspiracao-design.md) — sites para referência e decisões visuais.
 - [Marca e logo](docs/03-marca-e-logo.md) — nome, posicionamento, conceito e prompts de logo.
-- [Repositório e processo](docs/04-repositorio-e-processo.md) — branches, CI, issues, deploy e qualidade.
-- [Guia do Figma](docs/05-guia-figma.md) — importação, estrutura, protótipo e texto para o TAP.
+- [Repositório e processo](docs/04-repositorio-e-processo.md) — repositório, branches, CI/CD, deploy, issues e qualidade.
+- [Validação com usuários](docs/validacao/README.md) — ficha de sessão e roteiro de testes.
 - [Créditos das imagens](docs/creditos-imagens.md).
 
 ---
@@ -132,17 +131,20 @@ Galeria com todas as telas: `/galeria`.
 src/
   components/   # UI, marca, cards, gráficos, bracket
   config/       # brand.ts
-  data/         # tipos e dados de demonstração
+  data/         # tipos, dados de demonstração e rastreabilidade.ts
   layouts/      # público, auth e app shell
   lib/          # utilidades
-  screens/      # 18 telas
+  screens/      # 21 telas
   App.tsx
   index.css
   main.tsx
 design/
   tokens.json
-  wireframes/
+  wireframes/   # 8 SVGs de referência
 docs/
+  prints/       # capturas usadas na documentação
+  validacao/    # ficha de sessão e roteiro de testes
+.github/        # CI, deploy do Pages e template de PR
 public/
 scripts/
 ```
@@ -161,13 +163,13 @@ scripts/
 
 ## Próximos passos
 
-1. Revisar as 18 telas com a equipe e a coordenação.
-2. Ajustar o que for apontado na validação.
-3. Exportar os PNGs e montar o arquivo do Figma.
-4. Criar o repositório no GitHub e configurar o CI.
-5. Modelar o MER e iniciar o backend.
-6. Substituir os dados mockados pela API.
-7. Testes E2E e homologação.
+1. Revisar as 21 telas com a equipe e a coordenação pela galeria (`/galeria`).
+2. Ajustar o que for apontado na validação (ver `docs/validacao/`).
+3. Publicar o link da galeria no TAP.
+4. Modelar o MER e iniciar o backend.
+5. Substituir os dados mockados pela API.
+6. Adicionar lint, testes unitários e E2E no CI.
+7. Homologação e apresentação.
 
 ---
 
