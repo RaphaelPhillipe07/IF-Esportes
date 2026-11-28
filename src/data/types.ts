@@ -135,3 +135,53 @@ export type BracketRound = {
   nome: string
   partidas: BracketMatch[]
 }
+
+export type PresencaStatus = 'presente' | 'falta' | 'justificada'
+
+export type Presenca = {
+  id: string
+  modalidade: string
+  data: string
+  status: PresencaStatus
+  registradoPor: string
+}
+
+export type RankingAtividade = {
+  pos: number
+  nome: string
+  modalidade: string
+  pontos: number
+  sequencia: number
+  voce?: boolean
+}
+
+export type EspacoStatus = 'livre' | 'ocupado' | 'reservado'
+
+export type Espaco = {
+  id: string
+  nome: string
+  tipo: string
+  capacidade: number
+  responsavel: string
+  status: EspacoStatus
+  horarios: string
+  conflitoAula?: boolean
+}
+
+export type ProdutoAtletica = {
+  id: string
+  nome: string
+  preco: string
+  estoque: number
+  minimo: number
+  categoria: string
+}
+
+export type Encomenda = {
+  id: string
+  item: string
+  quantidade: number
+  personalizacao?: string
+  prazo: string
+  status: 'Aberta' | 'Fechada' | 'Entregue'
+}

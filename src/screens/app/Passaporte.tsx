@@ -14,7 +14,7 @@ import {
   Star,
   Trophy,
 } from 'lucide-react'
-import { atleta, inscricoes } from '@/data/mock'
+import { atleta, inscricoes, rankingAtividades } from '@/data/mock'
 import { asset } from '@/lib/assets'
 import { cn } from '@/lib/cn'
 import { Badge, Button, ButtonLink, Card, PageHeader, Progress } from '@/components/ui'
@@ -363,6 +363,33 @@ export function Passaporte() {
                     <p className="text-[11px] font-semibold text-ink-800">{item.titulo}</p>
                     <p className="text-[10px] text-ink-400">{item.descricao}</p>
                   </div>
+                </div>
+              ))}
+            </div>
+          </Card>
+
+          <Card className="p-5">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-[15px] font-bold text-ink-950">Ranking de atividades</h2>
+              <Trophy className="h-4 w-4 text-amber-500" aria-hidden />
+            </div>
+            <div className="mt-3 space-y-2">
+              {rankingAtividades.slice(0, 3).map((item) => (
+                <div
+                  key={item.nome}
+                  className={`flex items-center gap-2.5 rounded-xl p-2 ${item.voce ? 'bg-brand-50 ring-1 ring-brand-200' : 'bg-ink-50/70'}`}
+                >
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-[10px] font-bold text-ink-700 shadow-sm tabular">
+                    {item.pos}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[11px] font-medium text-ink-800">
+                      {item.nome}
+                      {item.voce ? <span className="text-brand-700"> (você)</span> : null}
+                    </p>
+                    <p className="text-[10px] text-ink-400">{item.modalidade}</p>
+                  </div>
+                  <span className="text-[11px] font-bold text-ink-800 tabular">{item.pontos}</span>
                 </div>
               ))}
             </div>

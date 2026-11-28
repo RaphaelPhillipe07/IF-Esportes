@@ -16,11 +16,14 @@ import { Verificar } from '@/screens/public/Verificar'
 import { DashboardAluno } from '@/screens/app/DashboardAluno'
 import { MinhasInscricoes } from '@/screens/app/MinhasInscricoes'
 import { Passaporte } from '@/screens/app/Passaporte'
+import { Presenca } from '@/screens/app/Presenca'
 import { PainelAtletica } from '@/screens/gestao/PainelAtletica'
 import { Equipes } from '@/screens/gestao/Equipes'
 import { GestaoTorneio } from '@/screens/gestao/GestaoTorneio'
+import { Loja } from '@/screens/gestao/Loja'
 import { PainelAdmin } from '@/screens/admin/PainelAdmin'
 import { ModalidadesAdmin } from '@/screens/admin/ModalidadesAdmin'
+import { Espacos } from '@/screens/admin/Espacos'
 import { Relatorios } from '@/screens/admin/Relatorios'
 import { Galeria } from '@/screens/Galeria'
 import { NotFound } from '@/screens/NotFound'
@@ -86,17 +89,20 @@ export default function App() {
           <Route path="app" element={<DashboardAluno />} />
           <Route path="app/inscricoes" element={<MinhasInscricoes />} />
           <Route path="app/atleta" element={<Passaporte />} />
+          <Route path="app/presenca" element={<Presenca />} />
         </Route>
 
         <Route element={<AppShell role="atletica" />}>
           <Route path="gestao" element={<PainelAtletica />} />
           <Route path="gestao/equipes" element={<Equipes />} />
+          <Route path="gestao/loja" element={<Loja />} />
           <Route path="gestao/torneios/:slug" element={<GestaoTorneio />} />
         </Route>
 
         <Route element={<AppShell role="admin" />}>
           <Route path="admin" element={<PainelAdmin />} />
           <Route path="admin/modalidades" element={<ModalidadesAdmin />} />
+          <Route path="admin/espacos" element={<Espacos />} />
           <Route path="admin/relatorios" element={<Relatorios />} />
         </Route>
 

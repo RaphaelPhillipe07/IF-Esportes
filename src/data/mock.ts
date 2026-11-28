@@ -1,11 +1,16 @@
 import type {
   AtletaEquipe,
   BracketRound,
+  Encomenda,
   Equipe,
+  Espaco,
   Inscricao,
   LogAuditoria,
   Modalidade,
   Noticia,
+  Presenca,
+  ProdutoAtletica,
+  RankingAtividade,
   Torneio,
 } from './types'
 
@@ -759,3 +764,42 @@ export const proximosJogos = [
 ]
 
 export const noticiasDestaque = noticias.slice(0, 3)
+
+export const presencas: Presenca[] = [
+  { id: 'p-1', modalidade: 'Natação · Turma A', data: '04/11 · 07h00', status: 'presente', registradoPor: 'Profa. Marina Souza' },
+  { id: 'p-2', modalidade: 'Voleibol · Turma A', data: '03/11 · 17h00', status: 'presente', registradoPor: 'Profa. Ana Beatriz' },
+  { id: 'p-3', modalidade: 'Natação · Turma A', data: '30/10 · 07h00', status: 'justificada', registradoPor: 'Atestado anexado' },
+  { id: 'p-4', modalidade: 'Atletismo · Turma A', data: '28/10 · 06h30', status: 'presente', registradoPor: 'Prof. Éder Lima' },
+  { id: 'p-5', modalidade: 'Natação · Turma A', data: '27/10 · 07h00', status: 'falta', registradoPor: 'Sem registro' },
+]
+
+export const rankingAtividades: RankingAtividade[] = [
+  { pos: 1, nome: 'João Pedro Alves', modalidade: 'Futsal', pontos: 1280, sequencia: 21 },
+  { pos: 2, nome: 'Marina Cavalcante', modalidade: 'Natação', pontos: 1145, sequencia: 17, voce: true },
+  { pos: 3, nome: 'Beatriz Lima', modalidade: 'Voleibol', pontos: 1090, sequencia: 14 },
+  { pos: 4, nome: 'Rafael Nunes', modalidade: 'Handebol', pontos: 1025, sequencia: 12 },
+  { pos: 5, nome: 'Clara Nogueira', modalidade: 'Voleibol', pontos: 980, sequencia: 10 },
+]
+
+export const espacos: Espaco[] = [
+  { id: 'esp-1', nome: 'Ginásio Poliesportivo', tipo: 'Quadra coberta', capacidade: 120, responsavel: 'Coordenação de Esportes', status: 'ocupado', horarios: '19h00 – 21h00' },
+  { id: 'esp-2', nome: 'Quadra Coberta', tipo: 'Quadra', capacidade: 60, responsavel: 'Coordenação de Esportes', status: 'reservado', horarios: '17h00 – 19h00', conflitoAula: true },
+  { id: 'esp-3', nome: 'Piscina do Campus', tipo: 'Piscina', capacidade: 40, responsavel: 'Coordenação de Esportes', status: 'ocupado', horarios: '07h00 – 08h00 · 18h00 – 19h00' },
+  { id: 'esp-4', nome: 'Pista do Campus', tipo: 'Pista de atletismo', capacidade: 80, responsavel: 'Coordenação de Esportes', status: 'livre', horarios: '06h30 – 07h30' },
+  { id: 'esp-5', nome: 'Sala de Lutas', tipo: 'Sala', capacidade: 30, responsavel: 'Coordenação de Esportes', status: 'livre', horarios: '20h00 – 21h30' },
+  { id: 'esp-6', nome: 'Quadra de Areia', tipo: 'Quadra de areia', capacidade: 40, responsavel: 'Coordenação de Esportes', status: 'reservado', horarios: '08h00 – 10h00' },
+]
+
+export const produtosAtletica: ProdutoAtletica[] = [
+  { id: 'pr-1', nome: 'Camisa de jogo (jogador)', preco: 'R$ 89,90', estoque: 24, minimo: 10, categoria: 'Camisas' },
+  { id: 'pr-2', nome: 'Camisa de goleiro', preco: 'R$ 99,90', estoque: 6, minimo: 8, categoria: 'Camisas' },
+  { id: 'pr-3', nome: 'Camisa casual', preco: 'R$ 79,90', estoque: 18, minimo: 10, categoria: 'Camisas' },
+  { id: 'pr-4', nome: 'Caneca da atlética', preco: 'R$ 29,90', estoque: 42, minimo: 15, categoria: 'Acessórios' },
+  { id: 'pr-5', nome: 'Tirante', preco: 'R$ 19,90', estoque: 35, minimo: 10, categoria: 'Acessórios' },
+]
+
+export const encomendasAtletica: Encomenda[] = [
+  { id: 'enc-1', item: 'Camisa de jogo', quantidade: 18, personalizacao: 'Nome + número nas costas', prazo: '20/12', status: 'Aberta' },
+  { id: 'enc-2', item: 'Caneca da atlética', quantidade: 12, prazo: '28/11', status: 'Fechada' },
+  { id: 'enc-3', item: 'Camisa casual', quantidade: 9, personalizacao: 'Estampa Overclock', prazo: '05/12', status: 'Entregue' },
+]
