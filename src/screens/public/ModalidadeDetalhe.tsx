@@ -205,7 +205,7 @@ export function ModalidadeDetalhe() {
         </div>
 
         <aside className="space-y-4">
-          <Card className="p-5 lg:sticky lg:top-24">
+          <Card className="p-5">
             <div className="flex items-center justify-between">
               <p className="text-[12px] font-semibold text-ink-900">Inscrição 2026.2</p>
               <StatusBadge status={modalidade.status} />

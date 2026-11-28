@@ -270,7 +270,7 @@ export function Inscricao() {
         </Card>
 
         <aside className="space-y-4">
-          <Card className="overflow-hidden lg:sticky lg:top-24">
+          <Card className="overflow-hidden">
             <SportArt sport={modalidade.sport} image={modalidade.imagem} className="h-32">
               <div className="flex h-full flex-col justify-end p-4">
                 <div className="flex items-center gap-2">

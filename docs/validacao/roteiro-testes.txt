@@ -1,7 +1,7 @@
 IF ESPORTES — ROTEIRO PROVISÓRIO DE TESTES DAS TELAS
 =====================================================
 Guia provisório para validação do protótipo.
-Gerado em: 04/11/2026
+Gerado em: 04/11/2026 · Atualizado em: 28/11/2026 (21 telas)
 Projeto: Plataforma de Esportes e Gestão Atlética do IFAL Campus Maceió
 
 COMO TESTAR
@@ -62,11 +62,13 @@ O que testar:
 10  Dashboard do aluno          /app
 11  Minhas inscrições           /app/inscricoes
 12  Passaporte esportivo        /app/atleta
+19  Presença e faltas           /app/presenca
 
 O que testar:
 10  Dashboard — próximo treino, modalidades ativas, avisos, atalhos.
 11  Minhas inscrições — status, frequência, FILA DE ESPERA, cancelamento e confirmação.
 12  Passaporte — linha do tempo, medalhas, histórico, frequência.
+19  Presença — check-in do treino, chamada e alerta de frequência mínima.
 
 
 4. ATLÉTICA
@@ -75,11 +77,13 @@ O que testar:
 13  Painel da atlética          /gestao
 14  Equipes e atletas           /gestao/equipes
 15  Gestão de torneio           /gestao/torneios/jogos-internos-2026
+21  Loja e estoque              /gestao/loja
 
 O que testar:
 13  Painel — indicadores, homologações (aprovar/recusar), próximos jogos.
 14  Equipes — troca de equipe, elenco, frequência, vínculos.
 15  Gestão de torneio — chaves, LANÇAMENTO DE RESULTADO, inscrições, configurações.
+21  Loja — estoque de camisas, canecas e materiais, encomendas e alerta de estoque baixo.
 
 
 5. COORDENAÇÃO / ADMIN
@@ -88,16 +92,18 @@ O que testar:
 16  Painel administrativo       /admin
 17  Modalidades e turmas        /admin/modalidades
 18  Relatórios e auditoria      /admin/relatorios
+20  Espaços e reservas          /admin/espacos
 
 O que testar:
 16  Painel — indicadores, ocupação, homologações, saúde do sistema.
 17  Modalidades e turmas — catálogo, capacidade, abertura de turma, ocupação.
 18  Relatórios — gráficos, EXPORTAÇÃO CSV/PDF, log de ações.
+20  Espaços — disponibilidade de quadras, horários e conflito com aulas.
 
 
 EXTRAS
 ------
-Galeria  — /galeria            -> atalhos para as 18 telas e os 8 wireframes.
+Galeria  — /galeria            -> atalhos para as 21 telas e os 8 wireframes.
 404      — /rota-inexistente   -> página de erro e caminho de volta.
 
 
@@ -137,7 +143,7 @@ Extraído de docs/01-requisitos.md (v1.0 · 04/11/2026).
 Numeração original do TAP preservada: RF-01 a RF-09, RNF-01 a RNF-12.
 Legenda de prioridade (MoSCoW): M = Must (MVP) · S = Should ·
 C = Could · W = Won't neste semestre.
-A coluna "Telas" refere-se à numeração deste roteiro (01 a 18).
+A coluna "Telas" refere-se à numeração deste roteiro (01 a 21).
 
 
 A. REQUISITOS FUNCIONAIS (RF)
