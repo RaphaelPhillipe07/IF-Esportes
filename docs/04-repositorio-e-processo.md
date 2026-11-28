@@ -1,45 +1,77 @@
 # Repositório, processo e qualidade
 
-**Projeto:** IF Esportes · **Repositório sugerido:** `if-esportes` ou `plataforma-esportes-ifal`
-**Versão:** 1.0 · 04/11/2026
+**Projeto:** IF Esportes · **Repositório:** [`RaphaelPhillipe07/IF-Esportes`](https://github.com/RaphaelPhillipe07/IF-Esportes)
+**Site publicado:** [`raphaelphillipe07.github.io/IF-Esportes`](https://raphaelphillipe07.github.io/IF-Esportes/)
+**Versão:** 2.0 · 28/11/2026
 
 ---
 
-## 1. Estrutura atual do repositório
+## 1. Estado atual do repositório
+
+| Item | Situação |
+|---|---|
+| Repositório remoto | `origin` → `https://github.com/RaphaelPhillipe07/IF-Esportes.git` |
+| Branch estável | `main` — publicada automaticamente no GitHub Pages |
+| Branch de trabalho | `feat/telas` — entrega das telas e da matriz de rastreabilidade |
+| Entrega atual | 21 telas navegáveis, 8 wireframes SVG, 58 RF aprovados (58/58 com tela) |
+| CI | `.github/workflows/ci.yml` (typecheck + build + artefato) |
+| Deploy | `.github/workflows/deploy-pages.yml` (push na `main` → GitHub Pages) |
+| Template de PR | `.github/pull_request_template.md` |
+
+O protótipo é 100% front-end com dados de demonstração (`src/data/mock.ts`). Backend/API é a próxima etapa.
+
+---
+
+## 2. Estrutura do repositório
 
 ```text
-if-esportes/
-├─ docs/                    # requisitos, design, marca, processo e guia do Figma
+IF-Esportes/
+├─ .github/
+│  ├─ workflows/
+│  │  ├─ ci.yml                    # typecheck + build + artefato
+│  │  └─ deploy-pages.yml          # deploy no GitHub Pages (push na main)
+│  └─ pull_request_template.md
 ├─ design/
-│  ├─ tokens.json           # tokens para Tokens Studio / Figma Variables
-│  ├─ wireframes/           # 8 SVGs de referência para os wireframes do Figma
-│  └─ exports/              # PNGs gerados para o Figma (quando aprovado)
+│  ├─ tokens.json                  # tokens de design usados pelo app
+│  └─ wireframes/                  # 8 SVGs de referência exibidos na galeria
+├─ docs/
+│  ├─ 01-requisitos.md             # RF, RNF, RN, histórias, Gherkin, matriz
+│  ├─ 02-inspiracao-design.md      # referências e decisões visuais
+│  ├─ 03-marca-e-logo.md           # nome, posicionamento e logo
+│  ├─ 04-repositorio-e-processo.md # este documento
+│  ├─ creditos-imagens.md
+│  ├─ prints/                      # capturas usadas na documentação (README)
+│  └─ validacao/                   # ficha de sessão + roteiro de testes
 ├─ public/
-│  ├─ images/               # fotos de demonstração
-│  ├─ wireframes/           # cópia dos SVGs servida pelo preview
+│  ├─ images/                      # fotos de demonstração
+│  ├─ wireframes/                  # cópia dos SVGs servida pelo preview
 │  ├─ logo-if-esportes.svg
 │  ├─ logo-if-esportes-dark.svg
 │  ├─ app-icon.svg
 │  └─ favicon.svg
 ├─ scripts/
-│  ├─ generate-wireframes.py
-│  └─ export-figma.mjs
+│  ├─ generate-wireframes.py       # regenera os 8 SVGs de referência
+│  └─ pages-postbuild.mjs          # gera dist/404.html e dist/.nojekyll
 ├─ src/
-│  ├─ components/           # UI, marca, cards, gráficos, bracket
-│  ├─ config/brand.ts       # nome, tagline e instituição
-│  ├─ data/                 # tipos e dados de demonstração
-│  ├─ layouts/              # público, autenticação e app shell
-│  ├─ lib/                  # utilitários (cn, datas, percentuais)
-│  ├─ screens/              # 18 telas
+│  ├─ components/                  # UI, marca, cards, gráficos, bracket
+│  ├─ config/brand.ts              # nome, tagline e instituição
+│  ├─ data/
+│  │  ├─ mock.ts                   # dados de demonstração
+│  │  ├─ types.ts
+│  │  └─ rastreabilidade.ts        # fonte única: telas ↔ RF/RN ↔ entrevistas ↔ validação
+│  ├─ layouts/                     # público, autenticação e app shell
+│  ├─ lib/                         # utilitários (cn, percentuais, assets)
+│  ├─ screens/                     # 21 telas + Galeria + NotFound
 │  ├─ App.tsx
 │  ├─ index.css
 │  └─ main.tsx
-├─ .github/                 # CI, PR template e issues
+├─ .env.example
 ├─ index.html
 ├─ package.json
 ├─ tailwind.config.js
 ├─ tsconfig.json
-└─ vite.config.ts
+├─ vite.config.ts
+└─ README.md
 ```
 
 Quando o backend entrar, a estrutura pode evoluir para monorepo:
@@ -56,33 +88,31 @@ infra/        # docker, migrations, seeds
 
 ---
 
-## 2. Criando o repositório
+## 3. Clonando e rodando
 
 ```bash
-git init
-git add .
-git commit -m "chore: estrutura inicial do protótipo IF Esportes"
-git branch -M main
-git remote add origin https://github.com/<usuario>/if-esportes.git
-git push -u origin main
+git clone https://github.com/RaphaelPhillipe07/IF-Esportes.git
+cd IF-Esportes
+npm ci
+npm run dev      # http://localhost:5173
 ```
 
-No GitHub:
-
-1. Crie o repositório **privado** durante a disciplina e torne público na entrega, se o orientador permitir.
-2. Adicione a descrição: “Plataforma de Esportes e Gestão Atlética do IFAL Campus Maceió — protótipo acadêmico”.
-3. Ative **Issues**, **Projects** e **Discussions** (opcional).
-4. Em **Settings → Branches**, proteja `main`: exija PR e status checks.
-5. Em **Settings → Actions**, permita os workflows do repositório.
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | Servidor de desenvolvimento em `http://localhost:5173` |
+| `npm run build` | Typecheck + build de produção em `dist/` + `404.html`/`.nojekyll` |
+| `npm run preview` | Serve o build em `http://localhost:4173/IF-Esportes/` |
+| `npm run typecheck` | Verificação de tipos (`tsc --noEmit`) |
+| `python scripts/generate-wireframes.py` | Regenera os 8 SVGs de referência |
 
 ---
 
-## 3. Branches e commits
+## 4. Branches e commits
 
-| Branch | Uso |
+| Branch | Estado / uso |
 |---|---|
-| `main` | Versão estável, sempre buildando |
-| `develop` | Integração contínua (opcional para equipe pequena) |
+| `main` | Versão estável; todo push dispara o deploy do Pages |
+| `feat/telas` | Trabalho atual (galeria, rastreabilidade e ajustes de telas) |
 | `feat/RF-03-inscricao` | Nova funcionalidade ligada a um RF |
 | `fix/fila-espera-posicao` | Correção |
 | `docs/requisitos-v1` | Documentação |
@@ -106,40 +136,46 @@ chore(ci): adiciona build de produção
 - Commits pequenos e com mensagem no imperativo.
 - Sempre rebase/merge com `main` antes de abrir o PR.
 - Nunca commitar `.env`, senhas, tokens ou dados reais de alunos.
+- Mudou tela ou requisito? Atualize `src/data/rastreabilidade.ts` e a galeria.
 
 ---
 
-## 4. Template de PR
+## 5. Template de PR
+
+Arquivo: `.github/pull_request_template.md`.
 
 ```markdown
 ## O que muda
+
 - ...
 
 ## Requisitos atendidos
-- RF-03.1, RN-01, RN-02
+
+- RF-..., RN-...
 
 ## Como testar
+
 1. `npm install`
 2. `npm run dev`
-3. Acessar `/modalidades/natacao/inscricao`
+3. Acessar a rota...
 
 ## Checklist
-- [ ] Typecheck e build passam
-- [ ] Testei em 360 px e 1440 px
-- [ ] Contraste e foco conferidos
-- [ ] Atualizei a documentação/Figma, se necessário
-- [ ] Não incluí dados pessoais ou segredos
-```
 
-O arquivo está em `.github/pull_request_template.md`.
+- [ ] `npm run typecheck` e `npm run build` passam
+- [ ] Testei em 360 px e 1440 px
+- [ ] Contraste, foco e navegação por teclado conferidos
+- [ ] Atualizei documentação e galeria de telas, se necessário
+- [ ] Não incluí dados pessoais, segredos ou `.env`
+- [ ] O PR tem uma única intenção e está ligado a uma issue
+```
 
 ---
 
-## 5. Issues, labels e milestones
+## 6. Issues, labels e milestones
 
 **Labels sugeridas:**
 
-`tipo: feat`, `tipo: fix`, `tipo: docs`, `tipo: design`, `tipo: teste`, `area: auth`, `area: modalidades`, `area: torneios`, `area: perfil`, `area: admin`, `prioridade: alta`, `prioridade: média`, `prioridade: baixa`, `status: bloqueado`, `bom primeireiro-issue`.
+`tipo: feat`, `tipo: fix`, `tipo: docs`, `tipo: design`, `tipo: teste`, `area: auth`, `area: modalidades`, `area: torneios`, `area: perfil`, `area: admin`, `prioridade: alta`, `prioridade: média`, `prioridade: baixa`, `status: bloqueado`, `bom primeira-issue`.
 
 **Milestones:**
 
@@ -153,39 +189,53 @@ O arquivo está em `.github/pull_request_template.md`.
 
 ---
 
-## 6. CI/CD
+## 7. CI/CD
 
-Workflow em `.github/workflows/ci.yml`:
+### Integração contínua — `.github/workflows/ci.yml`
 
-- instala dependências com `npm ci`;
-- roda `npm run typecheck`;
-- roda `npm run build`;
-- publica o `dist` como artefato.
+Dispara em push para `main`/`develop` e em pull requests:
 
-Quando o backend existir, acrescente:
+1. `npm ci`
+2. `npm run typecheck`
+3. `npm run build`
+4. publica `dist/` como artefato (retenção de 7 dias)
 
-- `npm test` (Vitest/Jest) e cobertura;
+### Deploy — `.github/workflows/deploy-pages.yml`
+
+Dispara em push para `main` e por `workflow_dispatch`:
+
+1. `npm ci`
+2. `npm run build` (com `base: '/IF-Esportes/'`)
+3. `actions/configure-pages`
+4. `actions/upload-pages-artifact` (`dist/`)
+5. `actions/deploy-pages`
+
+O `npm run build` roda `scripts/pages-postbuild.mjs`, que gera `dist/404.html` (fallback das rotas do React Router) e `dist/.nojekyll`.
+
+**Configuração no GitHub:**
+
+1. **Settings → Pages → Source:** *GitHub Actions*.
+2. **Settings → Branches:** proteja `main` exigindo PR + status check do CI.
+3. Se o repositório mudar de nome, ajuste `PAGES_BASE` em `vite.config.ts`.
+
+Quando o backend existir, acrescente ao CI:
+
+- `npm test` (Vitest) e cobertura;
 - `npx playwright test` para E2E;
 - lint (ESLint) e formatação (Prettier);
 - análise de segurança (CodeQL) e Dependabot.
 
-**Deploy gratuito sugerido:**
-
-| Camada | Opção |
-|---|---|
-| Frontend | Vercel, Netlify ou Cloudflare Pages |
-| API | Render, Fly.io ou Railway |
-| Banco | Neon, Supabase ou Railway Postgres |
-| Monitoramento | UptimeRobot + logs do provedor |
-| Preview de PR | Deploy automático do provedor |
-
-Configure `VITE_API_URL` no ambiente de preview e produção.
-
 ---
 
-## 7. Variáveis de ambiente
+## 8. Ambientes e variáveis
 
-Crie `.env.example` (nunca o `.env` real):
+| Ambiente | URL |
+|---|---|
+| Desenvolvimento | `http://localhost:5173` |
+| Preview do build | `http://localhost:4173/IF-Esportes/` |
+| Produção | `https://raphaelphillipe07.github.io/IF-Esportes/` |
+
+Crie `.env` a partir de `.env.example` (nunca commite o `.env` real):
 
 ```env
 VITE_API_URL=http://localhost:3000/api
@@ -204,7 +254,21 @@ SMTP_PASS=troque
 
 ---
 
-## 8. Testes e qualidade
+## 9. Processo de entrega das telas
+
+A entrega das telas é feita **dentro do próprio app**, na rota `/galeria`:
+
+- **Fonte única:** `src/data/rastreabilidade.ts` liga cada tela aos requisitos (RF/RN), às entrevistas que a informaram e às tarefas de validação que a cobrem.
+- **Card de tela:** abre a tela real e navegável e exibe as evidências (requisitos, entrevistas, validações).
+- **Matriz de rastreabilidade:** clique em um RF e a página rola até o card da tela correspondente, destacando as telas que o atendem.
+- **Wireframes:** os 8 SVGs de `public/wireframes/` são exibidos na própria galeria.
+- **Prints para documentação:** ficam em `docs/prints/` (o `README` usa `docs/prints/home.png`).
+
+Regra prática: toda alteração de tela ou de requisito passa por `rastreabilidade.ts` no mesmo PR.
+
+---
+
+## 10. Testes e qualidade
 
 | Camada | Ferramenta sugerida | O que cobrir |
 |---|---|---|
@@ -220,16 +284,16 @@ SMTP_PASS=troque
 **Definition of Done:**
 
 - [ ] Requisito e critério de aceitação atendidos.
-- [ ] Typecheck, build e testes passando.
+- [ ] `npm run typecheck` e `npm run build` passando.
 - [ ] Responsivo em 360 px e 1440 px.
 - [ ] Acessibilidade básica conferida.
-- [ ] Documentação/Figma atualizados.
+- [ ] Documentação e galeria de telas atualizadas.
 - [ ] PR revisado por outro integrante.
 - [ ] Sem dados reais ou segredos no commit.
 
 ---
 
-## 9. Segurança e LGPD
+## 11. Segurança e LGPD
 
 - Senhas com Argon2id ou BCrypt; nunca armazenar texto puro.
 - JWT com expiração curta e refresh token; rotas administrativas protegidas por papel.
@@ -243,20 +307,20 @@ SMTP_PASS=troque
 
 ---
 
-## 10. Roadmap sugerido (2026.2)
+## 12. Roadmap 2026.2
 
-| Período | Entrega |
-|---|---|
-| Set | TAP, escopo, requisitos iniciais |
-| Out | Protótipo e wireframes; setup do repositório; modelagem do banco |
-| Out–Nov | Sprint 1: modalidades, turmas, inscrição e fila |
-| Nov | Sprint 2: torneios, chaves, resultados e classificação |
-| Nov | Sprint 3: passaporte, frequência e relatórios |
-| Dez | QA, testes de carga, homologação, manuais e apresentação |
+| Período | Entrega | Situação |
+|---|---|---|
+| Set | TAP, escopo, requisitos iniciais | ✅ |
+| Out | Protótipo e wireframes; repositório; CI | ✅ |
+| Out–Nov | 21 telas de alta fidelidade + galeria com rastreabilidade | ✅ |
+| Nov | Deploy no GitHub Pages | ✅ |
+| Nov–Dez | VALIDAÇÃO dos fluxos e ajustes apontados | 🔄 |
+| Dez | MER, backend, QA e apresentação | ⏳ |
 
 ---
 
-## 11. Licença e créditos
+## 13. Licença e créditos
 
 - Código: **MIT** (ou outra licença aprovada pela equipe).
 - Documentação e design: **CC BY-NC-SA 4.0** para uso acadêmico.
@@ -265,12 +329,13 @@ SMTP_PASS=troque
 
 ---
 
-## 12. Próximos passos técnicos
+## 14. Próximos passos técnicos
 
-1. Criar o repositório e subir este protótipo.
-2. Adicionar ESLint + Prettier + Vitest.
-3. Modelar o MER e criar as migrations.
-4. Implementar autenticação com OTP e RBAC.
-5. Trocar os dados mockados por uma API real.
-6. Adicionar testes E2E dos fluxos críticos.
-7. Configurar deploy de preview e backup.
+1. Revisar as 21 telas com a equipe e a coordenação pela galeria.
+2. Registrar a validação em `docs/validacao/` e aplicar os ajustes.
+3. Merge de `feat/telas` na `main` para publicar a entrega no Pages.
+4. Adicionar ESLint + Prettier + Vitest ao CI.
+5. Modelar o MER e criar as migrations.
+6. Implementar autenticação com OTP e RBAC.
+7. Trocar os dados mockados por uma API real.
+8. Adicionar testes E2E dos fluxos críticos e configurar backup.

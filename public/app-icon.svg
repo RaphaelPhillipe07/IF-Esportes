@@ -1,6 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512" role="img" aria-label="IF Esportes">
-  <rect width="64" height="64" rx="16" fill="#0A4B2C"/>
-  <path d="M17 18h6.4v28H17z" fill="#FFFFFF"/>
-  <path d="M29 18h14.6v5.6h-8.2v5.2h7.1v5.6h-7.1V46H29z" fill="#FFFFFF"/>
-  <circle cx="50" cy="16" r="4.4" fill="#C6F135"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="IF Esportes">
+  <title>IF Esportes — ícone do aplicativo</title>
+  <rect x="28" y="28" width="456" height="456" rx="112" fill="#0A4B2C"/>
+  <g fill="#FFFFFF">
+    <!-- I geométrico inclinado -->
+    <path d="M137 178h66l-47 194h-66z"/>
+    <!-- F esportivo, com hastes inclinadas e terminais retos -->
+    <path d="M251 178h163l-15 61H303l-10 43h83l-15 59h-82l-17 72h-67z"/>
+  </g>
+  <circle cx="397" cy="119" r="23" fill="#C6F135"/>
 </svg>

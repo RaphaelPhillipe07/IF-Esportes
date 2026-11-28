@@ -175,4 +175,4 @@ export const brand = {
 - [ ] Contraste do ponto lima sobre o verde conferido.
 - [ ] Arquivos SVG e PNG exportados com fundo transparente.
 - [ ] Uso da marca do IFAL autorizado no contexto acadêmico.
-- [ ] Nome e logo consistentes no TAP, no Figma, no GitHub e no protótipo.
+- [ ] Nome e logo consistentes no TAP, na galeria de telas, no GitHub e no protótipo.

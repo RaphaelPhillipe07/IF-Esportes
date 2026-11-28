@@ -317,11 +317,11 @@ Escala aplicada:
 
 ## 3. Tokens e arquivos
 
-- Tokens de design: [`design/tokens.json`](../design/tokens.json) — importável no Tokens Studio.
+- Tokens de design: [`design/tokens.json`](../design/tokens.json) — fonte dos tokens usados pelo app.
 - Componentes React: `src/components/ui.tsx`, `src/components/cards.tsx`, `src/components/charts.tsx`, `src/components/Bracket.tsx`.
 - Marca: `src/components/Brand.tsx` e `src/config/brand.ts`.
 - Wireframes: `design/wireframes/*.svg`.
-- Guia de importação no Figma: [`docs/05-guia-figma.md`](./05-guia-figma.md).
+- Entrega das telas: [`docs/04-repositorio-e-processo.md`](./04-repositorio-e-processo.md) (seção 9) e a galeria `/galeria` do próprio app, que é o índice oficial.
 
 ## 4. Checklist de revisão de design
 

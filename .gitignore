@@ -11,8 +11,7 @@ dist-ssr
 !.env.example
 *.local
 
-# Exportações geradas (PNG para o Figma e relatórios de teste)
-design/exports
+# Saídas geradas e relatórios de teste
 playwright-report
 test-results
 coverage
