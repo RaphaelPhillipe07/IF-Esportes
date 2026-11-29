@@ -1,7 +1,7 @@
-import type { Turma } from '../../generated/prisma/client.js'
+import type { Prisma, Turma } from '../../generated/prisma/client.js'
 import { registrarLog } from '../../lib/auditoria.js'
 import { AppError, naoEncontrado } from '../../lib/erros.js'
-import { descreverDias, descreverHorario, horariosConflitam } from '../../lib/horario.js'
+import { descreverDias, descreverHorario, horariosConflitam, type FaixaHorario } from '../../lib/horario.js'
 import { prisma } from '../../lib/prisma.js'
 import {
   contarOcupacao,
@@ -111,6 +111,37 @@ function gerarCodigoTurma(slug: string, nome: string) {
   return `${slug.slice(0, 3)}-${sufixo}`
 }
 
+type Cliente = Prisma.TransactionClient | typeof prisma
+
+/**
+ * RF-02.4 — o mesmo local não pode ter duas turmas ativas no mesmo dia e
+ * horário no semestre. Na edição, `ignorarId` tira a própria turma da busca.
+ */
+async function verificarConflitoDeEspaco(
+  db: Cliente,
+  faixa: FaixaHorario & { local: string; semestre: string },
+  ignorarId?: string,
+) {
+  const mesmoLocal = await db.turma.findMany({
+    where: {
+      ativa: true,
+      semestre: faixa.semestre,
+      local: { equals: faixa.local, mode: 'insensitive' },
+      ...(ignorarId ? { id: { not: ignorarId } } : {}),
+    },
+    include: { modalidade: true },
+  })
+  const choque = mesmoLocal.find((outra) => horariosConflitam(outra, faixa))
+  if (choque) {
+    throw new AppError(
+      409,
+      'CONFLITO_DE_ESPACO',
+      `Horário já ocupado em ${faixa.local} por ${choque.modalidade.nome} · ${choque.nome} (${descreverDias(choque.dias)}, ${descreverHorario(choque.horaInicio, choque.horaFim)}).`,
+      { horaInicio: ['Horário indisponível neste local.'] },
+    )
+  }
+}
+
 /**
  * Cadastro de turma (somente ADMIN). Além das validações de formato do
  * schema, aplica a regra de conflito de espaço (RF-02.4): o mesmo local não
@@ -127,19 +158,7 @@ export async function criarTurma(slug: string, dados: CriarTurmaInput, atorId: s
     })
   }
 
-  const mesmoLocal = await prisma.turma.findMany({
-    where: { ativa: true, semestre: dados.semestre, local: { equals: dados.local, mode: 'insensitive' } },
-    include: { modalidade: true },
-  })
-  const choque = mesmoLocal.find((outra) => horariosConflitam(outra, dados))
-  if (choque) {
-    throw new AppError(
-      409,
-      'CONFLITO_DE_ESPACO',
-      `Horário já ocupado em ${dados.local} por ${choque.modalidade.nome} · ${choque.nome} (${descreverDias(choque.dias)}, ${descreverHorario(choque.horaInicio, choque.horaFim)}).`,
-      { horaInicio: ['Horário indisponível neste local.'] },
-    )
-  }
+  await verificarConflitoDeEspaco(prisma, dados)
 
   const turma = await prisma.turma.create({ data: { ...dados, codigo, modalidadeId: modalidade.id } })
   await registrarLog({
@@ -154,9 +173,10 @@ export async function criarTurma(slug: string, dados: CriarTurmaInput, atorId: s
 }
 
 /**
- * Ajuste de capacidade / ativação (somente ADMIN). Aumentar a capacidade
- * promove automaticamente quem está na fila (RN-01); reduzir abaixo das
- * vagas já ocupadas é bloqueado.
+ * Edição da turma (somente ADMIN): nome, local, dias, horário, capacidade e
+ * ativação. Aumentar a capacidade promove automaticamente quem está na fila
+ * (RN-01); reduzir abaixo das vagas já ocupadas é bloqueado. Mudar local,
+ * dias ou horário passa de novo pela regra de conflito de espaço (RF-02.4).
  */
 export async function atualizarTurma(id: string, dados: AtualizarTurmaInput, atorId: string, ip?: string) {
   const { turma, ocupacao, avisos } = await prisma.$transaction(async (tx) => {
@@ -171,15 +191,37 @@ export async function atualizarTurma(id: string, dados: AtualizarTurmaInput, ato
       })
     }
 
+    const depois = { ...antes, ...dados }
+    if (depois.horaInicio >= depois.horaFim) {
+      throw new AppError(400, 'HORARIO_INVALIDO', 'O horário de término deve ser depois do início.', {
+        horaFim: ['O horário de término deve ser depois do início.'],
+      })
+    }
+    if (dados.nome !== undefined && dados.nome.toLowerCase() !== antes.nome.toLowerCase()) {
+      const mesmoNome = await tx.turma.findFirst({
+        where: { modalidadeId: antes.modalidadeId, nome: { equals: dados.nome, mode: 'insensitive' }, id: { not: id } },
+      })
+      if (mesmoNome) {
+        throw new AppError(409, 'TURMA_DUPLICADA', 'Já existe uma turma com este nome nesta modalidade.', {
+          nome: ['Escolha outro nome.'],
+        })
+      }
+    }
+    const mudouFaixa = ['local', 'dias', 'horaInicio', 'horaFim', 'ativa'].some(
+      (campo) => dados[campo as keyof AtualizarTurmaInput] !== undefined,
+    )
+    if (depois.ativa && mudouFaixa) await verificarConflitoDeEspaco(tx, depois, id)
+
     const turma = await tx.turma.update({ where: { id }, data: dados })
     avisos.push(...(await promoverDaFila(tx, id)))
+    const alterados = Object.keys(dados) as (keyof AtualizarTurmaInput)[]
     await registrarLog(
       {
         usuarioId: atorId,
         acao: 'TURMA_ATUALIZADA',
         entidade: 'Turma',
         entidadeId: id,
-        detalhes: { antes: { capacidade: antes.capacidade, ativa: antes.ativa }, depois: dados },
+        detalhes: { antes: Object.fromEntries(alterados.map((campo) => [campo, antes[campo]])), depois: dados },
         ip,
       },
       tx,

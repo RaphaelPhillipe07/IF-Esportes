@@ -227,6 +227,10 @@ export const catalogoApi = {
     slug: string,
     dados: { nome: string; local: string; dias: DiaSemana[]; horaInicio: string; horaFim: string; capacidade: number },
   ) => requisicao<{ turma: TurmaApi }>(`/modalidades/${slug}/turmas`, { metodo: 'POST', corpo: dados }),
+  atualizarTurma: (
+    id: string,
+    dados: Partial<{ nome: string; local: string; dias: DiaSemana[]; horaInicio: string; horaFim: string; capacidade: number; ativa: boolean }>,
+  ) => requisicao<{ turma: TurmaApi }>(`/turmas/${id}`, { metodo: 'PATCH', corpo: dados }),
 }
 
 export const inscricoesApi = {

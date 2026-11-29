@@ -109,7 +109,7 @@ Base: `/api`. Erros sempre no formato `{ "erro": { "codigo", "mensagem", "campos
 | GET | `/modalidades` | público | Modalidades com turmas e vagas em tempo real |
 | GET | `/modalidades/:slug` | público | Detalhe |
 | POST | `/modalidades/:slug/turmas` | ADMIN | Cadastra turma: `nome, local, dias[], horaInicio, horaFim, capacidade, semestre?` |
-| PATCH | `/turmas/:id` | ADMIN | `capacidade?`, `ativa?` — aumentar a capacidade promove a fila |
+| PATCH | `/turmas/:id` | ADMIN | Edita `nome?, local?, dias?, horaInicio?, horaFim?, capacidade?, ativa?` (o código não muda). Valida conflito de espaço e vagas ≥ ocupadas; aumentar a capacidade promove a fila |
 
 ### Inscrições — `/api/inscricoes`
 

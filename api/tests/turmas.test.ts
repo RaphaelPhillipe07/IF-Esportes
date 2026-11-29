@@ -72,6 +72,45 @@ describe('cadastro de turma (somente ADMIN)', () => {
 
     await api().patch(`/api/turmas/${turma.id}`).set(bearer(admin.token)).send({ capacidade: 1 }).expect(409)
   })
+
+  it('edita nome, dias e horário sem mudar o código; a auditoria guarda antes e depois', async () => {
+    const turma = await criarTurma({})
+    const admin = await usuarioLogado('ADMIN')
+
+    const resposta = await api()
+      .patch(`/api/turmas/${turma.id}`)
+      .set(bearer(admin.token))
+      .send({ nome: 'Turma Noturna', dias: ['TER', 'QUI'], horaInicio: '19:00', horaFim: '20:30' })
+      .expect(200)
+    expect(resposta.body.turma).toMatchObject({
+      codigo: turma.codigo,
+      nome: 'Turma Noturna',
+      diasTexto: 'Terça e quinta',
+      horarioTexto: '19h00 – 20h30',
+    })
+
+    const log = await prisma.logAuditoria.findFirstOrThrow({ where: { acao: 'TURMA_ATUALIZADA', entidadeId: turma.id } })
+    expect(log.detalhes).toMatchObject({ antes: { nome: turma.nome, horaInicio: '08:00' }, depois: { nome: 'Turma Noturna' } })
+  })
+
+  it('edição: término antes do início (com o valor atual) e conflito de espaço são recusados', async () => {
+    const turma = await criarTurma({ local: 'Ginásio', dias: ['SEG'], horaInicio: '08:00', horaFim: '09:00' })
+    await criarTurma({ local: 'Ginásio', dias: ['QUA'], horaInicio: '08:00', horaFim: '09:00' })
+    const admin = await usuarioLogado('ADMIN')
+
+    const invertido = await api().patch(`/api/turmas/${turma.id}`).set(bearer(admin.token)).send({ horaFim: '07:30' }).expect(400)
+    expect(invertido.body.erro.campos).toHaveProperty('horaFim')
+
+    const conflito = await api()
+      .patch(`/api/turmas/${turma.id}`)
+      .set(bearer(admin.token))
+      .send({ dias: ['SEG', 'QUA'] })
+      .expect(409)
+    expect(conflito.body.erro.codigo).toBe('CONFLITO_DE_ESPACO')
+
+    // Manter o próprio horário não conflita com a própria turma.
+    await api().patch(`/api/turmas/${turma.id}`).set(bearer(admin.token)).send({ local: 'Ginásio', horaFim: '09:30' }).expect(200)
+  })
 })
 
 describe('administração de papéis (RF-01.4)', () => {

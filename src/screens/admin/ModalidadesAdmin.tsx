@@ -18,6 +18,7 @@ import {
 } from '@/components/ui'
 import { SportIcon } from '@/components/Brand'
 import { StatusBadge } from '@/components/cards'
+import type { Turma } from '@/data/types'
 
 /** Combinações de dias oferecidas no formulário de nova turma. */
 const opcoesDias: { label: string; dias: DiaSemana[] }[] = [
@@ -34,6 +35,14 @@ export function ModalidadesAdmin() {
   const [inscricoesAbertas, setInscricoesAbertas] = useState(true)
   const [pendentes, setPendentes] = useState<InscricaoApi[]>([])
   const [mensagem, setMensagem] = useState<{ tom: 'success' | 'danger'; texto: string } | null>(null)
+  const [editando, setEditando] = useState<string | null>(null)
+  const [avisoTurma, setAvisoTurma] = useState<string | null>(null)
+
+  function selecionar(slug: string) {
+    setSelecionada(slug)
+    setEditando(null)
+    setAvisoTurma(null)
+  }
 
   const carregarPendentes = useCallback(async () => {
     if (!apiHabilitada) return
@@ -122,7 +131,7 @@ export function ModalidadesAdmin() {
                         className={cn('border-b border-ink-100 last:border-0', ativa && 'bg-brand-50/40')}
                       >
                         <td className="px-5 py-3">
-                          <button type="button" onClick={() => setSelecionada(item.slug)} className="flex items-center gap-2.5 text-left">
+                          <button type="button" onClick={() => selecionar(item.slug)} className="flex items-center gap-2.5 text-left">
                             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
                               <SportIcon sport={item.sport} className="h-4 w-4" />
                             </span>
@@ -153,7 +162,7 @@ export function ModalidadesAdmin() {
                         <td className="px-5 py-3 text-right">
                           <button
                             type="button"
-                            onClick={() => setSelecionada(item.slug)}
+                            onClick={() => selecionar(item.slug)}
                             className="text-[11px] font-semibold text-brand-700 hover:text-brand-900"
                           >
                             Gerenciar
@@ -187,14 +196,32 @@ export function ModalidadesAdmin() {
                   label="Inscrições abertas"
                   id="inscricoes-abertas"
                 />
-                <Button variant="secondary" size="sm" icon={Plus}>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon={Plus}
+                  onClick={() => document.getElementById('nova-turma-nome')?.focus()}
+                >
                   Nova turma
                 </Button>
               </div>
             </div>
 
+            {avisoTurma ? <Alert tone="success" icon={CheckCircle2} className="mt-4" title={avisoTurma} /> : null}
+
             <div className="mt-4 space-y-2.5">
-              {modalidade.turmas.map((turma) => (
+              {modalidade.turmas.map((turma) =>
+                editando === turma.id ? (
+                  <EditarTurma
+                    key={turma.id}
+                    turma={turma}
+                    onCancelar={() => setEditando(null)}
+                    onSalvo={(texto) => {
+                      setEditando(null)
+                      setAvisoTurma(texto)
+                    }}
+                  />
+                ) : (
                 <div key={turma.id} className="flex flex-col gap-2 rounded-xl border border-ink-200/80 p-3.5 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <div className="flex items-center gap-2">
@@ -215,12 +242,21 @@ export function ModalidadesAdmin() {
                     <span className="text-[10px] text-ink-400 tabular">
                       {turma.inscritos}/{turma.vagas}
                     </span>
-                    <button type="button" className="text-[11px] font-semibold text-brand-700 hover:text-brand-900">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditando(turma.id)
+                        setAvisoTurma(null)
+                      }}
+                      aria-label={`Editar ${turma.nome}`}
+                      className="text-[11px] font-semibold text-brand-700 hover:text-brand-900"
+                    >
                       Editar
                     </button>
                   </div>
                 </div>
-              ))}
+                ),
+              )}
             </div>
           </Card>
         </div>
@@ -350,7 +386,7 @@ function NovaTurma({ slug, nome, localPadrao }: { slug: string; nome: string; lo
             title={resultado.texto}
           />
         ) : null}
-        <Input label="Nome da turma" name="nome" placeholder="Ex.: Turma D" error={erros.nome} required />
+        <Input id="nova-turma-nome" label="Nome da turma" name="nome" placeholder="Ex.: Turma D" error={erros.nome} required />
         <Select label="Dias da semana" name="dias" defaultValue="0">
           {opcoesDias.map((opcao, indice) => (
             <option key={opcao.label} value={indice}>
@@ -369,5 +405,159 @@ function NovaTurma({ slug, nome, localPadrao }: { slug: string; nome: string; lo
         </Button>
       </form>
     </Card>
+  )
+}
+
+const diasDaSemana: { valor: DiaSemana; curto: string; nome: string }[] = [
+  { valor: 'SEG', curto: 'Seg', nome: 'segunda' },
+  { valor: 'TER', curto: 'Ter', nome: 'terça' },
+  { valor: 'QUA', curto: 'Qua', nome: 'quarta' },
+  { valor: 'QUI', curto: 'Qui', nome: 'quinta' },
+  { valor: 'SEX', curto: 'Sex', nome: 'sexta' },
+  { valor: 'SAB', curto: 'Sáb', nome: 'sábado' },
+  { valor: 'DOM', curto: 'Dom', nome: 'domingo' },
+]
+
+/**
+ * Valores iniciais do formulário de edição. No modo integrado vêm de
+ * `turma.agenda`; no protótipo são deduzidos dos textos do mock
+ * ("Terça e quinta", "07h00 – 08h00").
+ */
+function agendaDaTurma(turma: Turma) {
+  if (turma.agenda) return turma.agenda
+  const texto = turma.dias.toLowerCase()
+  const [horaInicio = '18:00', horaFim = '19:00'] = (turma.horario.match(/\d{2}h\d{2}/g) ?? []).map((hora) => hora.replace('h', ':'))
+  return { dias: diasDaSemana.filter((dia) => texto.includes(dia.nome)).map((dia) => dia.valor), horaInicio, horaFim }
+}
+
+/**
+ * Edição de turma (somente ADMIN). No modo integrado envia só os campos
+ * alterados para PATCH /api/turmas/:id; a API refaz as validações (horário,
+ * vagas >= ocupadas, conflito de espaço) e devolve os erros por campo.
+ * Aumentar as vagas promove a fila automaticamente (RN-01).
+ */
+function EditarTurma({ turma, onCancelar, onSalvo }: { turma: Turma; onCancelar: () => void; onSalvo: (texto: string) => void }) {
+  const agenda = agendaDaTurma(turma)
+  const [dias, setDias] = useState<DiaSemana[]>(agenda.dias)
+  const [enviando, setEnviando] = useState(false)
+  const [erros, setErros] = useState<Record<string, string>>({})
+  const [falhaGeral, setFalhaGeral] = useState<string | null>(null)
+  const prefixo = `editar-${turma.id}`
+
+  function alternarDia(dia: DiaSemana) {
+    setDias((atuais) => (atuais.includes(dia) ? atuais.filter((item) => item !== dia) : [...atuais, dia]))
+  }
+
+  async function salvar(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!apiHabilitada || !turma.apiId) return
+    const form = new FormData(event.currentTarget)
+    const campo = (chave: string) => String(form.get(chave) ?? '').trim()
+    const novo = {
+      nome: campo('nome'),
+      local: campo('local'),
+      horaInicio: campo('horaInicio'),
+      horaFim: campo('horaFim'),
+      capacidade: Number(campo('capacidade')),
+    }
+    const alterados: Parameters<typeof catalogoApi.atualizarTurma>[1] = {}
+    if (novo.nome !== turma.nome) alterados.nome = novo.nome
+    if (novo.local !== turma.local) alterados.local = novo.local
+    if (novo.horaInicio !== agenda.horaInicio) alterados.horaInicio = novo.horaInicio
+    if (novo.horaFim !== agenda.horaFim) alterados.horaFim = novo.horaFim
+    if (novo.capacidade !== turma.vagas) alterados.capacidade = novo.capacidade
+    if ([...dias].sort().join() !== [...agenda.dias].sort().join()) alterados.dias = dias
+    if (!Object.keys(alterados).length) return onCancelar()
+
+    setEnviando(true)
+    setErros({})
+    setFalhaGeral(null)
+    try {
+      const { turma: salva } = await catalogoApi.atualizarTurma(turma.apiId, alterados)
+      await recarregarCatalogo()
+      const promovidos = salva.ocupadas - turma.inscritos
+      onSalvo(
+        `${salva.nome} atualizada: ${salva.diasTexto}, ${salva.horarioTexto}, ${salva.capacidade} vagas.` +
+          (promovidos > 0 ? ` ${promovidos} aluno(s) promovido(s) da fila.` : ''),
+      )
+    } catch (falha) {
+      if (!(falha instanceof ApiError)) throw falha
+      setErros(Object.fromEntries(Object.keys(falha.campos).map((chave) => [chave, falha.campo(chave) ?? ''])))
+      setFalhaGeral(falha.message)
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  return (
+    <form
+      onSubmit={salvar}
+      noValidate={apiHabilitada}
+      aria-label={`Editar ${turma.nome}`}
+      className="space-y-3 rounded-xl border border-brand-200 bg-brand-50/30 p-3.5"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[12px] font-semibold text-ink-900">Editando {turma.nome}</p>
+        <span className="text-[10px] text-ink-400 tabular">
+          {turma.inscritos} ocupadas{turma.fila ? ` · ${turma.fila} na fila` : ''}
+        </span>
+      </div>
+      {falhaGeral ? <Alert tone="danger" icon={AlertTriangle} title={falhaGeral} /> : null}
+      {!apiHabilitada ? <Alert tone="info" title="Protótipo: as alterações não são salvas." /> : null}
+      <div className="grid gap-2 sm:grid-cols-2">
+        <Input id={`${prefixo}-nome`} label="Nome da turma" name="nome" defaultValue={turma.nome} error={erros.nome} />
+        <Input id={`${prefixo}-local`} label="Local" name="local" defaultValue={turma.local} error={erros.local} />
+      </div>
+      <fieldset>
+        <legend className="text-[13px] font-semibold text-ink-800">Dias da semana</legend>
+        <div className="mt-1.5 flex flex-wrap gap-1.5">
+          {diasDaSemana.map((dia) => {
+            const marcado = dias.includes(dia.valor)
+            return (
+              <label
+                key={dia.valor}
+                className={cn(
+                  'inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[12px] font-medium focus-within:ring-4 focus-within:ring-brand-500/20',
+                  marcado ? 'border-brand-500 bg-brand-50 text-brand-800' : 'border-ink-200 bg-white text-ink-600',
+                )}
+              >
+                <input
+                  type="checkbox"
+                  checked={marcado}
+                  onChange={() => alternarDia(dia.valor)}
+                  className="h-3.5 w-3.5 rounded border-ink-300 text-brand-700"
+                />
+                {dia.curto}
+              </label>
+            )
+          })}
+        </div>
+        {erros.dias ? <p className="mt-1.5 text-[12px] font-medium text-danger">{erros.dias}</p> : null}
+      </fieldset>
+      <div className="grid grid-cols-3 gap-2">
+        <Input id={`${prefixo}-inicio`} label="Início" name="horaInicio" type="time" defaultValue={agenda.horaInicio} error={erros.horaInicio} />
+        <Input id={`${prefixo}-fim`} label="Término" name="horaFim" type="time" defaultValue={agenda.horaFim} error={erros.horaFim} />
+        <Input
+          id={`${prefixo}-vagas`}
+          label="Vagas"
+          name="capacidade"
+          type="number"
+          min={Math.max(1, turma.inscritos)}
+          defaultValue={turma.vagas}
+          error={erros.capacidade}
+        />
+      </div>
+      <p className="text-[11px] text-ink-400">
+        Não é possível deixar menos vagas que as já ocupadas; aumentar promove quem está na fila (RN-01). Toda mudança vai para a auditoria.
+      </p>
+      <div className="flex justify-end gap-2">
+        <Button type="button" variant="ghost" size="sm" onClick={onCancelar}>
+          Cancelar
+        </Button>
+        <Button type="submit" size="sm" disabled={enviando || !apiHabilitada}>
+          {enviando ? 'Salvando…' : 'Salvar alterações'}
+        </Button>
+      </div>
+    </form>
   )
 }

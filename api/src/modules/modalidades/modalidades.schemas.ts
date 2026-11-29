@@ -27,12 +27,22 @@ export const criarTurmaSchema = z
     message: 'O horário de término deve ser depois do início.',
   })
 
+/**
+ * Edição parcial da turma. O `codigo` não muda (o front casa a turma com o
+ * mock por ele); a ordem início < término é conferida no service, já com os
+ * valores atuais mesclados.
+ */
 export const atualizarTurmaSchema = z
   .object({
+    nome: criarTurmaSchema.shape.nome.optional(),
+    local: criarTurmaSchema.shape.local.optional(),
+    dias: criarTurmaSchema.shape.dias.optional(),
+    horaInicio: hora.optional(),
+    horaFim: hora.optional(),
     capacidade: z.coerce.number().int().min(1, 'Mínimo de 1 vaga.').max(200, 'Máximo de 200 vagas.').optional(),
     ativa: z.boolean().optional(),
   })
-  .refine((dados) => dados.capacidade !== undefined || dados.ativa !== undefined, 'Nada para atualizar.')
+  .refine((dados) => Object.values(dados).some((valor) => valor !== undefined), 'Nada para atualizar.')
 
 export const slugParam = z.object({ slug: z.string().min(1).max(60) })
 export const idParam = z.object({ id: z.uuid('Identificador inválido.') })
