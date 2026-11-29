@@ -15,7 +15,7 @@ import {
   Trophy,
 } from 'lucide-react'
 import { atleta, inscricoes, rankingAtividades } from '@/data/mock'
-import { asset } from '@/lib/assets'
+import { useIdentidade } from '@/auth/useIdentidade'
 import { cn } from '@/lib/cn'
 import { Badge, Button, ButtonLink, Card, PageHeader, Progress } from '@/components/ui'
 import { SportIcon } from '@/components/Brand'
@@ -85,6 +85,7 @@ const medalhas = [
 ]
 
 export function Passaporte() {
+  const identidade = useIdentidade()
   const modalidadesAtivas = inscricoes.filter((inscricao) => inscricao.status === 'ativa')
 
   return (
@@ -111,18 +112,27 @@ export function Passaporte() {
           <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-lime-400/15 blur-3xl" />
           <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-              <img
-                src={asset('/images/atleta.jpg')}
-                alt={atleta.nome}
-                className="h-20 w-20 rounded-2xl object-cover ring-4 ring-white/10"
-              />
+              {identidade.foto ? (
+                <img
+                  src={identidade.foto}
+                  alt={identidade.nome}
+                  className="h-20 w-20 rounded-2xl object-cover ring-4 ring-white/10"
+                />
+              ) : (
+                <span
+                  aria-hidden
+                  className="flex h-20 w-20 items-center justify-center rounded-2xl bg-white/10 font-display text-2xl font-bold ring-4 ring-white/10"
+                >
+                  {identidade.iniciais}
+                </span>
+              )}
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="font-display text-2xl font-bold tracking-tight">{atleta.nome}</h2>
-                  <Badge tone="lime">Atleta ativa</Badge>
+                  <h2 className="font-display text-2xl font-bold tracking-tight">{identidade.nome}</h2>
+                  <Badge tone="lime">{identidade.foto ? 'Atleta ativa' : 'Atleta'}</Badge>
                 </div>
                 <p className="mt-1 text-[12px] text-white/60">
-                  {atleta.matricula} · {atleta.curso}
+                  {identidade.matricula} · {identidade.foto ? atleta.curso : identidade.detalhe}
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-white/45">
                   <span className="inline-flex items-center gap-1">

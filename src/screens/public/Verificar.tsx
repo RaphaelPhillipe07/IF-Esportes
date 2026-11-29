@@ -1,16 +1,65 @@
-import { useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, CheckCircle2, Lock, Mail, ShieldCheck } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, Lock, Mail, ShieldCheck } from 'lucide-react'
 import { atleta } from '@/data/mock'
+import { ApiError, apiHabilitada, authApi } from '@/lib/api'
+import { inicioPorPapel, useAuth } from '@/auth/AuthContext'
 import { Alert, Badge, Button } from '@/components/ui'
 
 const DIGITS = 6
+/** Mesmo intervalo de reenvio aplicado pela API (OTP.intervaloReenvioSeg). */
+const INTERVALO_REENVIO = 60
 
 export function Verificar() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const { abrirSessao } = useAuth()
+  const email = apiHabilitada ? (searchParams.get('email') ?? '') : atleta.email
   const [code, setCode] = useState<string[]>(Array(DIGITS).fill(''))
   const inputs = useRef<(HTMLInputElement | null)[]>([])
   const filled = code.every((digit) => digit !== '')
+  const [enviando, setEnviando] = useState(false)
+  const [erro, setErro] = useState<string | null>(null)
+  const [aviso, setAviso] = useState<string | null>(null)
+  const [espera, setEspera] = useState(apiHabilitada ? INTERVALO_REENVIO : 42)
+
+  useEffect(() => {
+    if (espera <= 0) return
+    const timer = setTimeout(() => setEspera((valor) => valor - 1), 1000)
+    return () => clearTimeout(timer)
+  }, [espera])
+
+  async function validar() {
+    if (!apiHabilitada) {
+      navigate('/app')
+      return
+    }
+    setEnviando(true)
+    setErro(null)
+    try {
+      const sessao = await authApi.verificarEmail(email, code.join(''))
+      abrirSessao(sessao)
+      navigate(inicioPorPapel[sessao.usuario.papel], { replace: true })
+    } catch (falha) {
+      setErro(falha instanceof ApiError ? falha.message : 'Não foi possível validar o código.')
+      setCode(Array(DIGITS).fill(''))
+      inputs.current[0]?.focus()
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  async function reenviar() {
+    if (!apiHabilitada || espera > 0) return
+    setErro(null)
+    try {
+      const { mensagem } = await authApi.reenviarCodigo(email)
+      setAviso(mensagem)
+      setEspera(INTERVALO_REENVIO)
+    } catch (falha) {
+      setErro(falha instanceof ApiError ? falha.message : 'Não foi possível reenviar o código.')
+    }
+  }
 
   function handleChange(index: number, value: string) {
     const digit = value.replace(/\D/g, '').slice(-1)
@@ -43,7 +92,7 @@ export function Verificar() {
       <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-ink-950">Confirme seu e-mail</h1>
       <p className="mt-2 text-[13px] leading-relaxed text-ink-500">
         Enviamos um código de 6 dígitos para{' '}
-        <strong className="font-semibold text-ink-800">{atleta.email}</strong>. Digite o código abaixo para validar seu
+        <strong className="font-semibold text-ink-800">{email || 'seu e-mail institucional'}</strong>. Digite o código abaixo para validar seu
         vínculo institucional.
       </p>
 
@@ -67,22 +116,36 @@ export function Verificar() {
       </div>
 
       <div className="mt-3 flex items-center justify-between text-[11px]">
-        <span className="text-ink-400">
-          Não recebeu? <span className="font-semibold text-ink-600">Reenviar em 00:42</span>
+        <span className="text-ink-400" aria-live="polite">
+          Não recebeu?{' '}
+          {espera > 0 ? (
+            <span className="font-semibold text-ink-600">Reenviar em 00:{String(espera).padStart(2, '0')}</span>
+          ) : null}
         </span>
-        <button type="button" className="font-semibold text-brand-700 hover:text-brand-900">
+        <button
+          type="button"
+          onClick={reenviar}
+          disabled={espera > 0}
+          className="font-semibold text-brand-700 hover:text-brand-900 disabled:cursor-not-allowed disabled:text-ink-300"
+        >
           Reenviar código
         </button>
       </div>
+
+      {erro ? (
+        <Alert tone="danger" icon={AlertTriangle} className="mt-4" title={erro} />
+      ) : aviso ? (
+        <Alert tone="success" icon={CheckCircle2} className="mt-4" title={aviso} />
+      ) : null}
 
       <Button
         size="lg"
         className="mt-5 w-full justify-center"
         iconRight={ArrowRight}
-        disabled={!filled}
-        onClick={() => navigate('/app')}
+        disabled={!filled || enviando}
+        onClick={validar}
       >
-        Validar código
+        {enviando ? 'Validando…' : 'Validar código'}
       </Button>
 
       <div className="mt-5">

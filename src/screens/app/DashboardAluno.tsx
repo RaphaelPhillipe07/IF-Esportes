@@ -13,12 +13,13 @@ import {
   Users,
 } from 'lucide-react'
 import { atleta, inscricoes, noticiasDestaque, proximosJogos, rankingAtividades } from '@/data/mock'
-import { asset } from '@/lib/assets'
+import { useIdentidade } from '@/auth/useIdentidade'
 import { firstName, formatDate } from '@/lib/format'
 import { Badge, ButtonLink, Card, Progress, StatCard } from '@/components/ui'
 import { SportIcon } from '@/components/Brand'
 
 export function DashboardAluno() {
+  const identidade = useIdentidade()
   const ativas = inscricoes.filter((inscricao) => inscricao.status === 'ativa')
   const fila = inscricoes.find((inscricao) => inscricao.status === 'fila')
 
@@ -30,7 +31,7 @@ export function DashboardAluno() {
             Quarta-feira, 4 de novembro
           </p>
           <h1 className="mt-1 font-display text-[30px] font-bold leading-tight tracking-tight text-ink-950 md:text-[34px]">
-            Bom dia, {firstName(atleta.nome)}.
+            Bom dia, {firstName(identidade.nome)}.
           </h1>
           <p className="mt-1.5 text-[13px] text-ink-500">
             Você tem {ativas.length} modalidades ativas e um treino hoje às 18h.
@@ -189,15 +190,24 @@ export function DashboardAluno() {
             <div className="relative bg-brand-950 p-5 text-white">
               <div className="bg-dots absolute inset-0 opacity-25" />
               <div className="relative flex items-center gap-3">
-                <img
-                  src={asset('/images/atleta.jpg')}
-                  alt={atleta.nome}
-                  className="h-14 w-14 rounded-full object-cover ring-2 ring-white/20"
-                />
+                {identidade.foto ? (
+                  <img
+                    src={identidade.foto}
+                    alt={identidade.nome}
+                    className="h-14 w-14 rounded-full object-cover ring-2 ring-white/20"
+                  />
+                ) : (
+                  <span
+                    aria-hidden
+                    className="flex h-14 w-14 items-center justify-center rounded-full bg-white/10 font-display text-lg font-bold ring-2 ring-white/20"
+                  >
+                    {identidade.iniciais}
+                  </span>
+                )}
                 <div>
-                  <p className="font-display text-base font-bold">{atleta.nome}</p>
+                  <p className="font-display text-base font-bold">{identidade.nome}</p>
                   <p className="text-[10px] text-white/50">
-                    {atleta.matricula} · {atleta.periodo}
+                    {identidade.matricula} · {identidade.detalhe}
                   </p>
                 </div>
               </div>
