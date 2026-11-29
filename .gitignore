@@ -30,3 +30,6 @@ Thumbs.db
 # Deploy
 .vercel
 .netlify
+
+# Prisma Client gerado (npm install / npm run db:generate)
+api/src/generated
