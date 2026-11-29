@@ -44,7 +44,9 @@ Uma plataforma web responsiva para centralizar modalidades, turmas, inscrições
 | 58 RF aprovados mapeados em tela | ✅ 58/58 atendidos |
 | Requisitos refinados | ✅ documentados |
 | CI + deploy no GitHub Pages | ✅ ativos (`.github/workflows/`) |
-| Backend/API | ⏳ próxima etapa |
+| Backend/API (autenticação, catálogo, inscrições, auditoria) | ✅ MVP em [`api/`](api/README.md) · 39 testes |
+| Modelo de dados (MER) | ✅ [`docs/06-modelo-de-dados.md`](docs/06-modelo-de-dados.md) |
+| Torneios, presença, espaços e loja na API | ⏳ próximas sprints (telas com dados mockados) |
 
 Publicado em `https://raphaelphillipe07.github.io/IF-Esportes/` (deploy automático a cada push na `main`). Em desenvolvimento, `npm run dev` serve `http://localhost:5173`; o build de produção roda em `http://localhost:4173/IF-Esportes/` após `npm run build && npm run preview`. A entrega das telas fica em `/galeria`.
 
@@ -58,6 +60,13 @@ Publicado em `https://raphaelphillipe07.github.io/IF-Esportes/` (deploy automát
 - **Lucide React** para ícones
 - **Fontes variáveis** Archivo (display) e Inter (texto), via `@fontsource-variable`
 
+**API** (`api/`):
+
+- **Node.js 22 + TypeScript + Express 5**
+- **PostgreSQL 17 + Prisma 7** (migrations versionadas)
+- **Zod** (validação), **Argon2id** (senhas), **JWT + refresh token em cookie httpOnly** (sessão)
+- **Vitest + Supertest** (testes de integração), **Docker Compose** (Postgres + Mailpit)
+
 ---
 
 ## Como rodar
@@ -67,7 +76,21 @@ npm install
 npm run dev
 ```
 
-Abra `http://localhost:5173`. Para o build de produção:
+Abra `http://localhost:5173`. Sem `.env`, o app roda no **modo protótipo** (dados de `src/data/mock.ts`), igual ao site publicado.
+
+### Modo integrado (front + API)
+
+```bash
+npm run infra:up                 # PostgreSQL (porta 5433) + Mailpit (http://localhost:8025)
+cd api && cp .env.example .env && npm install && npm run db:deploy && npm run db:seed && npm run dev
+# em outro terminal, na raiz:
+cp .env.example .env             # VITE_API_URL=/api
+npm run dev
+```
+
+Login, cadastro com OTP (o e-mail chega no Mailpit), catálogo com vagas reais, inscrição com fila e conflito de horário, minhas inscrições, cadastro de turma e homologação passam a usar a API. Contas de demonstração e endpoints: [`api/README.md`](api/README.md).
+
+Para o build de produção:
 
 ```bash
 npm run build
@@ -82,6 +105,8 @@ npm run preview
 | `npm run build` | Typecheck + build de produção em `dist/` (com `404.html` para o Pages) |
 | `npm run preview` | Serve o build em `http://localhost:4173/IF-Esportes/` |
 | `npm run typecheck` | Verificação de tipos |
+| `npm run infra:up` / `infra:down` | Sobe/derruba PostgreSQL e Mailpit (Docker) |
+| `npm run api:dev` / `api:test` | API em modo dev / testes da API |
 | `python scripts/generate-wireframes.py` | Regenera os 8 SVGs de referência dos wireframes |
 ---
 ## Telas
@@ -120,6 +145,9 @@ Galeria com todas as telas: `/galeria`. Essa galeria é a **entrega oficial das 
 - [Inspiração e design](docs/02-inspiracao-design.md) — sites para referência e decisões visuais.
 - [Marca e logo](docs/03-marca-e-logo.md) — nome, posicionamento, conceito e prompts de logo.
 - [Repositório e processo](docs/04-repositorio-e-processo.md) — repositório, branches, CI/CD, deploy, issues e qualidade.
+- [Backend e segurança](docs/05-backend-e-seguranca.md) — arquitetura da API, autenticação (JWT + refresh), RBAC, segurança, regras de inscrição e testes.
+- [Modelo de dados](docs/06-modelo-de-dados.md) — MER, entidades, restrições e evolução planejada.
+- [Roteiro da apresentação](docs/07-roteiro-apresentacao.md) — roteiro do vídeo (TAP + demonstração), cenários prontos e apontamentos.
 - [Validação com usuários](docs/validacao/README.md) — ficha de sessão e roteiro de testes.
 - [Créditos das imagens](docs/creditos-imagens.md).
 
@@ -128,7 +156,13 @@ Galeria com todas as telas: `/galeria`. Essa galeria é a **entrega oficial das 
 ## Estrutura
 
 ```text
+api/            # API REST (Express + Prisma) — ver api/README.md
+  prisma/       # schema, migrations e seed
+  src/          # config, middlewares, modules (auth, modalidades, inscricoes, admin), lib
+  tests/        # Vitest + Supertest
+infra/          # docker-compose (PostgreSQL + Mailpit)
 src/
+  auth/         # AuthProvider e RotaProtegida (modo integrado)
   components/   # UI, marca, cards, gráficos, bracket
   config/       # brand.ts
   data/         # tipos, dados de demonstração e rastreabilidade.ts
@@ -166,10 +200,11 @@ scripts/
 1. Revisar as 21 telas com a equipe e a coordenação pela galeria (`/galeria`).
 2. Ajustar o que for apontado na validação (ver `docs/validacao/`).
 3. Publicar o link da galeria no TAP.
-4. Modelar o MER e iniciar o backend.
-5. Substituir os dados mockados pela API.
-6. Adicionar lint, testes unitários e E2E no CI.
-7. Homologação e apresentação.
+4. ~~Modelar o MER e iniciar o backend.~~ ✅ (`api/`, `docs/06`)
+5. Levar à API os módulos que ainda usam dados mockados: torneios, presença, espaços e loja (`docs/06` §4).
+6. Adicionar lint e testes E2E (Playwright) no CI; os testes da API já rodam no CI.
+7. Publicar a API (ex.: Render/Railway + Postgres gerenciado) e homologar.
+8. Apresentação (roteiro em `docs/07`).
 
 ---
 
