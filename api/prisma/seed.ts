@@ -271,13 +271,17 @@ async function main() {
       })
       // As 2 últimas vagas ocupadas de cada turma ficam PENDENTES (para demonstrar a homologação).
       const status = i >= ocupar ? 'FILA' : i >= ocupar - 2 ? 'PENDENTE' : 'ATIVA'
+      // Datas espalhadas pelo semestre (ativas mais antigas; fila e pendentes recentes).
+      const diasAtras = status === 'ATIVA' ? 40 + ((seq * 37) % 70) : (seq * 7) % 20
+      const criadoEm = new Date(Date.now() - diasAtras * 86_400_000)
       await prisma.inscricao.create({
         data: {
           usuarioId: usuario.id,
           turmaId,
           status,
-          aceiteRegulamentoEm: agora,
-          homologadaEm: status === 'ATIVA' ? agora : null,
+          aceiteRegulamentoEm: criadoEm,
+          homologadaEm: status === 'ATIVA' ? criadoEm : null,
+          criadoEm,
         },
       })
     }

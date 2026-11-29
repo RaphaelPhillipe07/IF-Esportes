@@ -3,6 +3,7 @@ import cors from 'cors'
 import express from 'express'
 import helmet from 'helmet'
 import { env, emProducao } from './config/env.js'
+import { prisma } from './lib/prisma.js'
 import { rotaNaoEncontrada, tratarErros } from './middlewares/erros.js'
 import { adminRoutes } from './modules/admin/admin.routes.js'
 import { authRoutes } from './modules/auth/auth.routes.js'
@@ -13,6 +14,7 @@ import { equipesRoutes } from './modules/equipes/equipes.routes.js'
 import { torneiosRoutes } from './modules/torneios/torneios.routes.js'
 import { passaporteRoutes } from './modules/passaporte/passaporte.routes.js'
 import { noticiasRoutes } from './modules/noticias/noticias.routes.js'
+import { relatoriosRoutes } from './modules/relatorios/relatorios.routes.js'
 
 /**
  * Monta a aplicação Express (sem abrir porta — os testes usam direto).
@@ -38,8 +40,10 @@ export function criarApp() {
   app.use(express.json({ limit: '100kb' }))
   app.use(cookieParser())
 
-  app.get('/api/saude', (_req, res) => {
-    res.json({ status: 'ok' })
+  // Saúde da API e do banco (painel da coordenação / monitoramento).
+  app.get('/api/saude', async (_req, res) => {
+    const banco = await prisma.$queryRaw`SELECT 1`.then(() => 'ok').catch(() => 'indisponivel')
+    res.status(banco === 'ok' ? 200 : 503).json({ status: banco === 'ok' ? 'ok' : 'degradado', banco })
   })
   app.use('/api/auth', authRoutes)
   app.use('/api', modalidadesRoutes)
@@ -50,6 +54,7 @@ export function criarApp() {
   app.use('/api/equipes', equipesRoutes)
   app.use('/api/inscricoes', inscricoesRoutes)
   app.use('/api/admin', adminRoutes)
+  app.use('/api/relatorios', relatoriosRoutes)
 
   app.use(rotaNaoEncontrada)
   app.use(tratarErros)
