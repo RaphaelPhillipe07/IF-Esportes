@@ -13,7 +13,7 @@
 import { PrismaPg } from '@prisma/adapter-pg'
 import 'dotenv/config'
 import { PrismaClient, type CategoriaModalidade, type DiaSemana, type Papel } from '../src/generated/prisma/client.js'
-import { agoraLocal, encontrosPassados, paraData } from '../src/lib/calendario.js'
+import { agoraLocal, encontrosPassados, paraData, somarDias } from '../src/lib/calendario.js'
 import { gerarHashSenha } from '../src/lib/seguranca.js'
 import { criarNoticias } from './seed-noticias.js'
 import { criarTorneios } from './seed-torneios.js'
@@ -189,6 +189,8 @@ const SOBRENOMES = ['Albuquerque', 'Barros', 'Cardoso', 'Duarte', 'Ferreira', 'G
 async function main() {
   console.info('Limpando dados…')
   await prisma.logAuditoria.deleteMany()
+  await prisma.reserva.deleteMany()
+  await prisma.espaco.deleteMany()
   await prisma.noticia.deleteMany()
   await prisma.participacaoIndividual.deleteMany()
   await prisma.partida.deleteMany()
@@ -290,6 +292,7 @@ async function main() {
   await criarPresencas(turmaPorCodigo)
   await criarTorneios(prisma)
   await criarNoticias(prisma)
+  await criarEspacos()
 
   const [usuarios, inscricoes] = await Promise.all([prisma.usuario.count(), prisma.inscricao.count()])
   console.info(`Pronto: ${modalidades.length} modalidades, ${turmaPorCodigo.size} turmas, ${usuarios} usuários, ${inscricoes} inscrições.`)
@@ -368,6 +371,33 @@ async function criarPresencas(turmaPorCodigo: Map<string, { id: string; seed: Tu
       await prisma.inscricao.update({ where: { id: emRisco.id }, data: { alertaFrequenciaEm: paraData(registradas.at(-1)!) } })
     }
   }
+}
+
+/** Espaços do protótipo (os nomes batem com turmas.local) e duas reservas futuras. */
+async function criarEspacos() {
+  console.info('Criando espaços e reservas…')
+  const espacos = [
+    { nome: 'Ginásio Poliesportivo', tipo: 'Quadra coberta', capacidade: 120 },
+    { nome: 'Quadra Coberta', tipo: 'Quadra', capacidade: 60 },
+    { nome: 'Piscina do Campus', tipo: 'Piscina', capacidade: 40 },
+    { nome: 'Pista do Campus', tipo: 'Pista de atletismo', capacidade: 80 },
+    { nome: 'Sala de Lutas', tipo: 'Sala', capacidade: 30 },
+    { nome: 'Quadra de Areia', tipo: 'Quadra de areia', capacidade: 40 },
+    { nome: 'Sala de Xadrez · Biblioteca', tipo: 'Sala', capacidade: 24 },
+  ]
+  const thomas = await prisma.usuario.findUniqueOrThrow({ where: { email: 'thomas.pinheiro@aluno.ifal.edu.br' } })
+  const admin = await prisma.usuario.findUniqueOrThrow({ where: { email: 'carlos.roque@ifal.edu.br' } })
+  const criados = new Map<string, string>()
+  for (const espaco of espacos) {
+    criados.set(espaco.nome, (await prisma.espaco.create({ data: { ...espaco, responsavel: 'Coordenação de Esportes' } })).id)
+  }
+  const hoje = agoraLocal().data
+  await prisma.reserva.createMany({
+    data: [
+      { espacoId: criados.get('Quadra Coberta')!, data: paraData(somarDias(hoje, 2)), horaInicio: '20:00', horaFim: '21:30', finalidade: 'Treino extra · Águia Vôlei', solicitanteId: thomas.id },
+      { espacoId: criados.get('Ginásio Poliesportivo')!, data: paraData(somarDias(hoje, 3)), horaInicio: '14:00', horaFim: '17:00', finalidade: 'Congresso técnico da Copa das Atléticas', solicitanteId: admin.id },
+    ],
+  })
 }
 
 main()

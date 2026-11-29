@@ -121,6 +121,7 @@ export default function App() {
             <Route path="gestao/loja" element={<Loja />} />
             <Route path="gestao/torneios" element={<TorneiosGestao />} />
             <Route path="gestao/noticias" element={<Publicacoes />} />
+            <Route path="gestao/espacos" element={<Espacos />} />
             <Route path="gestao/torneios/:slug" element={<GestaoTorneio />} />
           </Route>
 

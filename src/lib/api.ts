@@ -510,3 +510,36 @@ export const adminApi = {
   auditoria: (limite = 50) => requisicao<{ logs: LogAuditoriaApi[] }>(`/admin/auditoria?limite=${limite}`),
   saude: () => requisicao<{ status: string; banco: string }>('/saude', { autenticada: false }),
 }
+
+// ── Espaços e reservas ──────────────────────────────────────────────────
+
+export type EspacoApi = {
+  id: string
+  nome: string
+  tipo: string
+  capacidade: number
+  responsavel: string
+  status: 'livre' | 'ocupado' | 'reservado'
+  agora: string | null
+  hoje: string[]
+}
+
+export type AgendaEspacoApi = {
+  espaco: { id: string; nome: string }
+  semana: string
+  dias: {
+    data: string
+    dia: DiaSemana
+    itens: { tipo: 'aula' | 'reserva'; id: string; titulo: string; inicio: string; fim: string; responsavel: string }[]
+  }[]
+}
+
+export const espacosApi = {
+  listar: () => requisicao<{ espacos: EspacoApi[] }>('/espacos'),
+  criar: (dados: { nome: string; tipo: string; capacidade: number; responsavel: string }) =>
+    requisicao<{ espaco: { id: string } }>('/espacos', { metodo: 'POST', corpo: dados }),
+  agenda: (id: string, semana?: string) => requisicao<{ agenda: AgendaEspacoApi }>(`/espacos/${id}/agenda${semana ? `?semana=${semana}` : ''}`),
+  reservar: (id: string, dados: { data: string; horaInicio: string; horaFim: string; finalidade: string }) =>
+    requisicao<{ reserva: { id: string } }>(`/espacos/${id}/reservas`, { metodo: 'POST', corpo: dados }),
+  cancelarReserva: (id: string) => requisicao<void>(`/espacos/reservas/${id}/cancelar`, { metodo: 'POST' }),
+}

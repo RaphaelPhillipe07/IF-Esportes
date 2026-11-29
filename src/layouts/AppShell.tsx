@@ -81,6 +81,7 @@ const navByRole: Record<Role, ItemNav[]> = {
     { label: 'Equipes e atletas', to: '/gestao/equipes', icon: Users },
     { label: 'Torneios', to: '/gestao/torneios', icon: Trophy },
     { label: 'Loja e estoque', to: '/gestao/loja', icon: ShoppingBag },
+    { label: 'Espaços', to: '/gestao/espacos', icon: MapPin, integrado: true },
     { label: 'Publicações', to: '/gestao/noticias', icon: Newspaper, integrado: true },
   ],
   admin: [
