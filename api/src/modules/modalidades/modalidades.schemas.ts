@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { DiaSemana } from '../../generated/prisma/enums.js'
+import { CategoriaModalidade, DiaSemana } from '../../generated/prisma/enums.js'
 
 const hora = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use o formato HH:MM (ex.: 07:30).')
 
@@ -44,8 +44,24 @@ export const atualizarTurmaSchema = z
   })
   .refine((dados) => Object.values(dados).some((valor) => valor !== undefined), 'Nada para atualizar.')
 
+/** Cadastro de modalidade pela coordenação (tela 17). O slug sai do nome. */
+export const criarModalidadeSchema = z.object({
+  nome: z.string({ error: 'Informe o nome.' }).trim().min(3, 'Nome muito curto.').max(80),
+  categoria: z.enum(CategoriaModalidade, { error: 'Escolha a categoria.' }),
+  descricao: z.string({ error: 'Descreva a modalidade.' }).trim().min(10, 'Descreva em pelo menos 10 caracteres.').max(2000),
+  local: z.string({ error: 'Informe o local.' }).trim().min(3, 'Informe o local.').max(120),
+  instrutor: z.string({ error: 'Informe o professor ou instrutor.' }).trim().min(3, 'Informe o professor ou instrutor.').max(120),
+})
+
+/** Chave "Inscrições abertas" e ativação da modalidade. */
+export const atualizarModalidadeSchema = z
+  .object({ inscricoesAbertas: z.boolean().optional(), ativa: z.boolean().optional() })
+  .refine((dados) => Object.values(dados).some((valor) => valor !== undefined), 'Nada para atualizar.')
+
 export const slugParam = z.object({ slug: z.string().min(1).max(60) })
 export const idParam = z.object({ id: z.uuid('Identificador inválido.') })
 
 export type CriarTurmaInput = z.infer<typeof criarTurmaSchema>
 export type AtualizarTurmaInput = z.infer<typeof atualizarTurmaSchema>
+export type CriarModalidadeInput = z.infer<typeof criarModalidadeSchema>
+export type AtualizarModalidadeInput = z.infer<typeof atualizarModalidadeSchema>

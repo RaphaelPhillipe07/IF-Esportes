@@ -140,7 +140,7 @@ inscricoesRoutes.post('/:id/homologar', autorizar('ADMIN', 'ATLETICA'), controll
 | `GET /inscricoes/minhas`, `POST /:id/confirmar` | — | ✅ (só as próprias) | — | — |
 | `POST /inscricoes/:id/cancelar` | — | ✅ (só as próprias) | — | ✅ (qualquer) |
 | `GET /inscricoes`, `POST /:id/homologar` | — | — | ✅ | ✅ |
-| `POST /modalidades/:slug/turmas`, `PATCH /turmas/:id` | — | — | — | ✅ |
+| `POST/PATCH /modalidades[/:slug]`, `POST /modalidades/:slug/turmas`, `PATCH /turmas/:id` | — | — | — | ✅ |
 | `GET/PATCH /admin/usuarios…`, `GET /admin/auditoria` | — | — | — | ✅ |
 
 Há duas camadas de controle:

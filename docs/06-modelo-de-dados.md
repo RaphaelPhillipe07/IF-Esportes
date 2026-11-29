@@ -58,6 +58,7 @@ erDiagram
         varchar slug UK
         varchar nome
         enum categoria
+        boolean inscricoes_abertas
     }
     TURMAS {
         uuid id PK

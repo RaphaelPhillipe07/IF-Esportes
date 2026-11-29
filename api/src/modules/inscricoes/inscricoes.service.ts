@@ -48,7 +48,7 @@ async function inscricaoPublica(tx: Tx, inscricao: InscricaoCompleta) {
     alertaFrequencia: Boolean(inscricao.alertaFrequenciaEm),
     criadoEm: inscricao.criadoEm,
     modalidade: { slug: inscricao.turma.modalidade.slug, nome: inscricao.turma.modalidade.nome },
-    turma: turmaPublica(inscricao.turma, ocupacao),
+    turma: turmaPublica(inscricao.turma, ocupacao, inscricao.turma.modalidade.inscricoesAbertas),
   }
 }
 
@@ -63,7 +63,7 @@ const incluirTurma = { turma: { include: { modalidade: true } } } as const
  * lotada — vai para a fila em vez de estourar a capacidade.
  *
  * Ordem das regras:
- *  1. turma existe e está ativa;
+ *  1. turma existe e está ativa, e a modalidade está com inscrições abertas;
  *  2. o aluno não tem inscrição viva na mesma modalidade;
  *  3. RN-02: nenhuma inscrição viva do aluno no mesmo semestre colide em dia + horário;
  *  4. RN-01: com vaga → PENDENTE (aguarda homologação); sem vaga → FILA com posição.
@@ -74,6 +74,9 @@ export async function solicitar(usuarioId: string, turmaId: string, ip?: string)
     await tx.$queryRaw`SELECT id FROM usuarios WHERE id = ${usuarioId}::uuid FOR UPDATE`
     const turma = await travarTurma(tx, turmaId)
     if (!turma || !turma.ativa || !turma.modalidade.ativa) throw naoEncontrado('Turma')
+    if (!turma.modalidade.inscricoesAbertas) {
+      throw new AppError(409, 'INSCRICOES_ENCERRADAS', `As inscrições de ${turma.modalidade.nome} estão encerradas pela coordenação.`)
+    }
 
     const avisos = await expirarPromocoesVencidas(tx, turmaId)
 

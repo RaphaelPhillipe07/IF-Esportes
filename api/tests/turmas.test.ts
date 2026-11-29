@@ -113,6 +113,60 @@ describe('cadastro de turma (somente ADMIN)', () => {
   })
 })
 
+describe('cadastro de modalidade e chave de inscrições (somente ADMIN)', () => {
+  const novaModalidade = {
+    nome: 'Tênis de Mesa',
+    categoria: 'INDIVIDUAL',
+    descricao: 'Treinos de tênis de mesa para todos os níveis.',
+    local: 'Sala de Jogos',
+    instrutor: 'Prof. Teste',
+  }
+
+  it('ADMIN cadastra modalidade; slug vem do nome, duplicada é recusada e ALUNO recebe 403', async () => {
+    const admin = await usuarioLogado('ADMIN')
+    const resposta = await api().post('/api/modalidades').set(bearer(admin.token)).send(novaModalidade).expect(201)
+    expect(resposta.body.modalidade).toMatchObject({ slug: 'tenis-de-mesa', inscricoesAbertas: true, situacao: 'breve', turmas: [] })
+    expect(await prisma.logAuditoria.count({ where: { acao: 'MODALIDADE_CRIADA' } })).toBe(1)
+
+    const duplicada = await api().post('/api/modalidades').set(bearer(admin.token)).send(novaModalidade).expect(409)
+    expect(duplicada.body.erro.campos).toHaveProperty('nome')
+
+    const aluno = await usuarioLogado()
+    await api().post('/api/modalidades').set(bearer(aluno.token)).send({ ...novaModalidade, nome: 'Outra' }).expect(403)
+  })
+
+  it('turma de modalidade nova com o mesmo prefixo ganha código próprio', async () => {
+    await modalidade()
+    const admin = await usuarioLogado('ADMIN')
+    await api().post('/api/modalidades').set(bearer(admin.token)).send({ ...novaModalidade, nome: 'Natação Adaptada' }).expect(201)
+    await api().post('/api/modalidades/natacao/turmas').set(bearer(admin.token)).send(novaTurma).expect(201)
+    const resposta = await api()
+      .post('/api/modalidades/natacao-adaptada/turmas')
+      .set(bearer(admin.token))
+      .send({ ...novaTurma, local: 'Piscina Coberta' })
+      .expect(201)
+    expect(resposta.body.turma.codigo).toBe('nat-d-2')
+  })
+
+  it('inscrições encerradas: catálogo mostra "encerrada" e nova inscrição é recusada', async () => {
+    const turma = await criarTurma({ modalidadeSlug: 'basquete' })
+    const admin = await usuarioLogado('ADMIN')
+    await api().patch('/api/modalidades/basquete').set(bearer(admin.token)).send({ inscricoesAbertas: false }).expect(200)
+
+    const catalogo = await api().get('/api/modalidades/basquete').expect(200)
+    expect(catalogo.body.modalidade).toMatchObject({ inscricoesAbertas: false, situacao: 'encerrada' })
+    expect(catalogo.body.modalidade.turmas[0].situacao).toBe('encerrada')
+
+    const aluno = await usuarioLogado()
+    const recusa = await api().post('/api/inscricoes').set(bearer(aluno.token)).send({ turmaId: turma.id, aceiteRegulamento: true }).expect(409)
+    expect(recusa.body.erro.codigo).toBe('INSCRICOES_ENCERRADAS')
+
+    await api().patch('/api/modalidades/basquete').set(bearer(admin.token)).send({ inscricoesAbertas: true }).expect(200)
+    await api().post('/api/inscricoes').set(bearer(aluno.token)).send({ turmaId: turma.id, aceiteRegulamento: true }).expect(201)
+    expect(await prisma.logAuditoria.count({ where: { acao: 'MODALIDADE_ATUALIZADA' } })).toBe(2)
+  })
+})
+
 describe('administração de papéis (RF-01.4)', () => {
   it('só ADMIN altera papel; a troca revoga as sessões do usuário', async () => {
     const admin = await usuarioLogado('ADMIN')

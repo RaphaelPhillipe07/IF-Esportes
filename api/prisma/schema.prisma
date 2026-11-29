@@ -209,15 +209,17 @@ model Sessao {
 // ── Catálogo ─────────────────────────────────────────────────────────────
 
 model Modalidade {
-  id        String              @id @default(uuid()) @db.Uuid
-  slug      String              @unique @db.VarChar(60)
-  nome      String              @db.VarChar(80)
-  categoria CategoriaModalidade
-  descricao String              @db.Text
-  local     String              @db.VarChar(120)
-  instrutor String              @db.VarChar(120)
-  ativa     Boolean             @default(true)
-  criadoEm  DateTime            @default(now()) @map("criado_em")
+  id                String              @id @default(uuid()) @db.Uuid
+  slug              String              @unique @db.VarChar(60)
+  nome              String              @db.VarChar(80)
+  categoria         CategoriaModalidade
+  descricao         String              @db.Text
+  local             String              @db.VarChar(120)
+  instrutor         String              @db.VarChar(120)
+  ativa             Boolean             @default(true)
+  /// Chave "Inscrições abertas" da coordenação: fechada, novas inscrições são recusadas.
+  inscricoesAbertas Boolean             @default(true) @map("inscricoes_abertas")
+  criadoEm          DateTime            @default(now()) @map("criado_em")
 
   turmas   Turma[]
   equipes  Equipe[]

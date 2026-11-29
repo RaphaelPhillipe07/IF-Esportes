@@ -11,18 +11,27 @@ import {
   promoverDaFila,
   travarTurma,
 } from '../inscricoes/vagas.js'
-import type { AtualizarTurmaInput, CriarTurmaInput } from './modalidades.schemas.js'
+import type {
+  AtualizarModalidadeInput,
+  AtualizarTurmaInput,
+  CriarModalidadeInput,
+  CriarTurmaInput,
+} from './modalidades.schemas.js'
 
 type Ocupacao = { ocupadas: number; fila: number }
 
-/** Situação exibida no catálogo (mesmos rótulos do protótipo). */
-function situacao(restantes: number) {
+/**
+ * Situação exibida no catálogo (mesmos rótulos do protótipo). Com a chave
+ * "Inscrições abertas" desligada pela coordenação, vira `encerrada`.
+ */
+function situacao(restantes: number, inscricoesAbertas = true) {
+  if (!inscricoesAbertas) return 'encerrada' as const
   if (restantes <= 0) return 'lotada' as const
   if (restantes <= 3) return 'ultimas' as const
   return 'aberta' as const
 }
 
-export function turmaPublica(turma: Turma, { ocupadas, fila }: Ocupacao) {
+export function turmaPublica(turma: Turma, { ocupadas, fila }: Ocupacao, inscricoesAbertas = true) {
   const vagasRestantes = Math.max(0, turma.capacidade - ocupadas)
   return {
     id: turma.id,
@@ -39,7 +48,7 @@ export function turmaPublica(turma: Turma, { ocupadas, fila }: Ocupacao) {
     ocupadas,
     fila,
     vagasRestantes,
-    situacao: situacao(vagasRestantes),
+    situacao: situacao(vagasRestantes, inscricoesAbertas),
     ativa: turma.ativa,
   }
 }
@@ -72,7 +81,9 @@ export async function listar() {
   const ocupacao = await ocupacaoPorTurma(modalidades.flatMap((m) => m.turmas.map((t) => t.id)))
 
   return modalidades.map((modalidade) => {
-    const turmas = modalidade.turmas.map((turma) => turmaPublica(turma, ocupacao.get(turma.id)!))
+    const turmas = modalidade.turmas.map((turma) =>
+      turmaPublica(turma, ocupacao.get(turma.id)!, modalidade.inscricoesAbertas),
+    )
     const capacidade = turmas.reduce((total, turma) => total + turma.capacidade, 0)
     const ocupadas = turmas.reduce((total, turma) => total + turma.ocupadas, 0)
     return {
@@ -83,9 +94,11 @@ export async function listar() {
       descricao: modalidade.descricao,
       local: modalidade.local,
       instrutor: modalidade.instrutor,
+      inscricoesAbertas: modalidade.inscricoesAbertas,
       capacidade,
       ocupadas,
-      situacao: situacao(capacidade - ocupadas),
+      // Sem turmas cadastradas ainda: nem lotada nem aberta.
+      situacao: turmas.length ? situacao(capacidade - ocupadas, modalidade.inscricoesAbertas) : ('breve' as const),
       turmas,
     }
   })
@@ -98,17 +111,68 @@ export async function detalhar(slug: string) {
   return modalidade
 }
 
-/** "Turma D" → "nat-d"; "Turma única" → "nat-unica". */
-function gerarCodigoTurma(slug: string, nome: string) {
-  const sufixo =
-    nome
-      .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '')
-      .toLowerCase()
-      .replace(/^turma\s*/, '')
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '') || 'unica'
-  return `${slug.slice(0, 3)}-${sufixo}`
+function slugificar(texto: string) {
+  return texto
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+}
+
+/**
+ * "Turma D" → "nat-d"; "Turma única" → "nat-unica". Se o código já existir
+ * (outra modalidade com o mesmo prefixo), ganha um número: "nat-d-2".
+ */
+async function gerarCodigoTurma(slug: string, nome: string) {
+  const base = `${slug.slice(0, 3)}-${slugificar(nome.replace(/^turma\s*/i, '')) || 'unica'}`
+  let codigo = base
+  for (let n = 2; await prisma.turma.findUnique({ where: { codigo } }); n++) codigo = `${base}-${n}`
+  return codigo
+}
+
+/** Cadastro de modalidade (somente ADMIN). O slug vem do nome e precisa ser único. */
+export async function criarModalidade(dados: CriarModalidadeInput, atorId: string, ip?: string) {
+  const slug = slugificar(dados.nome).slice(0, 60)
+  if (await prisma.modalidade.findUnique({ where: { slug } })) {
+    throw new AppError(409, 'MODALIDADE_DUPLICADA', 'Já existe uma modalidade com este nome.', {
+      nome: ['Escolha outro nome.'],
+    })
+  }
+  const modalidade = await prisma.modalidade.create({ data: { ...dados, slug } })
+  await registrarLog({
+    usuarioId: atorId,
+    acao: 'MODALIDADE_CRIADA',
+    entidade: 'Modalidade',
+    entidadeId: modalidade.id,
+    detalhes: { slug, nome: dados.nome, categoria: dados.categoria },
+    ip,
+  })
+  return detalhar(slug)
+}
+
+/**
+ * Chave "Inscrições abertas" (e ativação) da modalidade. Fechada, novas
+ * inscrições são recusadas; quem já está inscrito ou na fila não é afetado.
+ */
+export async function atualizarModalidade(slug: string, dados: AtualizarModalidadeInput, atorId: string, ip?: string) {
+  const antes = await prisma.modalidade.findUnique({ where: { slug } })
+  if (!antes) throw naoEncontrado('Modalidade')
+  const modalidade = await prisma.modalidade.update({ where: { slug }, data: dados })
+  await registrarLog({
+    usuarioId: atorId,
+    acao: 'MODALIDADE_ATUALIZADA',
+    entidade: 'Modalidade',
+    entidadeId: modalidade.id,
+    detalhes: { antes: { inscricoesAbertas: antes.inscricoesAbertas, ativa: antes.ativa }, depois: dados },
+    ip,
+  })
+  return {
+    slug: modalidade.slug,
+    nome: modalidade.nome,
+    inscricoesAbertas: modalidade.inscricoesAbertas,
+    ativa: modalidade.ativa,
+  }
 }
 
 type Cliente = Prisma.TransactionClient | typeof prisma
@@ -151,8 +215,10 @@ export async function criarTurma(slug: string, dados: CriarTurmaInput, atorId: s
   const modalidade = await prisma.modalidade.findUnique({ where: { slug } })
   if (!modalidade) throw naoEncontrado('Modalidade')
 
-  const codigo = gerarCodigoTurma(slug, dados.nome)
-  if (await prisma.turma.findUnique({ where: { codigo } })) {
+  const mesmoNome = await prisma.turma.findFirst({
+    where: { modalidadeId: modalidade.id, nome: { equals: dados.nome, mode: 'insensitive' } },
+  })
+  if (mesmoNome) {
     throw new AppError(409, 'TURMA_DUPLICADA', 'Já existe uma turma com este nome nesta modalidade.', {
       nome: ['Escolha outro nome (ex.: Turma D).'],
     })
@@ -160,6 +226,7 @@ export async function criarTurma(slug: string, dados: CriarTurmaInput, atorId: s
 
   await verificarConflitoDeEspaco(prisma, dados)
 
+  const codigo = await gerarCodigoTurma(slug, dados.nome)
   const turma = await prisma.turma.create({ data: { ...dados, codigo, modalidadeId: modalidade.id } })
   await registrarLog({
     usuarioId: atorId,
@@ -169,7 +236,7 @@ export async function criarTurma(slug: string, dados: CriarTurmaInput, atorId: s
     detalhes: { modalidade: slug, ...dados },
     ip,
   })
-  return turmaPublica(turma, { ocupadas: 0, fila: 0 })
+  return turmaPublica(turma, { ocupadas: 0, fila: 0 }, modalidade.inscricoesAbertas)
 }
 
 /**
@@ -179,9 +246,10 @@ export async function criarTurma(slug: string, dados: CriarTurmaInput, atorId: s
  * dias ou horário passa de novo pela regra de conflito de espaço (RF-02.4).
  */
 export async function atualizarTurma(id: string, dados: AtualizarTurmaInput, atorId: string, ip?: string) {
-  const { turma, ocupacao, avisos } = await prisma.$transaction(async (tx) => {
-    const antes = await travarTurma(tx, id)
-    if (!antes) throw naoEncontrado('Turma')
+  const { turma, ocupacao, avisos, inscricoesAbertas } = await prisma.$transaction(async (tx) => {
+    const travada = await travarTurma(tx, id)
+    if (!travada) throw naoEncontrado('Turma')
+    const { modalidade, ...antes } = travada
 
     const avisos = await expirarPromocoesVencidas(tx, id)
     const { ocupadas } = await contarOcupacao(tx, id)
@@ -226,9 +294,9 @@ export async function atualizarTurma(id: string, dados: AtualizarTurmaInput, ato
       },
       tx,
     )
-    return { turma, ocupacao: await contarOcupacao(tx, id), avisos }
+    return { turma, ocupacao: await contarOcupacao(tx, id), avisos, inscricoesAbertas: modalidade.inscricoesAbertas }
   })
 
   await enviarAvisos(avisos)
-  return turmaPublica(turma, ocupacao)
+  return turmaPublica(turma, ocupacao, inscricoesAbertas)
 }
