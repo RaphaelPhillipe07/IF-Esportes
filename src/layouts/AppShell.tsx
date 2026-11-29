@@ -76,7 +76,7 @@ const navByRole: Record<Role, { label: string; to: string; icon: typeof LayoutDa
   atletica: [
     { label: 'Painel da atlética', to: '/gestao', icon: LayoutDashboard, end: true },
     { label: 'Equipes e atletas', to: '/gestao/equipes', icon: Users },
-    { label: 'Torneios', to: '/gestao/torneios/jogos-internos-2026', icon: Trophy },
+    { label: 'Torneios', to: '/gestao/torneios', icon: Trophy },
     { label: 'Loja e estoque', to: '/gestao/loja', icon: ShoppingBag },
     { label: 'Notícias e editais', to: '/noticias', icon: Newspaper },
   ],
@@ -84,6 +84,7 @@ const navByRole: Record<Role, { label: string; to: string; icon: typeof LayoutDa
     { label: 'Visão geral', to: '/admin', icon: LayoutDashboard, end: true },
     { label: 'Modalidades e turmas', to: '/admin/modalidades', icon: Trophy },
     { label: 'Chamada', to: '/admin/chamada', icon: ClipboardCheck },
+    { label: 'Torneios', to: '/admin/torneios', icon: Trophy },
     { label: 'Espaços', to: '/admin/espacos', icon: MapPin },
     { label: 'Relatórios', to: '/admin/relatorios', icon: BarChart3 },
     { label: 'Auditoria', to: '/admin/relatorios', icon: ScrollText },

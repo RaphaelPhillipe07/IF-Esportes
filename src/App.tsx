@@ -23,6 +23,7 @@ import { Presenca } from '@/screens/app/Presenca'
 import { PainelAtletica } from '@/screens/gestao/PainelAtletica'
 import { Equipes } from '@/screens/gestao/Equipes'
 import { GestaoTorneio } from '@/screens/gestao/GestaoTorneio'
+import { TorneiosGestao } from '@/screens/gestao/TorneiosGestao'
 import { Loja } from '@/screens/gestao/Loja'
 import { PainelAdmin } from '@/screens/admin/PainelAdmin'
 import { ModalidadesAdmin } from '@/screens/admin/ModalidadesAdmin'
@@ -114,6 +115,7 @@ export default function App() {
             <Route path="gestao" element={<PainelAtletica />} />
             <Route path="gestao/equipes" element={<Equipes />} />
             <Route path="gestao/loja" element={<Loja />} />
+            <Route path="gestao/torneios" element={<TorneiosGestao />} />
             <Route path="gestao/torneios/:slug" element={<GestaoTorneio />} />
           </Route>
 
@@ -127,6 +129,8 @@ export default function App() {
             <Route path="admin" element={<PainelAdmin />} />
             <Route path="admin/modalidades" element={<ModalidadesAdmin />} />
             <Route path="admin/chamada" element={<Chamada />} />
+            <Route path="admin/torneios" element={<TorneiosGestao />} />
+            <Route path="admin/torneios/:slug" element={<GestaoTorneio />} />
             <Route path="admin/espacos" element={<Espacos />} />
             <Route path="admin/relatorios" element={<Relatorios />} />
           </Route>

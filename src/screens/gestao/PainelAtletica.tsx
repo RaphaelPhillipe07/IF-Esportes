@@ -17,8 +17,15 @@ import { equipes, inscricoesRecentes, inscritosPorModalidade } from '@/data/mock
 import { BarChart } from '@/components/charts'
 import { Badge, Button, ButtonLink, Card, PageHeader, StatCard } from '@/components/ui'
 import { SportIcon } from '@/components/Brand'
+import { apiHabilitada } from '@/lib/api'
+import { PainelAtleticaIntegrado } from './PainelAtleticaIntegrado'
 
 export function PainelAtletica() {
+  return apiHabilitada ? <PainelAtleticaIntegrado /> : <PainelAtleticaPrototipo />
+}
+
+/** Versão do protótipo (GitHub Pages), com os dados de src/data/mock.ts. */
+function PainelAtleticaPrototipo() {
   return (
     <div className="space-y-6">
       <PageHeader

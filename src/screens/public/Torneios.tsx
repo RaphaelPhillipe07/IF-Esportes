@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, CalendarDays, Download, MapPin, Search, Trophy, Users } from 'lucide-react'
-import { torneios } from '@/data/mock'
+import { useTorneios } from '@/data/torneios'
 import { cn } from '@/lib/cn'
 import { formatDate } from '@/lib/format'
 import {
@@ -31,6 +31,7 @@ const calendario = [
 ]
 
 export function Torneios() {
+  const { torneios } = useTorneios()
   const [aba, setAba] = useState('todos')
   const [busca, setBusca] = useState('')
 
@@ -45,9 +46,9 @@ export function Torneios() {
         torneio.local.toLowerCase().includes(termo)
       return matchAba && matchBusca
     })
-  }, [aba, busca])
+  }, [torneios, aba, busca])
 
-  const destaque = torneios.find((torneio) => torneio.slug === 'jogos-internos-2026')
+  const destaque = torneios.find((torneio) => torneio.slug === 'jogos-internos-2026') ?? torneios.find((torneio) => torneio.status === 'andamento')
   const lista = filtrados.filter((torneio) => torneio.slug !== destaque?.slug)
 
   return (

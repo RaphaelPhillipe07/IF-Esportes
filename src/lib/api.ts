@@ -254,3 +254,116 @@ export const presencasApi = {
       resultado: { presentes: number; faltas: number; alertas: string[]; desligados: string[]; promovidosDaFila: number }
     }>(`/turmas/${turmaId}/chamada`, { metodo: 'PUT', corpo: { data, registros } }),
 }
+
+// ── Torneios e equipes ──────────────────────────────────────────────────
+
+export type FormatoTorneioApi = 'ELIMINATORIA' | 'PONTOS_CORRIDOS' | 'INDIVIDUAL'
+
+export type TorneioApi = {
+  id: string
+  slug: string
+  nome: string
+  modalidade: { slug: string; nome: string } | null
+  descricao: string
+  local: string
+  inicio: string
+  fim: string
+  inscricoesAte: string
+  formato: FormatoTorneioApi
+  formatoDescricao: string | null
+  regulamentoUrl: string | null
+  organizador: string
+  atleticaId: string | null
+  status: 'abertas' | 'andamento' | 'encerrado'
+  inscricoesAbertas: boolean
+  chavePublicada: boolean
+  equipes: number
+  jogos: number
+  atletas: number
+}
+
+export type PartidaApi = {
+  id: string
+  rodada: number
+  posicao: number
+  fase: string
+  equipeA: { id: string; nome: string } | null
+  equipeB: { id: string; nome: string } | null
+  inicio: string | null
+  local: string | null
+  placarA: number | null
+  placarB: number | null
+  status: 'AGENDADA' | 'EM_ANDAMENTO' | 'HOMOLOGADA'
+}
+
+export type TorneioDetalheApi = TorneioApi & {
+  podeGerir: boolean
+  inscricoesEquipes: {
+    id: string
+    status: 'PENDENTE' | 'APROVADA' | 'RECUSADA'
+    criadoEm: string
+    equipe: { id: string; nome: string; atletica: string; modalidade: string; genero: string; atletas: number }
+  }[]
+  partidas: PartidaApi[]
+  classificacao: { pos: number; equipe: string; j: number; v: number; e: number; d: number; gp: number; gc: number; sg: number; pts: number }[]
+  participantes: { id: string; usuarioId: string; nome: string; prova: string | null; colocacao: number | null; resultado: string | null }[]
+}
+
+export type EquipeApi = {
+  id: string
+  nome: string
+  atletica: { id: string; nome: string }
+  modalidade: { id: string; slug: string; nome: string }
+  genero: 'MASCULINO' | 'FEMININO' | 'MISTO'
+  tecnico: string
+  atletas: { usuarioId: string; nome: string; matricula: string; posicao: string | null; frequencia: number | null; situacao: 'Ativo' | 'Atenção' }[]
+  elenco: { minimo: number; maximo: number; atual: number; aptaParaTorneio: boolean }
+  torneios: { slug: string; nome: string; status: 'PENDENTE' | 'APROVADA' | 'RECUSADA'; situacaoTorneio: 'abertas' | 'andamento' | 'encerrado' }[]
+}
+
+export type DadosNovoTorneio = {
+  nome: string
+  modalidadeSlug: string | null
+  descricao: string
+  local: string
+  inicio: string
+  fim: string
+  inscricoesAte: string
+  formato: FormatoTorneioApi
+  formatoDescricao?: string
+  regulamentoUrl?: string
+}
+
+export const torneiosApi = {
+  listar: () => requisicao<{ torneios: TorneioApi[] }>('/torneios', { autenticada: false }),
+  detalhar: (slug: string) => requisicao<{ torneio: TorneioDetalheApi }>(`/torneios/${slug}`),
+  criar: (dados: DadosNovoTorneio) => requisicao<{ torneio: TorneioDetalheApi }>('/torneios', { metodo: 'POST', corpo: dados }),
+  atualizar: (slug: string, dados: Partial<DadosNovoTorneio> & { inscricoesAbertas?: boolean; chavePublicada?: boolean }) =>
+    requisicao<{ torneio: TorneioDetalheApi }>(`/torneios/${slug}`, { metodo: 'PATCH', corpo: dados }),
+  inscreverEquipe: (slug: string, equipeId: string) =>
+    requisicao<{ inscricao: { id: string } }>(`/torneios/${slug}/equipes`, { metodo: 'POST', corpo: { equipeId } }),
+  decidir: (slug: string, inscricaoId: string, aprovar: boolean) =>
+    requisicao<{ inscricao: { id: string } }>(`/torneios/${slug}/equipes/${inscricaoId}/decidir`, { metodo: 'POST', corpo: { aprovar } }),
+  gerarChave: (slug: string) => requisicao<{ torneio: TorneioDetalheApi }>(`/torneios/${slug}/chave`, { metodo: 'POST' }),
+  resultado: (
+    partidaId: string,
+    dados: { placarA: number; placarB: number; status: 'EM_ANDAMENTO' | 'HOMOLOGADA'; justificativa?: string },
+  ) => requisicao<{ torneio: TorneioDetalheApi }>(`/partidas/${partidaId}`, { metodo: 'PATCH', corpo: dados }),
+  participar: (slug: string, prova?: string) =>
+    requisicao<{ participacao: { id: string } }>(`/torneios/${slug}/participar`, { metodo: 'POST', corpo: { prova } }),
+  colocacao: (slug: string, participacaoId: string, colocacao: number | null, resultado?: string) =>
+    requisicao<{ torneio: TorneioDetalheApi }>(`/torneios/${slug}/participantes/${participacaoId}`, {
+      metodo: 'PATCH',
+      corpo: { colocacao, resultado },
+    }),
+}
+
+export const equipesApi = {
+  listar: () => requisicao<{ equipes: EquipeApi[] }>('/equipes'),
+  criar: (dados: { nome: string; modalidadeSlug: string; genero: EquipeApi['genero']; tecnico: string }) =>
+    requisicao<{ equipe: { id: string } }>('/equipes', { metodo: 'POST', corpo: dados }),
+  adicionarAtleta: (equipeId: string, matricula: string, posicao?: string) =>
+    requisicao<{ atleta: { nome: string } }>(`/equipes/${equipeId}/atletas`, { metodo: 'POST', corpo: { matricula, posicao } }),
+  removerAtleta: (equipeId: string, usuarioId: string) =>
+    requisicao<void>(`/equipes/${equipeId}/atletas/${usuarioId}`, { metodo: 'DELETE' }),
+}
