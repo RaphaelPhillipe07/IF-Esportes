@@ -13,11 +13,11 @@ import {
   MapPin,
   Menu,
   Newspaper,
-  ScrollText,
   Search,
   ShoppingBag,
   Ticket,
   Trophy,
+  UserCog,
   Users,
   X,
 } from 'lucide-react'
@@ -64,7 +64,10 @@ const roleMeta: Record<
   },
 }
 
-const navByRole: Record<Role, { label: string; to: string; icon: typeof LayoutDashboard; end?: boolean }[]> = {
+/** `integrado`: tela que só existe com a API (fica fora do menu no modo protótipo). */
+type ItemNav = { label: string; to: string; icon: typeof LayoutDashboard; end?: boolean; integrado?: boolean }
+
+const navByRole: Record<Role, ItemNav[]> = {
   aluno: [
     { label: 'Visão geral', to: '/app', icon: LayoutDashboard, end: true },
     { label: 'Modalidades', to: '/modalidades', icon: Trophy },
@@ -78,17 +81,17 @@ const navByRole: Record<Role, { label: string; to: string; icon: typeof LayoutDa
     { label: 'Equipes e atletas', to: '/gestao/equipes', icon: Users },
     { label: 'Torneios', to: '/gestao/torneios', icon: Trophy },
     { label: 'Loja e estoque', to: '/gestao/loja', icon: ShoppingBag },
-    { label: 'Publicações', to: '/gestao/noticias', icon: Newspaper },
+    { label: 'Publicações', to: '/gestao/noticias', icon: Newspaper, integrado: true },
   ],
   admin: [
     { label: 'Visão geral', to: '/admin', icon: LayoutDashboard, end: true },
     { label: 'Modalidades e turmas', to: '/admin/modalidades', icon: Trophy },
-    { label: 'Chamada', to: '/admin/chamada', icon: ClipboardCheck },
+    { label: 'Chamada', to: '/admin/chamada', icon: ClipboardCheck, integrado: true },
     { label: 'Torneios', to: '/admin/torneios', icon: Trophy },
-    { label: 'Notícias e editais', to: '/admin/noticias', icon: Newspaper },
+    { label: 'Notícias e editais', to: '/admin/noticias', icon: Newspaper, integrado: true },
     { label: 'Espaços', to: '/admin/espacos', icon: MapPin },
-    { label: 'Relatórios', to: '/admin/relatorios', icon: BarChart3 },
-    { label: 'Auditoria', to: '/admin/relatorios', icon: ScrollText },
+    { label: 'Relatórios e auditoria', to: '/admin/relatorios', icon: BarChart3 },
+    { label: 'Usuários e atléticas', to: '/admin/usuarios', icon: UserCog, integrado: true },
   ],
 }
 
@@ -101,7 +104,7 @@ export function AppShell({ role }: { role: Role }) {
     apiHabilitada && usuario
       ? { ...roleMeta[role], name: usuario.nome, sub: `${usuario.matricula} · ${usuario.email}` }
       : roleMeta[role]
-  const nav = navByRole[role]
+  const nav = navByRole[role].filter((item) => apiHabilitada || !item.integrado)
   const current = nav.find((item) => (item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)))
   const pageTitle = current?.label ?? meta.label
 
@@ -237,7 +240,7 @@ function SidebarContent({
 }: {
   role: Role
   meta: (typeof roleMeta)[Role]
-  nav: { label: string; to: string; icon: typeof LayoutDashboard; end?: boolean }[]
+  nav: ItemNav[]
 }) {
   const { sair } = useAuth()
   const navigate = useNavigate()

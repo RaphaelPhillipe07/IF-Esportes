@@ -433,3 +433,80 @@ export const noticiasApi = {
   criar: (dados: DadosNoticia) => requisicao<{ noticia: NoticiaApi }>('/noticias', { metodo: 'POST', corpo: dados }),
   atualizar: (slug: string, dados: DadosNoticia) => requisicao<{ noticia: NoticiaApi }>(`/noticias/${slug}`, { metodo: 'PATCH', corpo: dados }),
 }
+
+// ── Relatórios e administração ──────────────────────────────────────────
+
+export type PainelRelatoriosApi = {
+  semestre: string
+  indicadores: {
+    inscricoes: number
+    ocupacaoMedia: number
+    turmasAtivas: number
+    turmasLotadas: number
+    fila: number
+    atleticasAtivas: number
+    pendencias: { inscricoes: number; equipes: number }
+    alertasFrequencia: number
+  }
+  inscritosPorModalidade: { label: string; value: number }[]
+  evolucao: { label: string; value: number }[]
+  ocupacaoPorHorario: { label: string; value: number }[]
+  mapaOcupacao: { colunas: string[]; linhas: { dia: string; valores: number[] }[] }
+  ocupacaoPorEspaco: { local: string; turmas: number; percentual: number }[]
+  resumo: {
+    modalidadeMaisProcurada: { label: string; value: number } | null
+    maiorOcupacao: { label: string; value: number } | null
+    turmasComFila: string[]
+  }
+  inscricoesRecentes: { id: string; atleta: string; modalidade: string; turma: string; criadoEm: string }[]
+}
+
+export type LinhaFilaApi = { modalidade: string; turma: string; posicao: number; aluno: string; matricula: string; esperaDias: number; desde: string }
+export type LogAuditoriaApi = {
+  id: string
+  criadoEm: string
+  acao: string
+  entidade: string
+  entidadeId: string | null
+  detalhes: unknown
+  ip: string | null
+  usuario: { nome: string; papel: Papel } | null
+}
+export type UsuarioAdminApi = UsuarioApi & { atleticaId: string | null; emailVerificado: boolean }
+export type AtleticaApi = { id: string; nome: string; curso: string | null; ativa: boolean; representantes: { id: string; nome: string }[]; equipes: number; atletas: number }
+
+/** Baixa um arquivo de rota autenticada (o link direto não levaria o token). */
+export async function baixarArquivo(caminho: string, nomePadrao: string) {
+  const executar = () =>
+    fetch(`${BASE_URL}${caminho}`, { credentials: 'include', headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {} })
+  let resposta = await executar()
+  if (resposta.status === 401 && (await renovarSessao())) resposta = await executar()
+  if (!resposta.ok) {
+    const dados = await resposta.json().catch(() => ({}))
+    throw new ApiError(resposta.status, dados?.erro?.codigo ?? 'ERRO', dados?.erro?.mensagem ?? 'Não foi possível exportar.')
+  }
+  const nome = resposta.headers.get('content-disposition')?.match(/filename="([^"]+)"/)?.[1] ?? nomePadrao
+  const url = URL.createObjectURL(await resposta.blob())
+  const link = Object.assign(document.createElement('a'), { href: url, download: nome })
+  document.body.append(link)
+  link.click()
+  link.remove()
+  URL.revokeObjectURL(url)
+}
+
+export const relatoriosApi = {
+  painel: (semestre?: string) => requisicao<{ painel: PainelRelatoriosApi }>(`/relatorios/painel${semestre ? `?semestre=${semestre}` : ''}`),
+  fila: () => requisicao<{ fila: LinhaFilaApi[] }>('/relatorios/fila'),
+  exportar: (tipo: 'inscritos' | 'fila' | 'ocupacao' | 'auditoria', parametros = '') =>
+    baixarArquivo(`/relatorios/exportar/${tipo}${parametros ? `?${parametros}` : ''}`, `if-esportes-${tipo}.csv`),
+}
+
+export const adminApi = {
+  usuarios: (busca?: string) => requisicao<{ usuarios: UsuarioAdminApi[] }>(`/admin/usuarios${busca ? `?busca=${encodeURIComponent(busca)}` : ''}`),
+  alterarPapel: (id: string, papel: Papel, atleticaId?: string) =>
+    requisicao<{ usuario: UsuarioApi }>(`/admin/usuarios/${id}/papel`, { metodo: 'PATCH', corpo: { papel, atleticaId } }),
+  atleticas: () => requisicao<{ atleticas: AtleticaApi[] }>('/admin/atleticas'),
+  criarAtletica: (nome: string, curso?: string) => requisicao<{ atletica: AtleticaApi }>('/admin/atleticas', { metodo: 'POST', corpo: { nome, curso } }),
+  auditoria: (limite = 50) => requisicao<{ logs: LogAuditoriaApi[] }>(`/admin/auditoria?limite=${limite}`),
+  saude: () => requisicao<{ status: string; banco: string }>('/saude', { autenticada: false }),
+}
