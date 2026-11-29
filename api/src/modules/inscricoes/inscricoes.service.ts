@@ -1,11 +1,13 @@
 import type { Inscricao, Modalidade, Turma } from '../../generated/prisma/client.js'
 import type { Papel, StatusInscricao } from '../../generated/prisma/enums.js'
 import { registrarLog } from '../../lib/auditoria.js'
+import { minutosAteProximoEncontro } from '../../lib/calendario.js'
 import type { Email } from '../../lib/email.js'
 import { AppError, naoEncontrado, semPermissao } from '../../lib/erros.js'
 import { descreverDias, descreverHorario, horariosConflitam } from '../../lib/horario.js'
 import { prisma, type Tx } from '../../lib/prisma.js'
 import { turmaPublica } from '../modalidades/modalidades.service.js'
+import { resumoFrequencia } from '../presencas/frequencia.js'
 import {
   contarOcupacao,
   enviarAvisos,
@@ -25,8 +27,14 @@ export function protocolo(inscricao: InscricaoCompleta) {
   return `${inscricao.turma.semestre}-${prefixo}-${String(inscricao.numero).padStart(4, '0')}`
 }
 
+/** RF-03.5 — cancelamento de vaga homologada precisa de 24h de antecedência do próximo encontro. */
+export const ANTECEDENCIA_CANCELAMENTO_HORAS = 24
+
 async function inscricaoPublica(tx: Tx, inscricao: InscricaoCompleta) {
-  const ocupacao = await contarOcupacao(tx, inscricao.turmaId)
+  const [ocupacao, frequencia] = await Promise.all([
+    contarOcupacao(tx, inscricao.turmaId),
+    resumoFrequencia(tx, inscricao.usuarioId, inscricao.turmaId),
+  ])
   return {
     id: inscricao.id,
     protocolo: protocolo(inscricao),
@@ -36,6 +44,8 @@ async function inscricaoPublica(tx: Tx, inscricao: InscricaoCompleta) {
     homologadaEm: inscricao.homologadaEm,
     canceladaEm: inscricao.canceladaEm,
     motivoCancelamento: inscricao.motivoCancelamento,
+    frequencia,
+    alertaFrequencia: Boolean(inscricao.alertaFrequenciaEm),
     criadoEm: inscricao.criadoEm,
     modalidade: { slug: inscricao.turma.modalidade.slug, nome: inscricao.turma.modalidade.nome },
     turma: turmaPublica(inscricao.turma, ocupacao),
@@ -166,6 +176,17 @@ export async function cancelar(
     if (inscricao.usuarioId !== ator.id && ator.papel !== 'ADMIN') throw semPermissao()
     if (!VIVAS.includes(inscricao.status)) {
       throw new AppError(409, 'STATUS_INVALIDO', `Esta inscrição já está ${rotuloStatus(inscricao.status)}.`)
+    }
+    // RF-03.5: o aluno não cancela vaga homologada em cima da hora (a coordenação pode).
+    if (inscricao.status === 'ATIVA' && ator.papel !== 'ADMIN') {
+      const faltam = minutosAteProximoEncontro(inscricao.turma)
+      if (faltam !== null && faltam < ANTECEDENCIA_CANCELAMENTO_HORAS * 60) {
+        throw new AppError(
+          409,
+          'CANCELAMENTO_FORA_DO_PRAZO',
+          `O cancelamento precisa de ${ANTECEDENCIA_CANCELAMENTO_HORAS}h de antecedência do próximo treino. Fale com a coordenação.`,
+        )
+      }
     }
 
     const atualizada = await tx.inscricao.update({

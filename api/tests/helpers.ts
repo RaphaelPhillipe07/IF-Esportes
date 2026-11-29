@@ -14,7 +14,7 @@ let hashSenha: Promise<string> | undefined
 
 export async function limparBanco() {
   await prisma.$executeRawUnsafe(
-    'TRUNCATE logs_auditoria, inscricoes, turmas, modalidades, sessoes, codigos_verificacao, usuarios RESTART IDENTITY CASCADE',
+    'TRUNCATE logs_auditoria, presencas, encontros, inscricoes, turmas, modalidades, sessoes, codigos_verificacao, usuarios RESTART IDENTITY CASCADE',
   )
   caixaDeSaidaTeste.length = 0
 }

@@ -50,6 +50,19 @@ enum DiaSemana {
   SAB
 }
 
+/// Situação do aluno num encontro (RF-11). JUSTIFICADA não conta para o desligamento.
+enum StatusPresenca {
+  PRESENTE
+  FALTA
+  JUSTIFICADA
+}
+
+/// Quem registrou: o próprio aluno (check-in) ou a coordenação (chamada).
+enum OrigemPresenca {
+  CHECKIN
+  CHAMADA
+}
+
 enum CategoriaModalidade {
   COLETIVA
   INDIVIDUAL
@@ -86,6 +99,8 @@ model Usuario {
   inscricoes   Inscricao[]
   homologacoes Inscricao[]         @relation("HomologadaPor")
   logs         LogAuditoria[]
+  presencas    Presenca[]
+  chamadas     Presenca[]          @relation("RegistradaPor")
 
   @@map("usuarios")
 }
@@ -167,6 +182,7 @@ model Turma {
 
   modalidade Modalidade  @relation(fields: [modalidadeId], references: [id])
   inscricoes Inscricao[]
+  encontros  Encontro[]
 
   @@index([modalidadeId])
   @@map("turmas")
@@ -189,6 +205,9 @@ model Inscricao {
   homologadaPorId     String?         @map("homologada_por_id") @db.Uuid
   canceladaEm         DateTime?       @map("cancelada_em")
   motivoCancelamento  String?         @map("motivo_cancelamento") @db.VarChar(300)
+  /// RN-07: quando a frequência ficou abaixo de 75% e o aluno foi alertado.
+  /// Se ainda estiver abaixo num encontro posterior, é desligado.
+  alertaFrequenciaEm  DateTime?       @map("alerta_frequencia_em")
   criadoEm            DateTime        @default(now()) @map("criado_em")
   atualizadoEm        DateTime        @updatedAt @map("atualizado_em")
 
@@ -202,6 +221,46 @@ model Inscricao {
   @@index([turmaId, status])
   @@index([usuarioId, status])
   @@map("inscricoes")
+}
+
+// ── Presença e frequência (RF-11 / RN-07) ─────────────────────────────
+
+/// Uma aula concreta da turma numa data. Criado no check-in ou na chamada.
+model Encontro {
+  id         String   @id @default(uuid()) @db.Uuid
+  turmaId    String   @map("turma_id") @db.Uuid
+  data       DateTime @db.Date
+  horaInicio String   @map("hora_inicio") @db.Char(5)
+  horaFim    String   @map("hora_fim") @db.Char(5)
+  criadoEm   DateTime @default(now()) @map("criado_em")
+
+  turma     Turma      @relation(fields: [turmaId], references: [id])
+  presencas Presenca[]
+
+  @@unique([turmaId, data])
+  @@map("encontros")
+}
+
+model Presenca {
+  id              String         @id @default(uuid()) @db.Uuid
+  encontroId      String         @map("encontro_id") @db.Uuid
+  usuarioId       String         @map("usuario_id") @db.Uuid
+  status          StatusPresenca
+  origem          OrigemPresenca
+  /// RF-11.3: motivo da falta e link opcional do comprovante (atestado).
+  justificativa   String?        @db.VarChar(500)
+  anexoUrl        String?        @map("anexo_url") @db.VarChar(300)
+  registradaPorId String?        @map("registrada_por_id") @db.Uuid
+  registradaEm    DateTime       @default(now()) @map("registrada_em")
+  atualizadoEm    DateTime       @updatedAt @map("atualizado_em")
+
+  encontro      Encontro @relation(fields: [encontroId], references: [id], onDelete: Cascade)
+  usuario       Usuario  @relation(fields: [usuarioId], references: [id])
+  registradaPor Usuario? @relation("RegistradaPor", fields: [registradaPorId], references: [id])
+
+  @@unique([encontroId, usuarioId])
+  @@index([usuarioId])
+  @@map("presencas")
 }
 
 // ── Auditoria (RN-03 / RF-08.3) ──────────────────────────────────────────

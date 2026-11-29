@@ -13,6 +13,7 @@
 import { PrismaPg } from '@prisma/adapter-pg'
 import 'dotenv/config'
 import { PrismaClient, type CategoriaModalidade, type DiaSemana, type Papel } from '../src/generated/prisma/client.js'
+import { agoraLocal, encontrosPassados, paraData } from '../src/lib/calendario.js'
 import { gerarHashSenha } from '../src/lib/seguranca.js'
 
 if (process.env.NODE_ENV === 'production') {
@@ -186,6 +187,8 @@ const SOBRENOMES = ['Albuquerque', 'Barros', 'Cardoso', 'Duarte', 'Ferreira', 'G
 async function main() {
   console.info('Limpando dados…')
   await prisma.logAuditoria.deleteMany()
+  await prisma.presenca.deleteMany()
+  await prisma.encontro.deleteMany()
   await prisma.inscricao.deleteMany()
   await prisma.turma.deleteMany()
   await prisma.modalidade.deleteMany()
@@ -270,9 +273,85 @@ async function main() {
     }
   }
 
+  await criarPresencas(turmaPorCodigo)
+
   const [usuarios, inscricoes] = await Promise.all([prisma.usuario.count(), prisma.inscricao.count()])
   console.info(`Pronto: ${modalidades.length} modalidades, ${turmaPorCodigo.size} turmas, ${usuarios} usuários, ${inscricoes} inscrições.`)
   console.info(`Senha das contas de demonstração: ${SENHA_DEMO}`)
+}
+
+/**
+ * Chamadas das últimas 6 semanas para os alunos com inscrição ATIVA.
+ * O encontro mais recente de cada turma fica SEM chamada, para demonstrar o
+ * registro pela coordenação. No Futsal, um aluno já está abaixo de 75% e
+ * alertado: marcar falta para ele nessa chamada pendente o desliga (RN-07) e
+ * promove o primeiro da fila.
+ */
+async function criarPresencas(turmaPorCodigo: Map<string, { id: string; seed: TurmaSeed }>) {
+  console.info('Criando chamadas e presenças das últimas semanas…')
+  const admin = await prisma.usuario.findUniqueOrThrow({ where: { email: 'carlos.roque@ifal.edu.br' } })
+  const marina = await prisma.usuario.findUniqueOrThrow({ where: { email: 'marina.cavalcante@aluno.ifal.edu.br' } })
+  const hoje = agoraLocal().data
+  let semente = 7
+  const aleatorio = () => {
+    semente = (semente * 9301 + 49297) % 233280
+    return semente / 233280
+  }
+
+  for (const [codigo, { id: turmaId, seed }] of turmaPorCodigo) {
+    const datas = encontrosPassados({ dias: seed.dias, horaInicio: seed.inicio, horaFim: seed.fim }, 42)
+      .filter((data) => data < hoje)
+      .reverse() // da mais antiga à mais recente
+    const registradas = datas.slice(0, -1) // a última fica pendente
+    if (!registradas.length) continue
+
+    const ativas = await prisma.inscricao.findMany({ where: { turmaId, status: 'ATIVA' }, orderBy: { numero: 'asc' } })
+    const emRisco = codigo === 'fut-a' ? ativas.find((item) => item.usuarioId !== marina.id) : undefined
+    // Demais alunos: no máximo 20% de faltas no período (frequência sempre acima de 75%).
+    const faltas = new Map<string, number>()
+
+    for (const data of registradas) {
+      const encontro = await prisma.encontro.create({
+        data: { turmaId, data: paraData(data), horaInicio: seed.inicio, horaFim: seed.fim },
+      })
+      await prisma.presenca.createMany({
+        data: ativas.map((inscricao, posicao) => {
+          let status: 'PRESENTE' | 'FALTA' | 'JUSTIFICADA' = aleatorio() < 0.9 ? 'PRESENTE' : 'FALTA'
+          if (status === 'FALTA') {
+            const total = (faltas.get(inscricao.usuarioId) ?? 0) + 1
+            faltas.set(inscricao.usuarioId, total)
+            if (total > Math.floor(registradas.length / 5)) status = 'PRESENTE'
+          }
+          // Aluno em risco no Futsal: falta em mais da metade dos encontros.
+          if (inscricao.id === emRisco?.id) status = posicao % 2 === 0 && aleatorio() < 0.4 ? 'PRESENTE' : 'FALTA'
+          // Marina: uma falta justificada na terceira semana.
+          const justificada = inscricao.usuarioId === marina.id && data === registradas[Math.min(2, registradas.length - 1)]
+          if (justificada) status = 'JUSTIFICADA'
+          return {
+            encontroId: encontro.id,
+            usuarioId: inscricao.usuarioId,
+            status,
+            origem: 'CHAMADA' as const,
+            registradaPorId: admin.id,
+            justificativa: justificada ? 'Consulta médica (atestado entregue à coordenação).' : null,
+          }
+        }),
+      })
+    }
+
+    if (emRisco) {
+      // Garante frequência < 75% e o alerta já emitido no último encontro registrado.
+      const presencas = await prisma.presenca.findMany({ where: { usuarioId: emRisco.usuarioId, encontro: { turmaId } } })
+      const presentes = presencas.filter((item) => item.status === 'PRESENTE').length
+      if (presentes / presencas.length >= 0.7) {
+        await prisma.presenca.updateMany({
+          where: { id: { in: presencas.slice(0, Math.ceil(presencas.length / 2)).map((item) => item.id) } },
+          data: { status: 'FALTA' },
+        })
+      }
+      await prisma.inscricao.update({ where: { id: emRisco.id }, data: { alertaFrequenciaEm: paraData(registradas.at(-1)!) } })
+    }
+  }
 }
 
 main()
