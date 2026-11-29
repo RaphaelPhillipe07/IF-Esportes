@@ -251,14 +251,14 @@ cd api
 npm test        # aplica as migrations no banco ifesportes_test e roda Vitest + Supertest
 ```
 
-66 testes em 11 arquivos:
+71 testes em 11 arquivos:
 
 | Arquivo | Cobre |
 |---|---|
 | `tests/regras.test.ts` | CPF (dígito verificador), e-mail institucional, conflito de horário (casos-limite), formatação de dias. |
 | `tests/auth.test.ts` | Cadastro (Argon2id, mass assignment, erros por campo, duplicidade), OTP (bloqueio após 5 erros, só hash no banco, intervalo de reenvio), login (mensagem igual, rate limit), JWT (HS256, 15 min, cookie httpOnly/SameSite/Path), token adulterado e `alg: none`, rotação e reuso do refresh, logout, recuperação de senha. |
 | `tests/inscricoes.test.ts` | PENDENTE com protocolo, 401/403/400, fila com posição, RN-02, mesma modalidade, **concorrência** (4 alunos × 1 vaga), cancelamento → promoção → confirmação → homologação, expiração do prazo, IDOR, `/minhas`. |
-| `tests/turmas.test.ts` | Cadastro de turma pelo ADMIN (+ auditoria), 403 para outros papéis, validações, conflito de espaço, aumento de capacidade promove a fila, troca de papel exige atlética e revoga sessões. |
+| `tests/turmas.test.ts` | Cadastro de turma pelo ADMIN (+ auditoria), 403 para outros papéis, validações, conflito de espaço, edição de turma (código estável, horário e conflito revalidados), aumento de capacidade promove a fila, cadastro de modalidade, inscrições encerradas (409), troca de papel exige atlética e revoga sessões. |
 | `tests/presencas.test.ts` | Check-in na janela e uma vez, chamada (403, data futura, dia sem aula), **RN-07 completo** (alerta → desligamento → promoção da fila), justificativa, regra de 24h do cancelamento. |
 | `tests/torneios.test.ts` | Chave com byes, pontos corridos, classificação; fluxo atlética → inscrição → aprovação → chave → homologação; RN-03 com antes/depois; RN-08; torneio individual. |
 | `tests/passaporte.test.ts` | Frequência, histórico, medalha de campeão, conquistas, ranking mensal com nome abreviado; passaporte exclusivo do aluno. |

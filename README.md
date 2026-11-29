@@ -44,7 +44,7 @@ Uma plataforma web responsiva para centralizar modalidades, turmas, inscrições
 | 58 RF aprovados mapeados em tela | ✅ 58/58 atendidos |
 | Requisitos refinados | ✅ documentados |
 | CI + deploy no GitHub Pages | ✅ ativos (`.github/workflows/`) |
-| Backend/API — todos os módulos (auth, inscrições, presença, torneios, passaporte, notícias, relatórios, espaços, loja) | ✅ [`api/`](api/README.md) · 66 testes |
+| Backend/API — todos os módulos (auth, inscrições, presença, torneios, passaporte, notícias, relatórios, espaços, loja) | ✅ [`api/`](api/README.md) · 71 testes |
 | Front em modo integrado (todas as telas com dados reais) | ✅ com `VITE_API_URL` |
 | Modelo de dados (MER, 23 tabelas) | ✅ [`docs/06-modelo-de-dados.md`](docs/06-modelo-de-dados.md) |
 | Publicação da API | ⏳ requer conta em provedor (ex.: Render/Railway) |
@@ -167,7 +167,7 @@ Galeria com todas as telas: `/galeria`. Essa galeria é a **entrega oficial das 
 ```text
 api/            # API REST (Express + Prisma) — ver api/README.md
   prisma/       # schema, migrations e seed
-  src/          # config, middlewares, modules (auth, modalidades, inscricoes, admin), lib
+  src/          # config, middlewares, modules (um por domínio: auth, modalidades, inscricoes, presencas, torneios…), lib
   tests/        # Vitest + Supertest
 infra/          # docker-compose (PostgreSQL + Mailpit)
 src/

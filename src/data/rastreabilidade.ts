@@ -303,7 +303,7 @@ export const grupos: GrupoTelas[] = [
     icon: ShieldCheck,
     telas: [
       { n: '16', titulo: 'Painel administrativo', path: '/admin', desc: 'Indicadores, ocupação, homologações e saúde do sistema.', rf: ['RF-01.4', 'RF-07.1', 'RF-07.2', 'RF-07.4'], rn: [], entrevistas: ['ENT-C5', 'ENT-C7', 'ENT-C9', 'ENT-C10'], validacoes: [] },
-      { n: '17', titulo: 'Modalidades e turmas', path: '/admin/modalidades', desc: 'Catálogo, capacidade, abertura de turmas e ocupação.', rf: ['RF-01.4', 'RF-02.4'], rn: ['RN-01'], entrevistas: ['ENT-C1', 'ENT-C2'], validacoes: [] },
+      { n: '17', titulo: 'Modalidades e turmas', path: '/admin/modalidades', desc: 'Catálogo, nova modalidade, abertura e edição de turmas, inscrições abertas/encerradas e ocupação.', rf: ['RF-01.4', 'RF-02.4'], rn: ['RN-01'], entrevistas: ['ENT-C1', 'ENT-C2'], validacoes: [] },
       { n: '18', titulo: 'Relatórios e auditoria', path: '/admin/relatorios', desc: 'Gráficos, exportação CSV/PDF e log de ações.', rf: ['RF-01.4', 'RF-07.1', 'RF-07.2', 'RF-07.3', 'RF-08.1', 'RF-08.2', 'RF-08.3'], rn: ['RN-03'], entrevistas: ['ENT-C4', 'ENT-C5', 'ENT-C7', 'ENT-C8', 'ENT-C10'], validacoes: [] },
       { n: '26', titulo: 'Chamada', path: '/admin/chamada', desc: 'Presença e falta por encontro, com alerta e desligamento por frequência (modo integrado).', rf: ['RF-11.2', 'RF-11.4'], rn: ['RN-07'], entrevistas: ['ENT-C4'], validacoes: [] },
       { n: '27', titulo: 'Usuários e atléticas', path: '/admin/usuarios', desc: 'Papéis, vínculo de representante e criação de atlética (modo integrado).', rf: ['RF-01.4'], rn: ['RN-05'], entrevistas: ['ENT-C5'], validacoes: [] },
