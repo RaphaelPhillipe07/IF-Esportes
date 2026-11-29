@@ -7,7 +7,7 @@
  *
  * Contas (senha de todas: Esportes@2026):
  *   marina.cavalcante@aluno.ifal.edu.br  ALUNO     — Voleibol A e Atletismo A ativas
- *   thomas.pinheiro@aluno.ifal.edu.br    ATLETICA  — homologa inscrições
+ *   thomas.pinheiro@aluno.ifal.edu.br    ATLETICA  — Atlética Águia: equipes, Copa das Atléticas, homologa inscrições
  *   carlos.roque@ifal.edu.br             ADMIN     — cadastra turmas, papéis, auditoria
  */
 import { PrismaPg } from '@prisma/adapter-pg'
@@ -15,6 +15,7 @@ import 'dotenv/config'
 import { PrismaClient, type CategoriaModalidade, type DiaSemana, type Papel } from '../src/generated/prisma/client.js'
 import { agoraLocal, encontrosPassados, paraData } from '../src/lib/calendario.js'
 import { gerarHashSenha } from '../src/lib/seguranca.js'
+import { criarTorneios } from './seed-torneios.js'
 
 if (process.env.NODE_ENV === 'production') {
   console.error('Seed de demonstração não roda em produção.')
@@ -187,6 +188,12 @@ const SOBRENOMES = ['Albuquerque', 'Barros', 'Cardoso', 'Duarte', 'Ferreira', 'G
 async function main() {
   console.info('Limpando dados…')
   await prisma.logAuditoria.deleteMany()
+  await prisma.participacaoIndividual.deleteMany()
+  await prisma.partida.deleteMany()
+  await prisma.torneioEquipe.deleteMany()
+  await prisma.torneio.deleteMany()
+  await prisma.equipeAtleta.deleteMany()
+  await prisma.equipe.deleteMany()
   await prisma.presenca.deleteMany()
   await prisma.encontro.deleteMany()
   await prisma.inscricao.deleteMany()
@@ -195,6 +202,7 @@ async function main() {
   await prisma.sessao.deleteMany()
   await prisma.codigoVerificacao.deleteMany()
   await prisma.usuario.deleteMany()
+  await prisma.atletica.deleteMany()
 
   // Um único hash Argon2 para todos (o seed fica rápido; cada senha continua com hash próprio no cadastro real).
   const senhaHash = await gerarHashSenha(SENHA_DEMO)
@@ -274,6 +282,7 @@ async function main() {
   }
 
   await criarPresencas(turmaPorCodigo)
+  await criarTorneios(prisma)
 
   const [usuarios, inscricoes] = await Promise.all([prisma.usuario.count(), prisma.inscricao.count()])
   console.info(`Pronto: ${modalidades.length} modalidades, ${turmaPorCodigo.size} turmas, ${usuarios} usuários, ${inscricoes} inscrições.`)

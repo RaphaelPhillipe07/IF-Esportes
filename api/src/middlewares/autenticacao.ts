@@ -21,6 +21,24 @@ export function autenticar(req: Request, _res: Response, next: NextFunction) {
 }
 
 /**
+ * Autenticação opcional para rotas públicas que mostram mais coisas a quem
+ * está logado (ex.: o organizador vê a chave antes de publicar). Token
+ * inválido é simplesmente ignorado.
+ */
+export function autenticarSeHouver(req: Request, _res: Response, next: NextFunction) {
+  const [esquema, token] = (req.headers.authorization ?? '').split(' ')
+  if (esquema === 'Bearer' && token) {
+    try {
+      const claims = verificarTokenAcesso(token)
+      req.usuario = { id: claims.sub, papel: claims.papel }
+    } catch {
+      // segue como visitante
+    }
+  }
+  next()
+}
+
+/**
  * Autorização (RBAC, RF-01.4): libera a rota apenas para os papéis listados.
  * Sempre usado depois de `autenticar`. Papel fora da lista → 403.
  *

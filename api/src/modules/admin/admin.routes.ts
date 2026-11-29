@@ -16,8 +16,24 @@ adminRoutes.get('/usuarios', async (req: Request, res: Response) => {
 
 adminRoutes.patch('/usuarios/:id/papel', async (req: Request, res: Response) => {
   const { id } = z.object({ id: z.uuid('Identificador inválido.') }).parse(req.params)
-  const { papel } = z.object({ papel: z.enum(Papel, { error: 'Papel inválido.' }) }).parse(req.body)
-  res.json({ usuario: await adminService.alterarPapel(req.usuario!.id, id, papel, req.ip) })
+  const { papel, atleticaId } = z
+    .object({ papel: z.enum(Papel, { error: 'Papel inválido.' }), atleticaId: z.uuid().optional() })
+    .parse(req.body)
+  res.json({ usuario: await adminService.alterarPapel(req.usuario!.id, id, papel, atleticaId, req.ip) })
+})
+
+adminRoutes.get('/atleticas', async (_req: Request, res: Response) => {
+  res.json({ atleticas: await adminService.listarAtleticas() })
+})
+
+adminRoutes.post('/atleticas', async (req: Request, res: Response) => {
+  const dados = z
+    .object({
+      nome: z.string({ error: 'Informe o nome.' }).trim().min(3, 'Nome muito curto.').max(80),
+      curso: z.string().trim().max(120).optional(),
+    })
+    .parse(req.body)
+  res.status(201).json({ atletica: await adminService.criarAtletica(req.usuario!.id, dados, req.ip) })
 })
 
 adminRoutes.get('/auditoria', async (req: Request, res: Response) => {

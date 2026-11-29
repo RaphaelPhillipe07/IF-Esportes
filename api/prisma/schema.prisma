@@ -63,6 +63,32 @@ enum OrigemPresenca {
   CHAMADA
 }
 
+enum GeneroEquipe {
+  MASCULINO
+  FEMININO
+  MISTO
+}
+
+/// ELIMINATORIA: chave mata-mata · PONTOS_CORRIDOS: todos contra todos ·
+/// INDIVIDUAL: provas com inscrição do próprio atleta (natação, corrida).
+enum FormatoTorneio {
+  ELIMINATORIA
+  PONTOS_CORRIDOS
+  INDIVIDUAL
+}
+
+enum StatusInscricaoEquipe {
+  PENDENTE
+  APROVADA
+  RECUSADA
+}
+
+enum StatusPartida {
+  AGENDADA
+  EM_ANDAMENTO
+  HOMOLOGADA
+}
+
 enum CategoriaModalidade {
   COLETIVA
   INDIVIDUAL
@@ -86,6 +112,8 @@ model Usuario {
   /// Hash Argon2id — a senha em texto puro nunca é armazenada.
   senhaHash           String    @map("senha_hash")
   papel               Papel     @default(ALUNO)
+  /// Atlética que o usuário representa (só para papel ATLETICA — RN-05).
+  atleticaId          String?   @map("atletica_id") @db.Uuid
   /// Preenchido após validar o OTP. Sem ele o login é recusado.
   emailVerificadoEm   DateTime? @map("email_verificado_em")
   /// Consentimento LGPD (RF-01.5): data e versão do termo aceito.
@@ -101,6 +129,9 @@ model Usuario {
   logs         LogAuditoria[]
   presencas    Presenca[]
   chamadas     Presenca[]          @relation("RegistradaPor")
+  atletica     Atletica?           @relation(fields: [atleticaId], references: [id])
+  elencos      EquipeAtleta[]
+  participacoes ParticipacaoIndividual[]
 
   @@map("usuarios")
 }
@@ -156,7 +187,9 @@ model Modalidade {
   ativa     Boolean             @default(true)
   criadoEm  DateTime            @default(now()) @map("criado_em")
 
-  turmas Turma[]
+  turmas   Turma[]
+  equipes  Equipe[]
+  torneios Torneio[]
 
   @@map("modalidades")
 }
@@ -261,6 +294,155 @@ model Presenca {
   @@unique([encontroId, usuarioId])
   @@index([usuarioId])
   @@map("presencas")
+}
+
+// ── Atléticas, equipes e torneios (RF-04 / RN-03 / RN-05 / RN-08) ───────
+
+/// Criada e aprovada só pela coordenação (RN-05); representantes são
+/// usuários ATLETICA vinculados a ela.
+model Atletica {
+  id       String   @id @default(uuid()) @db.Uuid
+  nome     String   @unique @db.VarChar(80)
+  curso    String?  @db.VarChar(120)
+  ativa    Boolean  @default(true)
+  criadoEm DateTime @default(now()) @map("criado_em")
+
+  representantes Usuario[]
+  equipes        Equipe[]
+  torneios       Torneio[]
+
+  @@map("atleticas")
+}
+
+model Equipe {
+  id           String       @id @default(uuid()) @db.Uuid
+  nome         String       @unique @db.VarChar(80)
+  atleticaId   String       @map("atletica_id") @db.Uuid
+  modalidadeId String       @map("modalidade_id") @db.Uuid
+  genero       GeneroEquipe
+  tecnico      String       @db.VarChar(120)
+  criadoEm     DateTime     @default(now()) @map("criado_em")
+
+  atletica   Atletica        @relation(fields: [atleticaId], references: [id])
+  modalidade Modalidade      @relation(fields: [modalidadeId], references: [id])
+  atletas    EquipeAtleta[]
+  inscricoes TorneioEquipe[]
+  partidasA  Partida[]       @relation("EquipeA")
+  partidasB  Partida[]       @relation("EquipeB")
+
+  @@map("equipes")
+}
+
+/// Elenco. modalidade_id é repetido aqui para o banco garantir o RN-08 /
+/// RF-04.4: o atleta está em no máximo UMA equipe por modalidade.
+model EquipeAtleta {
+  id           String   @id @default(uuid()) @db.Uuid
+  equipeId     String   @map("equipe_id") @db.Uuid
+  usuarioId    String   @map("usuario_id") @db.Uuid
+  modalidadeId String   @map("modalidade_id") @db.Uuid
+  posicao      String?  @db.VarChar(40)
+  criadoEm     DateTime @default(now()) @map("criado_em")
+
+  equipe  Equipe  @relation(fields: [equipeId], references: [id], onDelete: Cascade)
+  usuario Usuario @relation(fields: [usuarioId], references: [id])
+
+  @@unique([equipeId, usuarioId])
+  @@unique([modalidadeId, usuarioId])
+  @@map("equipe_atletas")
+}
+
+model Torneio {
+  id                String         @id @default(uuid()) @db.Uuid
+  slug              String         @unique @db.VarChar(80)
+  nome              String         @db.VarChar(120)
+  /// Nulo em eventos multiesportivos.
+  modalidadeId      String?        @map("modalidade_id") @db.Uuid
+  descricao         String         @db.Text
+  local             String         @db.VarChar(120)
+  inicio            DateTime       @db.Date
+  fim               DateTime       @db.Date
+  inscricoesAte     DateTime       @map("inscricoes_ate") @db.Date
+  formato           FormatoTorneio
+  /// Texto livre exibido ao público (ex.: "Fase de grupos + eliminatórias").
+  formatoDescricao  String?        @map("formato_descricao") @db.VarChar(80)
+  /// RF-04.7: link do regulamento (PDF).
+  regulamentoUrl    String?        @map("regulamento_url") @db.VarChar(300)
+  /// Atlética organizadora; nulo = Coordenação de Esportes.
+  atleticaId        String?        @map("atletica_id") @db.Uuid
+  criadoPorId       String         @map("criado_por_id") @db.Uuid
+  inscricoesAbertas Boolean        @default(true) @map("inscricoes_abertas")
+  chavePublicada    Boolean        @default(false) @map("chave_publicada")
+  criadoEm          DateTime       @default(now()) @map("criado_em")
+  atualizadoEm      DateTime       @updatedAt @map("atualizado_em")
+
+  modalidade    Modalidade?              @relation(fields: [modalidadeId], references: [id])
+  atletica      Atletica?                @relation(fields: [atleticaId], references: [id])
+  equipes       TorneioEquipe[]
+  partidas      Partida[]
+  participantes ParticipacaoIndividual[]
+
+  @@map("torneios")
+}
+
+/// Inscrição de equipe num torneio; o organizador aprova ou recusa.
+model TorneioEquipe {
+  id            String                @id @default(uuid()) @db.Uuid
+  torneioId     String                @map("torneio_id") @db.Uuid
+  equipeId      String                @map("equipe_id") @db.Uuid
+  status        StatusInscricaoEquipe @default(PENDENTE)
+  inscritaPorId String                @map("inscrita_por_id") @db.Uuid
+  decididaPorId String?               @map("decidida_por_id") @db.Uuid
+  criadoEm      DateTime              @default(now()) @map("criado_em")
+
+  torneio Torneio @relation(fields: [torneioId], references: [id], onDelete: Cascade)
+  equipe  Equipe  @relation(fields: [equipeId], references: [id])
+
+  @@unique([torneioId, equipeId])
+  @@map("torneio_equipes")
+}
+
+/// Jogo da chave. rodada 1 = primeira fase; na eliminatória o vencedor do
+/// jogo (rodada r, posição p) vai para (r+1, p/2) — lado A se p é par.
+model Partida {
+  id              String        @id @default(uuid()) @db.Uuid
+  torneioId       String        @map("torneio_id") @db.Uuid
+  rodada          Int
+  posicao         Int
+  fase            String        @db.VarChar(40)
+  equipeAId       String?       @map("equipe_a_id") @db.Uuid
+  equipeBId       String?       @map("equipe_b_id") @db.Uuid
+  inicio          DateTime?
+  local           String?       @db.VarChar(120)
+  placarA         Int?          @map("placar_a")
+  placarB         Int?          @map("placar_b")
+  status          StatusPartida @default(AGENDADA)
+  homologadaEm    DateTime?     @map("homologada_em")
+  homologadaPorId String?       @map("homologada_por_id") @db.Uuid
+  atualizadoEm    DateTime      @updatedAt @map("atualizado_em")
+
+  torneio Torneio @relation(fields: [torneioId], references: [id], onDelete: Cascade)
+  equipeA Equipe? @relation("EquipeA", fields: [equipeAId], references: [id])
+  equipeB Equipe? @relation("EquipeB", fields: [equipeBId], references: [id])
+
+  @@unique([torneioId, rodada, posicao])
+  @@map("partidas")
+}
+
+/// Inscrição do próprio atleta em torneio INDIVIDUAL, com a colocação final.
+model ParticipacaoIndividual {
+  id        String   @id @default(uuid()) @db.Uuid
+  torneioId String   @map("torneio_id") @db.Uuid
+  usuarioId String   @map("usuario_id") @db.Uuid
+  prova     String?  @db.VarChar(60)
+  colocacao Int?
+  resultado String?  @db.VarChar(40)
+  criadoEm  DateTime @default(now()) @map("criado_em")
+
+  torneio Torneio @relation(fields: [torneioId], references: [id], onDelete: Cascade)
+  usuario Usuario @relation(fields: [usuarioId], references: [id])
+
+  @@unique([torneioId, usuarioId])
+  @@map("participacoes_individuais")
 }
 
 // ── Auditoria (RN-03 / RF-08.3) ──────────────────────────────────────────

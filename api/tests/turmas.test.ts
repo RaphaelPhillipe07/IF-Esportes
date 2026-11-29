@@ -81,10 +81,13 @@ describe('administração de papéis (RF-01.4)', () => {
 
     await api().patch(`/api/admin/usuarios/${admin.usuario.id}/papel`).set(bearer(aluno.token)).send({ papel: 'ADMIN' }).expect(403)
 
+    // RN-05: para virar representante, o usuário precisa de uma atlética.
+    await api().patch(`/api/admin/usuarios/${aluno.usuario.id}/papel`).set(bearer(admin.token)).send({ papel: 'ATLETICA' }).expect(400)
+    const atletica = await prisma.atletica.create({ data: { nome: 'Atlética Teste' } })
     const resposta = await api()
       .patch(`/api/admin/usuarios/${aluno.usuario.id}/papel`)
       .set(bearer(admin.token))
-      .send({ papel: 'ATLETICA' })
+      .send({ papel: 'ATLETICA', atleticaId: atletica.id })
       .expect(200)
     expect(resposta.body.usuario.papel).toBe('ATLETICA')
     expect(await prisma.sessao.count({ where: { usuarioId: aluno.usuario.id, revogadaEm: null } })).toBe(0)
