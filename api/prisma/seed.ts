@@ -189,6 +189,9 @@ const SOBRENOMES = ['Albuquerque', 'Barros', 'Cardoso', 'Duarte', 'Ferreira', 'G
 async function main() {
   console.info('Limpando dados…')
   await prisma.logAuditoria.deleteMany()
+  await prisma.encomenda.deleteMany()
+  await prisma.produto.deleteMany()
+  await prisma.material.deleteMany()
   await prisma.reserva.deleteMany()
   await prisma.espaco.deleteMany()
   await prisma.noticia.deleteMany()
@@ -293,6 +296,7 @@ async function main() {
   await criarTorneios(prisma)
   await criarNoticias(prisma)
   await criarEspacos()
+  await criarLoja()
 
   const [usuarios, inscricoes] = await Promise.all([prisma.usuario.count(), prisma.inscricao.count()])
   console.info(`Pronto: ${modalidades.length} modalidades, ${turmaPorCodigo.size} turmas, ${usuarios} usuários, ${inscricoes} inscrições.`)
@@ -396,6 +400,37 @@ async function criarEspacos() {
     data: [
       { espacoId: criados.get('Quadra Coberta')!, data: paraData(somarDias(hoje, 2)), horaInicio: '20:00', horaFim: '21:30', finalidade: 'Treino extra · Águia Vôlei', solicitanteId: thomas.id },
       { espacoId: criados.get('Ginásio Poliesportivo')!, data: paraData(somarDias(hoje, 3)), horaInicio: '14:00', horaFim: '17:00', finalidade: 'Congresso técnico da Copa das Atléticas', solicitanteId: admin.id },
+    ],
+  })
+}
+
+/** Loja da Atlética Águia: itens do protótipo, encomendas e materiais. */
+async function criarLoja() {
+  console.info('Criando loja da atlética…')
+  const aguia = await prisma.atletica.findUniqueOrThrow({ where: { nome: 'Atlética Águia' } })
+  const thomas = await prisma.usuario.findUniqueOrThrow({ where: { email: 'thomas.pinheiro@aluno.ifal.edu.br' } })
+  const itens = [
+    { nome: 'Camisa de jogo (jogador)', categoria: 'Camisas', precoCentavos: 8990, estoque: 24, estoqueMinimo: 10 },
+    { nome: 'Camisa de goleiro', categoria: 'Camisas', precoCentavos: 9990, estoque: 6, estoqueMinimo: 8 },
+    { nome: 'Camisa casual', categoria: 'Camisas', precoCentavos: 7990, estoque: 18, estoqueMinimo: 10 },
+    { nome: 'Caneca da atlética', categoria: 'Acessórios', precoCentavos: 2990, estoque: 42, estoqueMinimo: 15 },
+    { nome: 'Tirante', categoria: 'Acessórios', precoCentavos: 1990, estoque: 35, estoqueMinimo: 10 },
+  ]
+  const produtos = new Map<string, string>()
+  for (const item of itens) produtos.set(item.nome, (await prisma.produto.create({ data: { ...item, atleticaId: aguia.id } })).id)
+  const hoje = agoraLocal().data
+  await prisma.encomenda.createMany({
+    data: [
+      { atleticaId: aguia.id, produtoId: produtos.get('Camisa de jogo (jogador)')!, quantidade: 18, personalizacao: 'Nome + número nas costas', prazo: paraData(somarDias(hoje, 21)), status: 'ABERTA', criadaPorId: thomas.id },
+      { atleticaId: aguia.id, produtoId: produtos.get('Caneca da atlética')!, quantidade: 12, prazo: paraData(somarDias(hoje, 5)), status: 'FECHADA', criadaPorId: thomas.id },
+      { atleticaId: aguia.id, produtoId: produtos.get('Camisa casual')!, quantidade: 9, personalizacao: 'Estampa Águia', prazo: paraData(somarDias(hoje, -7)), status: 'ENTREGUE', criadaPorId: thomas.id },
+    ],
+  })
+  await prisma.material.createMany({
+    data: [
+      { atleticaId: aguia.id, nome: 'Bolas de futsal', quantidade: 6, responsavel: 'Ricardo Alves' },
+      { atleticaId: aguia.id, nome: 'Coletes (jogo)', quantidade: 20, responsavel: 'Thomas Pinheiro', status: 'EMPRESTADO', emprestadoPara: 'Águia Futsal B', emprestadoEm: new Date() },
+      { atleticaId: aguia.id, nome: 'Rede de vôlei', quantidade: 1, responsavel: 'Ana Beatriz' },
     ],
   })
 }

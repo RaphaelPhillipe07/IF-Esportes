@@ -543,3 +543,26 @@ export const espacosApi = {
     requisicao<{ reserva: { id: string } }>(`/espacos/${id}/reservas`, { metodo: 'POST', corpo: dados }),
   cancelarReserva: (id: string) => requisicao<void>(`/espacos/reservas/${id}/cancelar`, { metodo: 'POST' }),
 }
+
+// ── Loja da atlética ────────────────────────────────────────────────────
+
+export type LojaApi = {
+  produtos: { id: string; nome: string; categoria: string; precoCentavos: number; estoque: number; estoqueMinimo: number; estoqueBaixo: boolean }[]
+  encomendas: { id: string; produtoId: string; item: string; quantidade: number; personalizacao: string | null; prazo: string; status: 'ABERTA' | 'FECHADA' | 'ENTREGUE' }[]
+  materiais: { id: string; nome: string; quantidade: number; responsavel: string; status: 'DISPONIVEL' | 'EMPRESTADO'; emprestadoPara: string | null; emprestadoEm: string | null }[]
+}
+
+export const lojaApi = {
+  painel: () => requisicao<{ loja: LojaApi }>('/loja'),
+  criarProduto: (dados: { nome: string; categoria: string; precoCentavos: number; estoque: number; estoqueMinimo: number }) =>
+    requisicao<{ produto: { id: string } }>('/loja/produtos', { metodo: 'POST', corpo: dados }),
+  atualizarProduto: (id: string, dados: { precoCentavos?: number; estoqueMinimo?: number; movimento?: number }) =>
+    requisicao<{ produto: { id: string } }>(`/loja/produtos/${id}`, { metodo: 'PATCH', corpo: dados }),
+  criarEncomenda: (dados: { produtoId: string; quantidade: number; personalizacao?: string; prazo: string }) =>
+    requisicao<{ encomenda: { id: string } }>('/loja/encomendas', { metodo: 'POST', corpo: dados }),
+  avancarEncomenda: (id: string, status: 'FECHADA' | 'ENTREGUE') => requisicao<unknown>(`/loja/encomendas/${id}`, { metodo: 'PATCH', corpo: { status } }),
+  criarMaterial: (dados: { nome: string; quantidade: number; responsavel: string }) =>
+    requisicao<{ material: { id: string } }>('/loja/materiais', { metodo: 'POST', corpo: dados }),
+  emprestar: (id: string, para: string) => requisicao<void>(`/loja/materiais/${id}/emprestar`, { metodo: 'POST', corpo: { para } }),
+  devolver: (id: string) => requisicao<void>(`/loja/materiais/${id}/devolver`, { metodo: 'POST' }),
+}

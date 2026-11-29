@@ -16,6 +16,7 @@ import { passaporteRoutes } from './modules/passaporte/passaporte.routes.js'
 import { noticiasRoutes } from './modules/noticias/noticias.routes.js'
 import { relatoriosRoutes } from './modules/relatorios/relatorios.routes.js'
 import { espacosRoutes } from './modules/espacos/espacos.routes.js'
+import { lojaRoutes } from './modules/loja/loja.routes.js'
 
 /**
  * Monta a aplicação Express (sem abrir porta — os testes usam direto).
@@ -57,6 +58,7 @@ export function criarApp() {
   app.use('/api/admin', adminRoutes)
   app.use('/api/relatorios', relatoriosRoutes)
   app.use('/api/espacos', espacosRoutes)
+  app.use('/api/loja', lojaRoutes)
 
   app.use(rotaNaoEncontrada)
   app.use(tratarErros)

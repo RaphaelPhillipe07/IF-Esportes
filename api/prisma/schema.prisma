@@ -105,6 +105,18 @@ enum StatusReserva {
   CANCELADA
 }
 
+/// Encomenda coletiva só avança: ABERTA → FECHADA → ENTREGUE.
+enum StatusEncomenda {
+  ABERTA
+  FECHADA
+  ENTREGUE
+}
+
+enum StatusMaterial {
+  DISPONIVEL
+  EMPRESTADO
+}
+
 enum CategoriaModalidade {
   COLETIVA
   INDIVIDUAL
@@ -140,18 +152,18 @@ model Usuario {
   criadoEm            DateTime  @default(now()) @map("criado_em")
   atualizadoEm        DateTime  @updatedAt @map("atualizado_em")
 
-  codigos      CodigoVerificacao[]
-  sessoes      Sessao[]
-  inscricoes   Inscricao[]
-  homologacoes Inscricao[]         @relation("HomologadaPor")
-  logs         LogAuditoria[]
-  presencas    Presenca[]
-  chamadas     Presenca[]          @relation("RegistradaPor")
-  atletica     Atletica?           @relation(fields: [atleticaId], references: [id])
-  elencos      EquipeAtleta[]
+  codigos       CodigoVerificacao[]
+  sessoes       Sessao[]
+  inscricoes    Inscricao[]
+  homologacoes  Inscricao[]              @relation("HomologadaPor")
+  logs          LogAuditoria[]
+  presencas     Presenca[]
+  chamadas      Presenca[]               @relation("RegistradaPor")
+  atletica      Atletica?                @relation(fields: [atleticaId], references: [id])
+  elencos       EquipeAtleta[]
   participacoes ParticipacaoIndividual[]
-  noticias     Noticia[]
-  reservas     Reserva[]
+  noticias      Noticia[]
+  reservas      Reserva[]
 
   @@map("usuarios")
 }
@@ -330,6 +342,9 @@ model Atletica {
   representantes Usuario[]
   equipes        Equipe[]
   torneios       Torneio[]
+  produtos       Produto[]
+  encomendas     Encomenda[]
+  materiais      Material[]
 
   @@map("atleticas")
 }
@@ -538,6 +553,63 @@ model Reserva {
 
   @@index([espacoId, data])
   @@map("reservas")
+}
+
+// ── Loja e materiais da atlética (RF-14) ─────────────────────────────────
+
+/// RF-14.1 — item à venda. Preço em centavos (sem erro de arredondamento).
+model Produto {
+  id            String   @id @default(uuid()) @db.Uuid
+  atleticaId    String   @map("atletica_id") @db.Uuid
+  nome          String   @db.VarChar(100)
+  categoria     String   @db.VarChar(40)
+  precoCentavos Int      @map("preco_centavos")
+  estoque       Int      @default(0)
+  /// Abaixo ou igual a este número o painel alerta "estoque baixo".
+  estoqueMinimo Int      @default(0) @map("estoque_minimo")
+  criadoEm      DateTime @default(now()) @map("criado_em")
+
+  atletica   Atletica    @relation(fields: [atleticaId], references: [id])
+  encomendas Encomenda[]
+
+  @@unique([atleticaId, nome])
+  @@map("produtos")
+}
+
+/// RF-14.2 — encomenda coletiva (ex.: camisas com nome e número).
+model Encomenda {
+  id             String          @id @default(uuid()) @db.Uuid
+  atleticaId     String          @map("atletica_id") @db.Uuid
+  produtoId      String          @map("produto_id") @db.Uuid
+  quantidade     Int
+  personalizacao String?         @db.VarChar(300)
+  prazo          DateTime        @db.Date
+  status         StatusEncomenda @default(ABERTA)
+  criadaPorId    String          @map("criada_por_id") @db.Uuid
+  criadoEm       DateTime        @default(now()) @map("criado_em")
+  atualizadoEm   DateTime        @updatedAt @map("atualizado_em")
+
+  atletica Atletica @relation(fields: [atleticaId], references: [id])
+  produto  Produto  @relation(fields: [produtoId], references: [id])
+
+  @@map("encomendas")
+}
+
+/// RF-14.3 — material esportivo da atlética com responsável e empréstimo.
+model Material {
+  id             String         @id @default(uuid()) @db.Uuid
+  atleticaId     String         @map("atletica_id") @db.Uuid
+  nome           String         @db.VarChar(100)
+  quantidade     Int            @default(1)
+  responsavel    String         @db.VarChar(120)
+  status         StatusMaterial @default(DISPONIVEL)
+  emprestadoPara String?        @map("emprestado_para") @db.VarChar(120)
+  emprestadoEm   DateTime?      @map("emprestado_em")
+  criadoEm       DateTime       @default(now()) @map("criado_em")
+
+  atletica Atletica @relation(fields: [atleticaId], references: [id])
+
+  @@map("materiais")
 }
 
 // ── Auditoria (RN-03 / RF-08.3) ──────────────────────────────────────────
