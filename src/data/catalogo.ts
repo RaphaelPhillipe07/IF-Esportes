@@ -21,6 +21,7 @@ function turmaDaApi(turma: TurmaApi): Turma {
     inscritos: turma.ocupadas,
     fila: turma.fila,
     status: turma.situacao,
+    agenda: { dias: turma.dias, horaInicio: turma.horaInicio, horaFim: turma.horaFim },
   }
 }
 

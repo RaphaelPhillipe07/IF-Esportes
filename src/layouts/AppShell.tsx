@@ -83,6 +83,7 @@ const navByRole: Record<Role, { label: string; to: string; icon: typeof LayoutDa
   admin: [
     { label: 'Visão geral', to: '/admin', icon: LayoutDashboard, end: true },
     { label: 'Modalidades e turmas', to: '/admin/modalidades', icon: Trophy },
+    { label: 'Chamada', to: '/admin/chamada', icon: ClipboardCheck },
     { label: 'Espaços', to: '/admin/espacos', icon: MapPin },
     { label: 'Relatórios', to: '/admin/relatorios', icon: BarChart3 },
     { label: 'Auditoria', to: '/admin/relatorios', icon: ScrollText },

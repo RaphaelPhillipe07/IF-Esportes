@@ -24,6 +24,8 @@ export type Turma = {
   apiId?: string
   /** Alunos na fila de espera (só no modo integrado). */
   fila?: number
+  /** Dias da semana e início/fim "HH:MM" (só no modo integrado). */
+  agenda?: { dias: ('DOM' | 'SEG' | 'TER' | 'QUA' | 'QUI' | 'SEX' | 'SAB')[]; horaInicio: string; horaFim: string }
 }
 
 export type Modalidade = {

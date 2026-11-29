@@ -189,7 +189,7 @@ export function MinhasInscricoes() {
                   </div>
                 ) : null}
 
-                {!apiHabilitada && inscricao.status === 'ativa' ? (
+                {inscricao.status === 'ativa' && (!apiHabilitada || typeof inscricao.frequenciaPercentual === 'number') ? (
                   <div className="mt-4 grid gap-3 border-t border-ink-100 pt-4 sm:grid-cols-[1fr_auto] sm:items-center">
                     <Progress
                       value={inscricao.frequencia}
@@ -197,9 +197,11 @@ export function MinhasInscricoes() {
                       tone={inscricao.frequencia >= 85 ? 'brand' : 'amber'}
                     />
                     <p className="text-[11px] text-ink-400">
-                      {inscricao.frequencia >= 85
-                        ? 'Você está acima da frequência mínima de 75%.'
-                        : 'Atenção: abaixo da frequência mínima de 75%.'}
+                      {inscricao.alertaFrequencia
+                        ? 'Alerta: abaixo de 75%. Se continuar na próxima chamada, a vaga é liberada.'
+                        : inscricao.frequencia >= 75
+                          ? 'Você está acima da frequência mínima de 75%.'
+                          : 'Atenção: abaixo da frequência mínima de 75%.'}
                     </p>
                   </div>
                 ) : null}

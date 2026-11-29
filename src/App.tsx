@@ -27,6 +27,7 @@ import { Loja } from '@/screens/gestao/Loja'
 import { PainelAdmin } from '@/screens/admin/PainelAdmin'
 import { ModalidadesAdmin } from '@/screens/admin/ModalidadesAdmin'
 import { Espacos } from '@/screens/admin/Espacos'
+import { Chamada } from '@/screens/admin/Chamada'
 import { Relatorios } from '@/screens/admin/Relatorios'
 import { Galeria } from '@/screens/Galeria'
 import { NotFound } from '@/screens/NotFound'
@@ -125,6 +126,7 @@ export default function App() {
           >
             <Route path="admin" element={<PainelAdmin />} />
             <Route path="admin/modalidades" element={<ModalidadesAdmin />} />
+            <Route path="admin/chamada" element={<Chamada />} />
             <Route path="admin/espacos" element={<Espacos />} />
             <Route path="admin/relatorios" element={<Relatorios />} />
           </Route>

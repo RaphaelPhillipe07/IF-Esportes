@@ -64,7 +64,7 @@ export function aoMudarSessao(ouvinte: typeof ouvinteSessao) {
   ouvinteSessao = ouvinte
 }
 
-type Opcoes = { metodo?: 'GET' | 'POST' | 'PATCH'; corpo?: unknown; autenticada?: boolean }
+type Opcoes = { metodo?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'; corpo?: unknown; autenticada?: boolean }
 
 export async function requisicao<T>(caminho: string, { metodo = 'GET', corpo, autenticada = true }: Opcoes = {}): Promise<T> {
   const executar = () =>
@@ -139,6 +139,55 @@ export type ModalidadeApi = {
   turmas: TurmaApi[]
 }
 
+export type FrequenciaApi = {
+  presentes: number
+  faltas: number
+  justificadas: number
+  registros: number
+  percentual: number | null
+  abaixoDoMinimo: boolean
+}
+
+export type StatusPresencaApi = 'PRESENTE' | 'FALTA' | 'JUSTIFICADA'
+
+export type RegistroPresencaApi = {
+  id: string
+  data: string
+  horaInicio: string
+  status: StatusPresencaApi
+  origem: 'CHECKIN' | 'CHAMADA'
+  justificativa: string | null
+  anexoUrl: string | null
+  registradaPor: string | null
+}
+
+export type TurmaPresencaApi = {
+  inscricaoId: string
+  turmaId: string
+  modalidade: { slug: string; nome: string; instrutor: string }
+  turma: { nome: string; local: string; diasTexto: string; horarioTexto: string; dias: DiaSemana[]; horaInicio: string; horaFim: string }
+  frequencia: FrequenciaApi
+  alertaFrequencia: boolean
+  checkin: { janela: 'aguardando' | 'aberta' | 'encerrada' | 'sem-aula-hoje'; feito: boolean; statusHoje: StatusPresencaApi | null }
+  registros: RegistroPresencaApi[]
+}
+
+export type ChamadaApi = {
+  turma: { id: string; nome: string; modalidade: string; diasTexto: string; horarioTexto: string }
+  data: string
+  registrada: boolean
+  alunos: {
+    usuarioId: string
+    nome: string
+    matricula: string
+    status: StatusPresencaApi | null
+    origem: 'CHECKIN' | 'CHAMADA' | null
+    justificativa: string | null
+    frequencia: FrequenciaApi
+    alertaFrequencia: boolean
+  }[]
+}
+
 export type InscricaoApi = {
   id: string
   protocolo: string
@@ -146,6 +195,8 @@ export type InscricaoApi = {
   posicaoFila: number | null
   prazoConfirmacao: string | null
   motivoCancelamento: string | null
+  frequencia: FrequenciaApi
+  alertaFrequencia: boolean
   criadoEm: string
   modalidade: { slug: string; nome: string }
   turma: TurmaApi
@@ -187,4 +238,19 @@ export const inscricoesApi = {
   confirmar: (id: string) => requisicao<{ inscricao: InscricaoApi }>(`/inscricoes/${id}/confirmar`, { metodo: 'POST' }),
   pendentes: () => requisicao<{ inscricoes: InscricaoApi[] }>('/inscricoes?status=PENDENTE'),
   homologar: (id: string) => requisicao<{ inscricao: InscricaoApi }>(`/inscricoes/${id}/homologar`, { metodo: 'POST' }),
+}
+
+export const presencasApi = {
+  minhas: () =>
+    requisicao<{ frequenciaMinima: number; minimoDeRegistros: number; media: number | null; turmas: TurmaPresencaApi[] }>(
+      '/presencas/minhas',
+    ),
+  checkin: (turmaId: string) => requisicao<{ presenca: { id: string } }>('/presencas/checkin', { metodo: 'POST', corpo: { turmaId } }),
+  justificar: (id: string, justificativa: string, anexoUrl?: string) =>
+    requisicao<{ presenca: { id: string } }>(`/presencas/${id}/justificar`, { metodo: 'POST', corpo: { justificativa, anexoUrl } }),
+  chamada: (turmaId: string, data: string) => requisicao<{ chamada: ChamadaApi }>(`/turmas/${turmaId}/chamada?data=${data}`),
+  registrarChamada: (turmaId: string, data: string, registros: { usuarioId: string; status: 'PRESENTE' | 'FALTA' }[]) =>
+    requisicao<{
+      resultado: { presentes: number; faltas: number; alertas: string[]; desligados: string[]; promovidosDaFila: number }
+    }>(`/turmas/${turmaId}/chamada`, { metodo: 'PUT', corpo: { data, registros } }),
 }

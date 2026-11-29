@@ -13,7 +13,7 @@ import {
   Users,
 } from 'lucide-react'
 import { atleta, inscricoes, modalidades, noticiasDestaque, proximosJogos, rankingAtividades } from '@/data/mock'
-import { emAndamento, proximoTreino, useInscricoesAluno } from '@/data/inscricoesAluno'
+import { emAndamento, mediaFrequencia, proximoTreino, useInscricoesAluno } from '@/data/inscricoesAluno'
 import { useIdentidade } from '@/auth/useIdentidade'
 import { apiHabilitada } from '@/lib/api'
 import { firstName, formatDate } from '@/lib/format'
@@ -34,6 +34,7 @@ export function DashboardAluno() {
   const ativas = integrado ? itens.filter((item) => emAndamento(item.status)) : inscricoes.filter((item) => item.status === 'ativa')
   const fila = integrado ? itens.find((item) => item.status === 'fila') : inscricoes.find((item) => item.status === 'fila')
   const proximo = integrado ? proximoTreino(itens) : null
+  const frequenciaMedia = integrado ? mediaFrequencia(itens) : atleta.frequencia
   const instrutorDoProximo = proximo ? modalidades.find((item) => item.slug === proximo.item.slug)?.instrutor : undefined
 
   const agora = new Date()
@@ -84,7 +85,13 @@ export function DashboardAluno() {
               hint={ativas.map((item) => item.modalidade).join(' · ') || 'Nenhuma ainda'}
               tone="green"
             />
-            <StatCard icon={Flame} label="Frequência" value={SEM_DADOS} tone="lime" hint="Disponível com o registro de presença" />
+            <StatCard
+              icon={Flame}
+              label="Frequência"
+              value={frequenciaMedia === null ? SEM_DADOS : `${frequenciaMedia}%`}
+              tone="lime"
+              hint={frequenciaMedia === null ? 'Sem chamadas registradas ainda' : 'Média das turmas ativas · mínimo 75%'}
+            />
             <StatCard icon={Trophy} label="Torneios disputados" value={SEM_DADOS} hint="Disponível com o módulo de torneios" tone="amber" />
             <StatCard icon={Medal} label="Medalhas" value={SEM_DADOS} hint="Disponível com o módulo de torneios" tone="blue" />
           </>
@@ -208,7 +215,7 @@ export function DashboardAluno() {
                     </div>
                   </div>
                   <div className="flex items-center gap-4 sm:w-52">
-                    {integrado ? (
+                    {integrado && !('frequenciaPercentual' in inscricao && typeof inscricao.frequenciaPercentual === 'number') ? (
                       <span className="flex-1">
                         <StatusBadge status={inscricao.status} />
                       </span>
@@ -319,7 +326,7 @@ export function DashboardAluno() {
                 {[
                   { label: 'Torneios', value: integrado ? SEM_DADOS : atleta.torneios },
                   { label: 'Medalhas', value: integrado ? SEM_DADOS : 6 },
-                  { label: 'Frequência', value: integrado ? SEM_DADOS : `${atleta.frequencia}%` },
+                  { label: 'Frequência', value: frequenciaMedia === null ? SEM_DADOS : `${frequenciaMedia}%` },
                 ].map((item) => (
                   <div key={item.label} className="rounded-lg bg-white/10 p-2">
                     <p className="font-display text-lg font-bold tabular">{item.value}</p>

@@ -13,6 +13,10 @@ export type ItemInscricao = Inscricao & {
   protocolo?: string
   prazoConfirmacao?: string | null
   motivoCancelamento?: string | null
+  /** Percentual de frequência calculado pela API (null = ainda sem chamadas). */
+  frequenciaPercentual?: number | null
+  /** RN-07: aluno já alertado por frequência abaixo de 75%. */
+  alertaFrequencia?: boolean
   /** Dias e horário da turma (só no modo integrado) — usados para o próximo treino. */
   agenda?: { dias: DiaSemana[]; horaInicio: string; horaFim: string }
 }
@@ -28,7 +32,9 @@ function daApi(inscricao: InscricaoApi): ItemInscricao {
     horario: `${inscricao.turma.diasTexto} · ${inscricao.turma.horarioTexto}`,
     local: inscricao.turma.local,
     status: inscricao.status.toLowerCase() as Inscricao['status'],
-    frequencia: 0,
+    frequencia: inscricao.frequencia.percentual ?? 0,
+    frequenciaPercentual: inscricao.frequencia.percentual,
+    alertaFrequencia: inscricao.alertaFrequencia,
     posicao: inscricao.posicaoFila ?? undefined,
     sport: sportPorSlug(inscricao.modalidade.slug),
     protocolo: inscricao.protocolo,
@@ -45,6 +51,15 @@ const doMock: ItemInscricao[] = inscricoesMock.map((item) => ({
 
 /** Ativa ou aguardando homologação: o aluno já tem a vaga. */
 export const emAndamento = (status: Inscricao['status']) => status === 'ativa' || status === 'pendente'
+
+/** Média da frequência das turmas que já têm chamada (modo integrado). */
+export function mediaFrequencia(itens: ItemInscricao[]) {
+  const valores = itens
+    .filter((item) => item.status === 'ativa')
+    .map((item) => item.frequenciaPercentual)
+    .filter((valor): valor is number => typeof valor === 'number')
+  return valores.length ? Math.round(valores.reduce((a, b) => a + b, 0) / valores.length) : null
+}
 
 export function useInscricoesAluno() {
   const [itens, setItens] = useState<ItemInscricao[]>(apiHabilitada ? [] : doMock)

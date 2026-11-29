@@ -2,16 +2,23 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CheckCircle2, ClipboardCheck, Clock, Flame, MapPin, Users } from 'lucide-react'
 import { atleta, presencas } from '@/data/mock'
-import type { Presenca } from '@/data/types'
+import type { Presenca as PresencaMock } from '@/data/types'
+import { apiHabilitada } from '@/lib/api'
 import { Alert, Badge, Button, Card, PageHeader, Progress, TableWrap, Td, Th } from '@/components/ui'
+import { PresencaIntegrada } from './PresencaIntegrada'
 
-const statusInfo: Record<Presenca['status'], { label: string; tone: 'green' | 'red' | 'blue' }> = {
+const statusInfo: Record<PresencaMock['status'], { label: string; tone: 'green' | 'red' | 'blue' }> = {
   presente: { label: 'Presente', tone: 'green' },
   falta: { label: 'Falta', tone: 'red' },
   justificada: { label: 'Justificada', tone: 'blue' },
 }
 
 export function Presenca() {
+  return apiHabilitada ? <PresencaIntegrada /> : <PresencaPrototipo />
+}
+
+/** Versão do protótipo (GitHub Pages), com os dados de src/data/mock.ts. */
+function PresencaPrototipo() {
   const [checkinFeito, setCheckinFeito] = useState(false)
   const { proximoTreino } = atleta
   const dentroDoMinimo = atleta.frequencia >= 75
