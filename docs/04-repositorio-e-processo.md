@@ -13,7 +13,7 @@
 | Repositório remoto | `origin` → `https://github.com/RaphaelPhillipe07/IF-Esportes.git` |
 | Branch estável | `main` — publicada automaticamente no GitHub Pages |
 | Branch de trabalho | `feat/telas` — entrega das telas e da matriz de rastreabilidade |
-| Entrega atual | 21 telas navegáveis, 8 wireframes SVG, 58 RF aprovados (58/58 com tela), API REST com autenticação, inscrições e auditoria |
+| Entrega atual | 27 telas navegáveis, 8 wireframes SVG, 58 RF aprovados (58/58 com tela), API REST com todos os módulos (66 testes) e front integrado |
 | CI | `.github/workflows/ci.yml` (front: typecheck + build + artefato · API: typecheck + testes com PostgreSQL + build) |
 | Deploy | `.github/workflows/deploy-pages.yml` (push na `main` → GitHub Pages) |
 | Template de PR | `.github/pull_request_template.md` |
@@ -61,7 +61,7 @@ IF-Esportes/
 │  │  └─ rastreabilidade.ts        # fonte única: telas ↔ RF/RN ↔ entrevistas ↔ validação
 │  ├─ layouts/                     # público, autenticação e app shell
 │  ├─ lib/                         # utilitários (cn, percentuais, assets)
-│  ├─ screens/                     # 21 telas + Galeria + NotFound
+│  ├─ screens/                     # 27 telas + Galeria + NotFound
 │  ├─ App.tsx
 │  ├─ index.css
 │  └─ main.tsx
@@ -332,8 +332,8 @@ Regra prática: toda alteração de tela ou de requisito passa por `rastreabilid
 | Out–Nov | 21 telas de alta fidelidade + galeria com rastreabilidade | ✅ |
 | Nov | Deploy no GitHub Pages | ✅ |
 | Nov–Dez | VALIDAÇÃO dos fluxos e ajustes apontados | 🔄 |
-| Nov | MER e backend (autenticação, catálogo, inscrições, auditoria) | ✅ |
-| Dez | Demais módulos na API, QA e apresentação | ⏳ |
+| Nov | MER e backend completo (todos os módulos) + front integrado | ✅ |
+| Dez | QA, publicação da API e apresentação | ⏳ |
 
 ---
 
@@ -348,7 +348,7 @@ Regra prática: toda alteração de tela ou de requisito passa por `rastreabilid
 
 ## 14. Próximos passos técnicos
 
-1. Revisar as 21 telas com a equipe e a coordenação pela galeria.
+1. Revisar as 27 telas com a equipe e a coordenação pela galeria.
 2. Registrar a validação em `docs/validacao/` e aplicar os ajustes.
 3. Merge de `feat/telas` na `main` para publicar a entrega no Pages.
 4. Adicionar ESLint + Prettier + Vitest ao CI.

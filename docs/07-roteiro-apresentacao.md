@@ -37,10 +37,10 @@ Rode `npm run db:reset` antes de **cada** tomada de gravação: os cenários aba
 |---|---|---|---|---|---|
 | 1.1 | **Problema, objetivo e público-alvo** | Home do app + `/galeria` (card da entrevista) | Hoje a inscrição é informal (falar com o professor), não há catálogo de horários, a presença é no "olhômetro" e a divulgação é fragmentada. O objetivo é centralizar modalidades, turmas, inscrições, torneios e o passaporte do atleta. Os públicos são visitante, aluno-atleta, atlética e coordenação. Citar a entrevista com a Letícia (presidente da Atlética Overclock): *"Só consegui me inscrever porque fui falar direto com o professor."* | README, `docs/01-requisitos.md` §1, `src/data/rastreabilidade.ts` (`relatoEntrevista`) | |
 | 1.2 | **Tecnologias e justificativas** | Slide/tabela ou `docs/05` §1 | Front em React 19 + TypeScript + Vite + Tailwind. API em Node + TypeScript + Express 5, com uma só linguagem no projeto inteiro. PostgreSQL pelas transações e travas de linha (vagas). Prisma pelo schema legível como MER e pelas migrations. Zod para validação, Argon2id para senhas e JWT para sessão, como pedem o RNF-03 e o doc 04. Docker para a infraestrutura local; GitHub Actions para CI e Pages. | `docs/05-backend-e-seguranca.md` §1 | |
-| 1.3 | **Etapas e entregas previstas** | Roadmap / milestones | Sprint 0 (descoberta e protótipo) → 1 (modalidades e vagas) → 2 (torneios) → 3 (perfil do atleta) → 4 (QA e apresentação). Entregues: 21 telas, galeria com rastreabilidade (58/58 RF), CI/CD e agora a API com autenticação, inscrições e MER. ⚠️ Conferir com a EAP do TAP. | `docs/04-repositorio-e-processo.md` §6 e §12 | |
+| 1.3 | **Etapas e entregas previstas** | Roadmap / milestones | Sprint 0 (descoberta e protótipo) → 1 (modalidades e vagas) → 2 (torneios) → 3 (perfil do atleta) → 4 (QA e apresentação). Entregues: 27 telas, galeria com rastreabilidade (58/58 RF), CI/CD, a API com todos os módulos (66 testes) e o MER com 23 tabelas. ⚠️ Conferir com a EAP do TAP. | `docs/04-repositorio-e-processo.md` §6 e §12 | |
 | 1.4 | **Riscos e mitigação** ⚠️ | Tabela (abaixo) | Usar os riscos do TAP. Se o TAP não detalhar, a tabela abaixo é uma sugestão coerente com o projeto. | TAP | |
 | 1.5 | **Atividades, prazos e andamento** | Roadmap §12 do doc 04 / GitHub Projects | O que está ✅, 🔄 e ⏳. Destacar que o backend saiu de "próxima etapa" para entregue. | `docs/04` §12 | |
-| 1.6 | **Modelo do banco de dados** | `docs/06-modelo-de-dados.md` (diagrama) + Prisma Studio | Entidades `usuarios`, `sessoes`, `codigos_verificacao`, `modalidades`, `turmas`, `inscricoes` e `logs_auditoria`. A relação aluno ↔ turma é N:N resolvida pela entidade associativa `inscricoes` (com status e protocolo). Mostrar as restrições no banco: índice único parcial, `CHECK` de horário e capacidade. A seção 4 mostra a evolução (torneios, presença, espaços). | `api/prisma/schema.prisma`, `docs/06` | |
+| 1.6 | **Modelo do banco de dados** | `docs/06-modelo-de-dados.md` (diagrama) + Prisma Studio | São 23 tabelas em 7 grupos: identidade, catálogo/inscrições, presença, torneios, conteúdo, espaços e loja (o diagrama está em 4 partes). Pontos para explicar: aluno ↔ turma é N:N resolvida por `inscricoes` (com status e protocolo); `encontros` × `presencas` é a base da frequência; `equipe_atletas` garante o RN-08 com índice único. Mostrar também as restrições no banco: índices únicos parciais (inscrição viva, destaque único) e `CHECK` de horário, estoque e placar. | `api/prisma/schema.prisma`, `docs/06` | |
 
 **Riscos sugeridos** (substitua pelos do TAP, se houver):
 
@@ -128,7 +128,20 @@ Código: `api/src/modules/modalidades/modalidades.schemas.ts` (`criarTurmaSchema
    - **RN-01**: `ocupadas < capacidade ? 'PENDENTE' : 'FILA'`;
    - log de auditoria.
 4. `vagas.ts` → `promoverDaFila` e `expirarPromocoesVencidas`: fila FIFO e prazo de 24h.
-5. Prova: `cd api && npm test`. Mostrar os 39 testes passando, em especial *"concorrência: dois alunos disputando a última vaga não estouram a capacidade"*.
+5. Prova: `cd api && npm test`. Mostrar os 66 testes passando, em especial *"concorrência: dois alunos disputando a última vaga não estouram a capacidade"*.
+
+### 2.5 Extras (se houver tempo)
+
+Cenários prontos no seed, que mostram outras regras de negócio:
+
+| Cenário | Quem | Passos | Regra |
+|---|---|---|---|
+| Desligamento por frequência | Carlos | **Chamada** → Futsal → último encontro (pendente) → marcar **Falta** para o aluno com o selo "Alertado" → Salvar | RN-07: desliga e promove o primeiro da fila (e-mail no Mailpit) |
+| Torneio do início ao fim | Thomas | **Torneios** → Copa das Atléticas → Inscrições: aprovar as 2 pendentes → **Gerar chave** (5 equipes, com byes) → lançar e homologar um jogo → Configurações: publicar a chave | RF-04.3 a 04.6: o vencedor avança sozinho |
+| Resultado homologado | Carlos | **Torneios** → Jogos Internos → corrigir um placar homologado sem justificativa (recusado) e depois com justificativa | RN-03: log com antes/depois na auditoria |
+| Passaporte | Marina | **Passaporte** | Ouro (Copa de Vôlei), prata (Festival Aquático), frequência, conquistas e ranking calculados |
+| Conflito de espaço | Thomas | **Espaços** → Quadra Coberta → reservar segunda 18h | RF-13.3: conflito com a aula de Voleibol |
+| Exportação auditada | Carlos | **Relatórios** → Inscritos (CSV) → ver o log de auditoria | RF-08.3 |
 
 ---
 
@@ -154,5 +167,6 @@ Divergências encontradas ao preparar o backend:
 | `docs/01-requisitos.md` §8 | Cita `docs/rf-aluna/requisitos-extraidos.md` (entrevista da Letícia), que **não existe** no repositório. | Versionar a transcrição/resumo das entrevistas P.1 e P.2 nessa pasta, ou corrigir a referência. |
 | TAP | Riscos, EAP e cronograma oficiais não estão no repositório. | Versionar o TAP em `docs/presentation/` (pasta já criada). |
 | README / docs 04 (antes desta entrega) | Diziam "Backend/API ⏳ próxima etapa". | Atualizado nesta entrega. |
-| Telas sem API | Presença, Torneios, Equipes, Loja, Espaços e Relatórios seguem com dados mockados também no modo integrado. A visão geral do aluno usa dados reais de identidade, inscrições, fila e próximo treino. Frequência, torneios e medalhas aparecem como "—" até existirem os módulos de presença e torneios, e o ranking está marcado como demonstração. O Passaporte mostra nome e matrícula reais, mas as estatísticas e medalhas dele ainda são de demonstração. Na gravação, evite apresentá-las como reais. | Próximas sprints (ver `docs/06` §4). |
-| RF-03.5 | O prazo mínimo de 24h antes do encontro para cancelar **não** é aplicado (falta o calendário de encontros). | Implementar junto com `encontros`/`presencas` (RF-11). |
+| Dados de demonstração | No modo integrado todas as telas usam a API. Restam como conteúdo fixo da interface só elementos institucionais (faixa de aviso do topo, links do rodapé). | — |
+| Fora do escopo | Papel professor, amistosos externos (RF-04.8), link público do passaporte (RF-05.6) e upload de arquivos. | Ver `docs/06` §4. |
+| Check-in na gravação | O check-in só abre de 30 min antes até o fim de um treino do dia. Para mostrar ao vivo, crie uma turma (admin) com horário agora e homologue a inscrição, ou mostre a chamada. | — |

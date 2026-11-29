@@ -1,6 +1,17 @@
 # IF Esportes — API
 
-API REST do IF Esportes: autenticação (cadastro, OTP, login, sessão), catálogo de modalidades e turmas, inscrições com fila de espera e conflito de horário, administração e auditoria.
+API REST do IF Esportes, com estes módulos:
+- autenticação: cadastro, OTP, login, sessão e recuperação de senha;
+- catálogo de modalidades e turmas;
+- inscrições com fila de espera e conflito de horário;
+- presença e frequência (RN-07);
+- atléticas, equipes e torneios;
+- passaporte e ranking;
+- notícias e editais;
+- relatórios com exportação CSV;
+- espaços e reservas;
+- loja da atlética;
+- administração e auditoria.
 
 **Node.js 22+ · TypeScript · Express 5 · PostgreSQL 17 · Prisma 7 · Zod · Argon2id · JWT · Vitest + Supertest**
 
@@ -36,14 +47,22 @@ E-mails com o código OTP: **http://localhost:8025** (Mailpit).
 | E-mail | Papel | Para demonstrar |
 |---|---|---|
 | `marina.cavalcante@aluno.ifal.edu.br` | ALUNO | Já está em Voleibol A (seg/qua 17h–19h) e Atletismo A (ter/qui 06h30–07h30) |
-| `thomas.pinheiro@aluno.ifal.edu.br` | ATLETICA | Homologar inscrições pendentes |
-| `carlos.roque@ifal.edu.br` | ADMIN | Cadastrar turma, alterar papéis, ver auditoria |
+| `thomas.pinheiro@aluno.ifal.edu.br` | ATLETICA | Atlética Águia: equipes, Copa das Atléticas (organizadora), loja, publicações, reservas, homologar inscrições |
+| `carlos.roque@ifal.edu.br` | ADMIN | Turmas, chamada, usuários e atléticas, relatórios e CSV, auditoria, editais e destaque, espaços |
 
 Cenários prontos com a Marina:
 - **Natação · Turma B** (seg/qua 18h–19h) → bloqueada por conflito com Voleibol (RN-02).
 - **Natação · Turma A** (ter/qui 07h–08h) → bloqueada por conflito com Atletismo (RN-02).
 - **Natação · Turma C** (sábado) → aceita como *pendente*, com protocolo.
 - **Futsal** (24/24 vagas, 2 na fila) → entra na **fila** na 3ª posição (RN-01).
+- **Passaporte** → campeã da Copa de Vôlei (ouro) e 2º lugar no Festival Aquático (prata), frequência de 90%.
+- **Torneio de Natação** (aberto) → inscrição individual pela página do torneio.
+
+Outros cenários:
+- **Chamada (Carlos)** → Futsal, último encontro (pendente): marcar falta para o aluno com "Alertado" → desligado por frequência (RN-07) e o primeiro da fila é promovido.
+- **Copa das Atléticas (Thomas)** → aprovar as 2 equipes pendentes, gerar a chave (5 equipes, com byes), homologar um jogo e publicar a chave.
+- **Jogos Internos** → chave pública com a 2ª semifinal em andamento; corrigir um resultado homologado exige justificativa (RN-03).
+- **Espaços** → reservar a Quadra Coberta às segundas 18h é recusado (aula de Voleibol 17h–19h).
 
 ---
 
@@ -108,8 +127,58 @@ Base: `/api`. Erros sempre no formato `{ "erro": { "codigo", "mensagem", "campos
 | Método | Rota | Descrição |
 |---|---|---|
 | GET | `/usuarios?busca=` | Lista usuários |
-| PATCH | `/usuarios/:id/papel` | `papel` → altera o papel e revoga as sessões |
+| PATCH | `/usuarios/:id/papel` | `papel`, `atleticaId?` (obrigatório para ATLETICA) → altera o papel e revoga as sessões |
+| GET / POST | `/atleticas` | Lista / cria atlética (RN-05) |
 | GET | `/auditoria?limite=` | Últimos registros de auditoria |
+
+### Presença — `/api`
+
+| Método | Rota | Acesso | Descrição |
+|---|---|---|---|
+| GET | `/presencas/minhas` | ALUNO | Frequência por turma, histórico e situação do check-in de hoje |
+| POST | `/presencas/checkin` | ALUNO | `turmaId` → presença no treino de hoje (30 min antes até o fim) |
+| POST | `/presencas/:id/justificar` | ALUNO (dono) | `justificativa, anexoUrl?` → falta vira justificada |
+| GET | `/turmas/:id/chamada?data=` | ADMIN | Lista de chamada do encontro |
+| PUT | `/turmas/:id/chamada` | ADMIN | `data, registros[{usuarioId, status}]` → aplica o RN-07 |
+
+### Torneios e equipes
+
+| Método | Rota | Acesso | Descrição |
+|---|---|---|---|
+| GET | `/api/torneios` | público | Lista com status, equipes, jogos e atletas |
+| GET | `/api/torneios/:slug` | público (+ organização) | Chave, classificação, participantes; a chave só aparece publicada |
+| POST / PATCH | `/api/torneios[/:slug]` | ATLETICA, ADMIN | Cria / edita (inscrições abertas, chave publicada…) |
+| POST | `/api/torneios/:slug/equipes` | ATLETICA (própria), ADMIN | Inscreve equipe (8 a 14 atletas) |
+| POST | `/api/torneios/:slug/equipes/:id/decidir` | organização | `aprovar` → aprova/recusa |
+| POST | `/api/torneios/:slug/chave` | organização | Gera a chave |
+| PATCH | `/api/partidas/:id` | organização | `placarA, placarB, status, justificativa?` (obrigatória se já homologada) |
+| POST | `/api/torneios/:slug/participar` | ALUNO | Inscrição em torneio individual |
+| PATCH | `/api/torneios/:slug/participantes/:id` | organização | `colocacao, resultado` |
+| GET / POST | `/api/equipes` | ATLETICA, ADMIN | Equipes da atlética (com elenco e frequência) / cria equipe |
+| POST / DELETE | `/api/equipes/:id/atletas[/:usuarioId]` | ATLETICA (própria), ADMIN | Vincula por matrícula (RN-08) / remove |
+
+### Passaporte, notícias, relatórios, espaços e loja
+
+| Método | Rota | Acesso | Descrição |
+|---|---|---|---|
+| GET | `/api/passaporte` | ALUNO | Histórico, medalhas, estatísticas, conquistas, frequência |
+| GET | `/api/ranking?mes=AAAA-MM` | autenticado | Ranking mensal (10 pontos por treino) |
+| GET | `/api/noticias?categoria=&busca=` | público | Publicações |
+| GET | `/api/noticias/:slug` | público (rascunho: autor/ADMIN) | Detalhe com anexos |
+| GET | `/api/noticias/gestao` | ATLETICA, ADMIN | Publicações próprias (ADMIN: todas) |
+| POST / PATCH | `/api/noticias[/:slug]` | ATLETICA, ADMIN | Cria / edita, `publicar`, `destaque` (só ADMIN), anexos |
+| GET | `/api/relatorios/painel?semestre=` | ADMIN | Indicadores e gráficos do semestre |
+| GET | `/api/relatorios/inscritos`, `/fila` | ADMIN | Listas filtráveis |
+| GET | `/api/relatorios/exportar/:tipo` | ADMIN | CSV de `inscritos`, `fila`, `ocupacao` ou `auditoria` (auditado) |
+| GET / POST | `/api/espacos` | ATLETICA, ADMIN (cadastro só ADMIN) | Espaços com situação agora |
+| GET | `/api/espacos/:id/agenda?semana=` | ATLETICA, ADMIN | Grade semanal |
+| POST | `/api/espacos/:id/reservas` | ATLETICA, ADMIN | Reserva sem conflito |
+| POST | `/api/espacos/reservas/:id/cancelar` | dono, ADMIN | Cancela reserva |
+| GET | `/api/loja` | ATLETICA, ADMIN | Produtos, encomendas e materiais |
+| POST / PATCH | `/api/loja/produtos[/:id]` | ATLETICA (própria), ADMIN | Cria item / preço, mínimo, `movimento` de estoque |
+| POST / PATCH | `/api/loja/encomendas[/:id]` | ATLETICA (própria), ADMIN | Cria / avança status |
+| POST | `/api/loja/materiais`, `/:id/emprestar`, `/:id/devolver` | ATLETICA (própria), ADMIN | Materiais |
+| GET | `/api/saude` | público | API e banco |
 
 ### Testando com curl
 

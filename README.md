@@ -38,15 +38,16 @@ Uma plataforma web responsiva para centralizar modalidades, turmas, inscrições
 
 | Entrega | Situação |
 |---|---|
-| 21 telas de alta fidelidade | ✅ prontas |
+| 27 telas (21 do protótipo + 6 do modo integrado) | ✅ prontas |
 | 8 wireframes de referência (SVG) | ✅ prontos · consultáveis na galeria |
 | Galeria navegável + matriz de rastreabilidade | ✅ pronta · entrega oficial das telas |
 | 58 RF aprovados mapeados em tela | ✅ 58/58 atendidos |
 | Requisitos refinados | ✅ documentados |
 | CI + deploy no GitHub Pages | ✅ ativos (`.github/workflows/`) |
-| Backend/API (autenticação, catálogo, inscrições, auditoria) | ✅ MVP em [`api/`](api/README.md) · 39 testes |
-| Modelo de dados (MER) | ✅ [`docs/06-modelo-de-dados.md`](docs/06-modelo-de-dados.md) |
-| Torneios, presença, espaços e loja na API | ⏳ próximas sprints (telas com dados mockados) |
+| Backend/API — todos os módulos (auth, inscrições, presença, torneios, passaporte, notícias, relatórios, espaços, loja) | ✅ [`api/`](api/README.md) · 66 testes |
+| Front em modo integrado (todas as telas com dados reais) | ✅ com `VITE_API_URL` |
+| Modelo de dados (MER, 23 tabelas) | ✅ [`docs/06-modelo-de-dados.md`](docs/06-modelo-de-dados.md) |
+| Publicação da API | ⏳ requer conta em provedor (ex.: Render/Railway) |
 
 Publicado em `https://raphaelphillipe07.github.io/IF-Esportes/` (deploy automático a cada push na `main`). Em desenvolvimento, `npm run dev` serve `http://localhost:5173`; o build de produção roda em `http://localhost:4173/IF-Esportes/` após `npm run build && npm run preview`. A entrega das telas fica em `/galeria`.
 
@@ -88,7 +89,7 @@ cp .env.example .env             # VITE_API_URL=/api
 npm run dev
 ```
 
-Login, cadastro com OTP (o e-mail chega no Mailpit), catálogo com vagas reais, inscrição com fila e conflito de horário, minhas inscrições, cadastro de turma e homologação passam a usar a API. Contas de demonstração e endpoints: [`api/README.md`](api/README.md).
+Todas as telas passam a usar a API: login e cadastro com OTP (o e-mail chega no Mailpit), inscrições com fila e conflito de horário, presença e chamada, passaporte e ranking, torneios e equipes, notícias, relatórios com CSV, espaços e loja. Contas de demonstração e endpoints: [`api/README.md`](api/README.md).
 
 Para o build de produção:
 
@@ -134,6 +135,14 @@ npm run preview
 | 19 | Presença e faltas | `/app/presenca` |
 | 20 | Espaços e reservas | `/admin/espacos` |
 | 21 | Loja e estoque | `/gestao/loja` |
+| 22 | Recuperação de senha | `/recuperar-senha` |
+| 23 | Detalhe da notícia | `/noticias/:slug` |
+| 24 | Torneios da gestão (+ novo torneio) | `/gestao/torneios` · `/admin/torneios` |
+| 25 | Publicações (notícias e editais) | `/gestao/noticias` · `/admin/noticias` |
+| 26 | Chamada | `/admin/chamada` |
+| 27 | Usuários e atléticas | `/admin/usuarios` |
+
+As telas 25 a 27 existem só no modo integrado (precisam da API).
 
 Galeria com todas as telas: `/galeria`. Essa galeria é a **entrega oficial das telas** — cada card abre a tela real e navegável no próprio app, com badges de evidência (requisitos · entrevistas · validação) e uma **matriz de rastreabilidade interativa**, tudo alimentado pela fonte única `src/data/rastreabilidade.ts`.
 
@@ -168,7 +177,7 @@ src/
   data/         # tipos, dados de demonstração e rastreabilidade.ts
   layouts/      # público, auth e app shell
   lib/          # utilidades
-  screens/      # 21 telas
+  screens/      # 27 telas (*Integrado.tsx = versão com API)
   App.tsx
   index.css
   main.tsx
@@ -197,11 +206,11 @@ scripts/
 
 ## Próximos passos
 
-1. Revisar as 21 telas com a equipe e a coordenação pela galeria (`/galeria`).
+1. Revisar as 27 telas com a equipe e a coordenação pela galeria (`/galeria`).
 2. Ajustar o que for apontado na validação (ver `docs/validacao/`).
 3. Publicar o link da galeria no TAP.
 4. ~~Modelar o MER e iniciar o backend.~~ ✅ (`api/`, `docs/06`)
-5. Levar à API os módulos que ainda usam dados mockados: torneios, presença, espaços e loja (`docs/06` §4).
+5. ~~Levar os demais módulos à API.~~ ✅ Pendências menores em `docs/06` §4 (papel professor, amistosos externos, link público do passaporte, upload de arquivos).
 6. Adicionar lint e testes E2E (Playwright) no CI; os testes da API já rodam no CI.
 7. Publicar a API (ex.: Render/Railway + Postgres gerenciado) e homologar.
 8. Apresentação (roteiro em `docs/07`).

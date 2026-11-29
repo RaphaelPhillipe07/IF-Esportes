@@ -39,10 +39,12 @@ The front end has no linter and no tests. CI (`.github/workflows/ci.yml`) runs t
 ## Architecture
 
 - **Two front-end modes** (`src/lib/api.ts`, `apiHabilitada`):
-  - With `VITE_API_URL` set (`.env`), the app runs in "integrated" mode. Auth, catalog, enrollment, "minhas inscrições", turma creation and homologação call the API. The `/app`, `/gestao` and `/admin` route groups are wrapped in `RotaProtegida`, which checks the user's role.
+  - With `VITE_API_URL` set (`.env`), the app runs in "integrated" mode and every screen uses the API. The `/app`, `/gestao` and `/admin` route groups are wrapped in `RotaProtegida`, which checks the user's role.
   - Without it, the app runs in "prototype" mode: everything comes from `src/data/mock.ts`, and this is what GitHub Pages ships.
   - **Every change to an integrated screen must keep prototype mode working.**
-  - Other screens (torneios, presença, espaços, loja, passaporte, relatórios) are still mock-only.
+  - Pattern: the screen file exports a wrapper `X()` that returns `<XIntegrado />` when `apiHabilitada`, else the untouched `XPrototipo` (for example `Presenca.tsx` + `PresencaIntegrada.tsx`).
+  - Some screens are integrated-only (Chamada, Publicações, Usuários). Their nav items carry `integrado: true` in `AppShell` and are hidden in prototype mode.
+  - Data hooks in `src/data/` (`catalogo.ts`, `torneios.ts`, `noticias.ts`, `inscricoesAluno.ts`) map API payloads into the mock types the screens already render. When a `useMemo` filters hook data, include that data in its deps.
 - **Catalog merge** (`src/data/catalogo.ts`): `useModalidades()` takes the mock modalities (texts, images) and overlays the API's turmas and occupancy, matched by slug. Turmas are matched by `codigo` (for example `nat-a`), which must stay equal to the mock turma `id`. `api/prisma/seed.ts` mirrors the mock data.
 - **Auth model**:
   - A short-lived HS256 JWT is held **in memory only** (`src/lib/api.ts`) and sent as `Authorization: Bearer`.
@@ -51,6 +53,7 @@ The front end has no linter and no tests. CI (`.github/workflows/ci.yml`) runs t
 - **API layering** (`api/src/modules/<domínio>/`):
   - `*.routes.ts` wires `autenticar` and `autorizar(...papeis)` (`middlewares/autenticacao.ts`). `*.controller.ts` parses the input with Zod schemas from `*.schemas.ts`. `*.service.ts` holds the business rules and throws `AppError` (`lib/erros.ts`).
   - `middlewares/erros.ts` turns `AppError` and `ZodError` into `{ erro: { codigo, mensagem, campos? } }`. The front end relies on `codigo` and on the per-field `campos`.
+- **API modules** (`api/src/modules/`): auth, modalidades, inscricoes, presencas, torneios, equipes, passaporte, noticias, relatorios, espacos, loja and admin. Gestão permissions beyond the role go through `carregarAtor()` (it loads `atleticaId`); routers mounted at `/api` must apply `autenticar` per route, not with `router.use`. Dates and times use the Maceió timezone via `lib/calendario.ts`.
 - **Enrollment rules** (`modules/inscricoes/`):
   - Every state change runs in a transaction that locks the turma row (`travarTurma`, `SELECT … FOR UPDATE`) and first calls `expirarPromocoesVencidas`. Anything that frees a seat must then call `promoverDaFila`.
   - Promotion emails are collected and sent only after commit.

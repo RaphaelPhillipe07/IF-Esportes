@@ -1,7 +1,8 @@
 # Backend, autenticação e segurança
 
-**Projeto:** IF Esportes · **Pasta:** [`api/`](../api/) · **Versão:** 1.0 · 29/11/2026
-**Requisitos cobertos:** RF-01.1–01.4, RF-01.5 (consentimento), RF-02.1–02.5, RF-03.1–03.6, RF-12 (auditoria) · RN-01, RN-02, RN-03 (log), RN-04, RN-05 (papéis) · RNF-03
+**Projeto:** IF Esportes · **Pasta:** [`api/`](../api/) · **Versão:** 2.0 · 29/11/2026
+**Requisitos cobertos:** RF-01 (todos), RF-02, RF-03, RF-04.1–04.7, RF-05.1–05.5, RF-06, RF-07, RF-08, RF-09.1–09.2, RF-11, RF-12, RF-13, RF-14, RF-15 · RN-01 a RN-08 · RNF-03
+**Fora do escopo desta entrega:** RF-04.8 (amistosos externos), RF-05.6 (link público do passaporte), papel PROFESSOR — ver `docs/06` §4.
 
 Como rodar: [`api/README.md`](../api/README.md). Modelo de dados: [`06-modelo-de-dados.md`](06-modelo-de-dados.md).
 
@@ -66,7 +67,7 @@ O front continua na raiz do repositório e ganhou dois modos:
 
 | Modo | Quando | Comportamento |
 |---|---|---|
-| **Integrado** | `VITE_API_URL` definido (`.env`) | Login, cadastro, OTP, catálogo (vagas reais), inscrição, minhas inscrições, cadastro de turma e homologação usam a API. As rotas `/app`, `/gestao` e `/admin` exigem login e o papel certo. |
+| **Integrado** | `VITE_API_URL` definido (`.env`) | **Todas as telas** usam a API: autenticação, catálogo, inscrições, presença, passaporte, torneios, equipes, notícias, relatórios, espaços e loja. As rotas `/app`, `/gestao` e `/admin` exigem login e o papel certo. Telas extras do modo integrado: Chamada, Publicações, Usuários e atléticas, Torneios da gestão e Recuperação de senha. |
 | **Protótipo** | sem `VITE_API_URL` (GitHub Pages) | Tudo como antes, com `src/data/mock.ts`. A galeria segue navegável sem login. |
 
 Peças do front: [`src/lib/api.ts`](../src/lib/api.ts) (cliente HTTP e tokens), [`src/auth/AuthContext.tsx`](../src/auth/AuthContext.tsx) (sessão), [`src/auth/RotaProtegida.tsx`](../src/auth/RotaProtegida.tsx) (guarda de rota) e [`src/data/catalogo.ts`](../src/data/catalogo.ts) (catálogo da API mesclado aos textos e imagens do mock). Em dev, o Vite faz proxy de `/api` para `http://localhost:3000`, então front e API ficam na mesma origem para o navegador.
@@ -176,6 +177,8 @@ Há duas camadas de controle:
 
 **Limitações conhecidas (honestidade técnica):**
 - O rate limit é guardado em memória; com várias instâncias da API ele precisa de Redis.
+- O processamento de prazos (promoção da fila que expira) é "preguiçoso", executado na próxima operação da turma; em produção, um agendador (cron) deixaria os e-mails pontuais.
+- Anexos de notícias e atestados são links; não há upload de arquivos.
 - Ao trocar o papel de alguém, o JWT antigo continua válido por até 15 min (as sessões já são revogadas na hora).
 - HTTPS é responsabilidade do servidor de produção (proxy reverso). Em dev, tudo roda em `http://localhost`.
 - O `npm audit` aponta um ReDoS na biblioteca `effect`, usada **só pelo CLI do Prisma** (dependência de desenvolvimento, não roda na API).
@@ -223,20 +226,45 @@ POST /api/inscricoes { turmaId, aceiteRegulamento: true }  (ALUNO)
 
 ---
 
-## 7. Testes
+## 7. Demais módulos
+
+Todos seguem a mesma arquitetura (routes → controller/schema Zod → service → Prisma) e registram as ações na auditoria.
+
+| Módulo | Pasta | Regras principais |
+|---|---|---|
+| Presença (RF-11, RN-07) | `modules/presencas/` | Check-in de 30 min antes até o fim do treino, uma vez por encontro, no fuso de Maceió (`lib/calendario.ts`). A chamada só aceita data passada e dia de aula, e não sobrescreve falta justificada. A frequência é `presentes / (presentes + faltas)`. **RN-07:** abaixo de 75% (com 4+ chamadas) o aluno recebe alerta; se continuar abaixo num encontro posterior ao alerta, é desligado, e a vaga vai para a fila (`frequencia.ts`). **RF-03.5:** aluno só cancela vaga homologada com 24h de antecedência do próximo treino. |
+| Torneios (RF-04, RN-03, RN-05, RN-08) | `modules/torneios/`, `modules/equipes/` | Gestão pela atlética organizadora ou pela coordenação (`podeGerir`). Inscrição de equipe com 8 a 14 atletas e aprovação. A chave eliminatória completa com byes, e o vencedor avança ao homologar; nos pontos corridos é todos contra todos (`chave.ts`). Não há empate na eliminatória. **RN-03:** resultado homologado só muda com justificativa e log antes/depois. Classificação por pontos, saldo e gols pró. **RN-08:** atleta em uma única equipe por modalidade (índice único). |
+| Passaporte e ranking (RF-05, RF-15) | `modules/passaporte/` | Histórico de torneios por equipe e individuais. Medalhas: final e semifinais da eliminatória, top 3 dos pontos corridos encerrados e colocação nas provas (`medalhas.ts`). Conquistas derivadas dos dados. Ranking mensal: 10 pontos por presença, sequência de presenças e nomes abreviados (LGPD). |
+| Notícias (RF-06) | `modules/noticias/` | Rascunho e publicação, autoria registrada. Edital e destaque são da coordenação; o destaque é único (índice parcial). Anexos só `http/https`. |
+| Relatórios (RF-07, RF-08) | `modules/relatorios/`, `lib/csv.ts` | Indicadores, ocupação por faixa, por espaço e mapa dia × hora, fila com tempo de espera. CSV com `;`, BOM UTF-8 e **proteção contra CSV injection**; só ADMIN e auditado. PDF pela impressão do navegador. |
+| Espaços (RF-13) | `modules/espacos/` | Grade semanal com aulas das turmas (`turmas.local = espacos.nome`) e reservas. Reserva com o espaço travado na transação, recusando conflito com aula ou com outra reserva. |
+| Loja (RF-14) | `modules/loja/` | Preço em centavos. A saída de estoque é um `UPDATE` condicional (nunca negativo, mesmo com vendas simultâneas). Encomenda só avança (aberta → fechada → entregue). Materiais com empréstimo e devolução. Cada atlética só vê a própria loja. |
+
+Lista completa de endpoints: [`api/README.md`](../api/README.md).
+
+---
+
+## 8. Testes
 
 ```bash
 cd api
 npm test        # aplica as migrations no banco ifesportes_test e roda Vitest + Supertest
 ```
 
-39 testes em 4 arquivos:
+66 testes em 11 arquivos:
 
 | Arquivo | Cobre |
 |---|---|
 | `tests/regras.test.ts` | CPF (dígito verificador), e-mail institucional, conflito de horário (casos-limite), formatação de dias. |
 | `tests/auth.test.ts` | Cadastro (Argon2id, mass assignment, erros por campo, duplicidade), OTP (bloqueio após 5 erros, só hash no banco, intervalo de reenvio), login (mensagem igual, rate limit), JWT (HS256, 15 min, cookie httpOnly/SameSite/Path), token adulterado e `alg: none`, rotação e reuso do refresh, logout, recuperação de senha. |
 | `tests/inscricoes.test.ts` | PENDENTE com protocolo, 401/403/400, fila com posição, RN-02, mesma modalidade, **concorrência** (4 alunos × 1 vaga), cancelamento → promoção → confirmação → homologação, expiração do prazo, IDOR, `/minhas`. |
-| `tests/turmas.test.ts` | Cadastro de turma pelo ADMIN (+ auditoria), 403 para outros papéis, validações, conflito de espaço, aumento de capacidade promove a fila, troca de papel revoga sessões. |
+| `tests/turmas.test.ts` | Cadastro de turma pelo ADMIN (+ auditoria), 403 para outros papéis, validações, conflito de espaço, aumento de capacidade promove a fila, troca de papel exige atlética e revoga sessões. |
+| `tests/presencas.test.ts` | Check-in na janela e uma vez, chamada (403, data futura, dia sem aula), **RN-07 completo** (alerta → desligamento → promoção da fila), justificativa, regra de 24h do cancelamento. |
+| `tests/torneios.test.ts` | Chave com byes, pontos corridos, classificação; fluxo atlética → inscrição → aprovação → chave → homologação; RN-03 com antes/depois; RN-08; torneio individual. |
+| `tests/passaporte.test.ts` | Frequência, histórico, medalha de campeão, conquistas, ranking mensal com nome abreviado; passaporte exclusivo do aluno. |
+| `tests/noticias.test.ts` | Rascunho invisível, publicação, edital/destaque só da coordenação, destaque único, anexo `javascript:` recusado, edição alheia bloqueada. |
+| `tests/relatorios.test.ts` | CSV (separador, BOM, aspas, CSV injection), indicadores conferem com a base, exportação só ADMIN e auditada. |
+| `tests/espacos.test.ts` | Cadastro só ADMIN, conflito com aula e com reserva, grade semanal, data passada, cancelamento por dono/ADMIN. |
+| `tests/loja.test.ts` | Estoque nunca negativo e alerta de mínimo, isolamento entre atléticas, transições da encomenda, empréstimo/devolução, aluno sem acesso. |
 
 O CI (`.github/workflows/ci.yml`, job `api`) sobe um PostgreSQL como serviço e roda typecheck, testes e build a cada push e PR.
