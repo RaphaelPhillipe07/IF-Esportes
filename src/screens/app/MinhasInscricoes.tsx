@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AlertTriangle, ArrowRight, CalendarDays, CheckCircle2, Clock, Info, MapPin, Search, Ticket, XCircle } from 'lucide-react'
-import { inscricoes as inscricoesMock, modalidades } from '@/data/mock'
 import { recarregarCatalogo } from '@/data/catalogo'
-import type { Inscricao, SportKey } from '@/data/types'
-import { ApiError, apiHabilitada, inscricoesApi, type InscricaoApi } from '@/lib/api'
+import { emAndamento, useInscricoesAluno, type ItemInscricao } from '@/data/inscricoesAluno'
+import { ApiError, apiHabilitada, inscricoesApi } from '@/lib/api'
 import {
   Alert,
   Badge,
@@ -19,64 +18,13 @@ import {
 import { SportIcon } from '@/components/Brand'
 import { StatusBadge } from '@/components/cards'
 
-/** Inscrição como a tela exibe (mock ou API). Campos extras só existem no modo integrado. */
-type ItemInscricao = Inscricao & {
-  slug: string
-  protocolo?: string
-  prazoConfirmacao?: string | null
-  motivoCancelamento?: string | null
-}
-
-const sportPorSlug = (slug: string): SportKey => modalidades.find((item) => item.slug === slug)?.sport ?? 'futsal'
-
-function daApi(inscricao: InscricaoApi): ItemInscricao {
-  return {
-    id: inscricao.id,
-    slug: inscricao.modalidade.slug,
-    modalidade: inscricao.modalidade.nome,
-    turma: `${inscricao.turma.nome} · ${inscricao.turma.semestre}`,
-    horario: `${inscricao.turma.diasTexto} · ${inscricao.turma.horarioTexto}`,
-    local: inscricao.turma.local,
-    status: inscricao.status.toLowerCase() as Inscricao['status'],
-    frequencia: 0,
-    posicao: inscricao.posicaoFila ?? undefined,
-    sport: sportPorSlug(inscricao.modalidade.slug),
-    protocolo: inscricao.protocolo,
-    prazoConfirmacao: inscricao.prazoConfirmacao,
-    motivoCancelamento: inscricao.motivoCancelamento,
-  }
-}
-
-const doMock: ItemInscricao[] = inscricoesMock.map((item) => ({
-  ...item,
-  slug: item.sport === 'volei' ? 'voleibol' : item.sport,
-}))
-
-const emAndamento = (status: Inscricao['status']) => status === 'ativa' || status === 'pendente'
-
 export function MinhasInscricoes() {
   const [aba, setAba] = useState('ativas')
-  const [itens, setItens] = useState<ItemInscricao[]>(apiHabilitada ? [] : doMock)
-  const [carregando, setCarregando] = useState(apiHabilitada)
-  const [erro, setErro] = useState<string | null>(null)
+  const { itens, carregando, erro: erroCarga, recarregar } = useInscricoesAluno()
+  const [erroAcao, setErro] = useState<string | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
   const [processando, setProcessando] = useState<string | null>(null)
-
-  const carregar = useCallback(async () => {
-    if (!apiHabilitada) return
-    try {
-      const { inscricoes } = await inscricoesApi.minhas()
-      setItens(inscricoes.map(daApi))
-    } catch (falha) {
-      setErro(falha instanceof ApiError ? falha.message : 'Não foi possível carregar suas inscrições.')
-    } finally {
-      setCarregando(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    void carregar()
-  }, [carregar])
+  const erro = erroAcao ?? erroCarga
 
   async function executar(id: string, acao: () => Promise<unknown>, sucesso: string) {
     setProcessando(id)
@@ -85,7 +33,7 @@ export function MinhasInscricoes() {
     try {
       await acao()
       setAviso(sucesso)
-      await carregar()
+      await recarregar()
       void recarregarCatalogo()
     } catch (falha) {
       setErro(falha instanceof ApiError ? falha.message : 'Não foi possível concluir a ação.')
