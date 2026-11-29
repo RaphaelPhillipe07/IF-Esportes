@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   ArrowUpRight,
   BarChart3,
@@ -23,6 +23,8 @@ import {
 } from 'lucide-react'
 import { brand } from '@/config/brand'
 import { atleta } from '@/data/mock'
+import { useAuth } from '@/auth/AuthContext'
+import { apiHabilitada } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { Avatar, Badge } from '@/components/ui'
 import { Logo } from '@/components/Brand'
@@ -90,7 +92,12 @@ const navByRole: Record<Role, { label: string; to: string; icon: typeof LayoutDa
 export function AppShell({ role }: { role: Role }) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const location = useLocation()
-  const meta = roleMeta[role]
+  const { usuario } = useAuth()
+  // Modo integrado: nome e matrícula vêm do usuário logado (API).
+  const meta =
+    apiHabilitada && usuario
+      ? { ...roleMeta[role], name: usuario.nome, sub: `${usuario.matricula} · ${usuario.email}` }
+      : roleMeta[role]
   const nav = navByRole[role]
   const current = nav.find((item) => (item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)))
   const pageTitle = current?.label ?? meta.label
@@ -229,6 +236,14 @@ function SidebarContent({
   meta: (typeof roleMeta)[Role]
   nav: { label: string; to: string; icon: typeof LayoutDashboard; end?: boolean }[]
 }) {
+  const { sair } = useAuth()
+  const navigate = useNavigate()
+
+  async function sairDaConta() {
+    if (apiHabilitada) await sair()
+    navigate(apiHabilitada ? '/entrar' : '/')
+  }
+
   return (
     <>
       <div className="flex h-16 items-center border-b border-ink-100 px-5">
@@ -306,13 +321,14 @@ function SidebarContent({
             <p className="truncate text-[11px] font-semibold text-ink-900">{meta.name}</p>
             <p className="truncate text-[10px] text-ink-400">{meta.label}</p>
           </div>
-          <Link
-            to="/"
-            aria-label="Sair da área"
+          <button
+            type="button"
+            onClick={sairDaConta}
+            aria-label="Sair da conta"
             className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-400 hover:bg-ink-100 hover:text-ink-700"
           >
             <LogOut className="h-4 w-4" aria-hidden />
-          </Link>
+          </button>
         </div>
       </div>
     </>

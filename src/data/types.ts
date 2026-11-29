@@ -20,6 +20,10 @@ export type Turma = {
   vagas: number
   inscritos: number
   status: ModalidadeStatus
+  /** UUID da turma na API (só no modo integrado — ver src/data/catalogo.ts). */
+  apiId?: string
+  /** Alunos na fila de espera (só no modo integrado). */
+  fila?: number
 }
 
 export type Modalidade = {
@@ -77,7 +81,7 @@ export type Noticia = {
   destaque?: boolean
 }
 
-export type InscricaoStatus = 'ativa' | 'fila' | 'concluida' | 'cancelada'
+export type InscricaoStatus = 'pendente' | 'ativa' | 'fila' | 'concluida' | 'cancelada'
 
 export type Inscricao = {
   id: string

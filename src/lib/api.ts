@@ -1,0 +1,186 @@
+/**
+ * Cliente HTTP da API (api/).
+ *
+ * Modo integrado × modo protótipo: com `VITE_API_URL` definido (ver
+ * `.env.example`) as telas de autenticação, catálogo e inscrições usam a API
+ * real. Sem ele — caso do GitHub Pages — o app segue 100% com os dados de
+ * `src/data/mock.ts`.
+ *
+ * Tokens:
+ * - o JWT de acesso fica só em memória (variável deste módulo). Não usamos
+ *   localStorage/sessionStorage porque qualquer script injetado (XSS) leria;
+ * - o refresh token fica num cookie httpOnly que o JavaScript não enxerga; o
+ *   navegador o envia sozinho para /api/auth/refresh.
+ * Ao receber 401, o cliente tenta renovar a sessão uma vez e repete a chamada.
+ */
+const BASE_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
+
+export const apiHabilitada = BASE_URL !== ''
+
+export class ApiError extends Error {
+  constructor(
+    public readonly status: number,
+    public readonly codigo: string,
+    mensagem: string,
+    public readonly campos: Record<string, string[] | undefined> = {},
+  ) {
+    super(mensagem)
+    this.name = 'ApiError'
+  }
+
+  /** Primeira mensagem de erro de um campo do formulário. */
+  campo(nome: string) {
+    return this.campos[nome]?.[0]
+  }
+}
+
+let accessToken: string | null = null
+let renovacaoEmAndamento: Promise<string | null> | null = null
+
+export function definirAccessToken(token: string | null) {
+  accessToken = token
+}
+
+/** Renova a sessão pelo cookie de refresh. Chamadas simultâneas compartilham a mesma renovação. */
+export function renovarSessao() {
+  renovacaoEmAndamento ??= fetch(`${BASE_URL}/auth/refresh`, { method: 'POST', credentials: 'include' })
+    .then(async (resposta) => {
+      if (!resposta.ok) return null
+      const corpo = (await resposta.json()) as { accessToken: string; usuario: UsuarioApi }
+      accessToken = corpo.accessToken
+      ouvinteSessao?.(corpo.usuario)
+      return corpo.accessToken
+    })
+    .catch(() => null)
+    .finally(() => {
+      renovacaoEmAndamento = null
+    })
+  return renovacaoEmAndamento
+}
+
+/** O AuthProvider escuta renovações/expirações para atualizar o usuário na tela. */
+let ouvinteSessao: ((usuario: UsuarioApi | null) => void) | null = null
+export function aoMudarSessao(ouvinte: typeof ouvinteSessao) {
+  ouvinteSessao = ouvinte
+}
+
+type Opcoes = { metodo?: 'GET' | 'POST' | 'PATCH'; corpo?: unknown; autenticada?: boolean }
+
+export async function requisicao<T>(caminho: string, { metodo = 'GET', corpo, autenticada = true }: Opcoes = {}): Promise<T> {
+  const executar = () =>
+    fetch(`${BASE_URL}${caminho}`, {
+      method: metodo,
+      credentials: 'include',
+      headers: {
+        ...(corpo !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(autenticada && accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+      },
+      body: corpo !== undefined ? JSON.stringify(corpo) : undefined,
+    })
+
+  let resposta: Response
+  try {
+    resposta = await executar()
+    if (resposta.status === 401 && autenticada && (await renovarSessao())) {
+      resposta = await executar()
+    }
+  } catch {
+    throw new ApiError(0, 'SEM_CONEXAO', 'Não foi possível falar com o servidor. Verifique se a API está rodando.')
+  }
+
+  if (resposta.status === 401 && autenticada) {
+    accessToken = null
+    ouvinteSessao?.(null)
+  }
+  if (resposta.status === 204) return undefined as T
+
+  const dados = await resposta.json().catch(() => ({}))
+  if (!resposta.ok) {
+    const erro = dados?.erro ?? {}
+    throw new ApiError(resposta.status, erro.codigo ?? 'ERRO', erro.mensagem ?? 'Erro inesperado.', erro.campos)
+  }
+  return dados as T
+}
+
+// ── Tipos das respostas ──────────────────────────────────────────────────
+
+export type Papel = 'ALUNO' | 'ATLETICA' | 'ADMIN'
+export type DiaSemana = 'DOM' | 'SEG' | 'TER' | 'QUA' | 'QUI' | 'SEX' | 'SAB'
+export type StatusInscricaoApi = 'PENDENTE' | 'ATIVA' | 'FILA' | 'CONCLUIDA' | 'CANCELADA'
+
+export type UsuarioApi = { id: string; nome: string; email: string; matricula: string; papel: Papel }
+export type SessaoApi = { accessToken: string; usuario: UsuarioApi }
+
+export type TurmaApi = {
+  id: string
+  codigo: string
+  nome: string
+  semestre: string
+  local: string
+  dias: DiaSemana[]
+  diasTexto: string
+  horaInicio: string
+  horaFim: string
+  horarioTexto: string
+  capacidade: number
+  ocupadas: number
+  fila: number
+  vagasRestantes: number
+  situacao: 'aberta' | 'ultimas' | 'lotada'
+}
+
+export type ModalidadeApi = {
+  id: string
+  slug: string
+  nome: string
+  capacidade: number
+  ocupadas: number
+  situacao: 'aberta' | 'ultimas' | 'lotada'
+  turmas: TurmaApi[]
+}
+
+export type InscricaoApi = {
+  id: string
+  protocolo: string
+  status: StatusInscricaoApi
+  posicaoFila: number | null
+  prazoConfirmacao: string | null
+  motivoCancelamento: string | null
+  criadoEm: string
+  modalidade: { slug: string; nome: string }
+  turma: TurmaApi
+  aluno?: { nome: string; matricula: string }
+}
+
+// ── Endpoints ────────────────────────────────────────────────────────────
+
+export const authApi = {
+  login: (email: string, senha: string) =>
+    requisicao<SessaoApi>('/auth/login', { metodo: 'POST', corpo: { email, senha }, autenticada: false }),
+  cadastrar: (dados: { nome: string; cpf: string; matricula: string; email: string; senha: string; aceiteLgpd: boolean }) =>
+    requisicao<{ usuario: UsuarioApi; mensagem: string }>('/auth/cadastro', { metodo: 'POST', corpo: dados, autenticada: false }),
+  verificarEmail: (email: string, codigo: string) =>
+    requisicao<SessaoApi>('/auth/verificar-email', { metodo: 'POST', corpo: { email, codigo }, autenticada: false }),
+  reenviarCodigo: (email: string) =>
+    requisicao<{ mensagem: string }>('/auth/reenviar-codigo', { metodo: 'POST', corpo: { email }, autenticada: false }),
+  logout: () => requisicao<void>('/auth/logout', { metodo: 'POST', autenticada: false }),
+}
+
+export const catalogoApi = {
+  listar: () => requisicao<{ modalidades: ModalidadeApi[] }>('/modalidades', { autenticada: false }),
+  criarTurma: (
+    slug: string,
+    dados: { nome: string; local: string; dias: DiaSemana[]; horaInicio: string; horaFim: string; capacidade: number },
+  ) => requisicao<{ turma: TurmaApi }>(`/modalidades/${slug}/turmas`, { metodo: 'POST', corpo: dados }),
+}
+
+export const inscricoesApi = {
+  solicitar: (turmaId: string) =>
+    requisicao<{ inscricao: InscricaoApi }>('/inscricoes', { metodo: 'POST', corpo: { turmaId, aceiteRegulamento: true } }),
+  minhas: () => requisicao<{ inscricoes: InscricaoApi[] }>('/inscricoes/minhas'),
+  cancelar: (id: string, motivo?: string) =>
+    requisicao<{ inscricao: InscricaoApi }>(`/inscricoes/${id}/cancelar`, { metodo: 'POST', corpo: { motivo } }),
+  confirmar: (id: string) => requisicao<{ inscricao: InscricaoApi }>(`/inscricoes/${id}/confirmar`, { metodo: 'POST' }),
+  pendentes: () => requisicao<{ inscricoes: InscricaoApi[] }>('/inscricoes?status=PENDENTE'),
+  homologar: (id: string) => requisicao<{ inscricao: InscricaoApi }>(`/inscricoes/${id}/homologar`, { metodo: 'POST' }),
+}

@@ -4,6 +4,8 @@ import { ArrowUpRight } from 'lucide-react'
 import { PublicLayout } from '@/layouts/PublicLayout'
 import { AuthLayout } from '@/layouts/AuthLayout'
 import { AppShell } from '@/layouts/AppShell'
+import { AuthProvider } from '@/auth/AuthContext'
+import { RotaProtegida } from '@/auth/RotaProtegida'
 import { Home } from '@/screens/public/Home'
 import { Modalidades } from '@/screens/public/Modalidades'
 import { ModalidadeDetalhe } from '@/screens/public/ModalidadeDetalhe'
@@ -68,48 +70,68 @@ const routerBasename = import.meta.env.BASE_URL.replace(/\/$/, '') || '/'
 export default function App() {
   return (
     <BrowserRouter basename={routerBasename}>
-      <ScrollToTop />
-      <Routes>
-        <Route element={<PublicLayout />}>
-          <Route index element={<Home />} />
-          <Route path="modalidades" element={<Modalidades />} />
-          <Route path="modalidades/:slug" element={<ModalidadeDetalhe />} />
-          <Route path="modalidades/:slug/inscricao" element={<Inscricao />} />
-          <Route path="torneios" element={<Torneios />} />
-          <Route path="torneios/:slug" element={<TorneioDetalhe />} />
-          <Route path="noticias" element={<Noticias />} />
-        </Route>
+      <AuthProvider>
+        <ScrollToTop />
+        <Routes>
+          <Route element={<PublicLayout />}>
+            <Route index element={<Home />} />
+            <Route path="modalidades" element={<Modalidades />} />
+            <Route path="modalidades/:slug" element={<ModalidadeDetalhe />} />
+            <Route path="modalidades/:slug/inscricao" element={<Inscricao />} />
+            <Route path="torneios" element={<Torneios />} />
+            <Route path="torneios/:slug" element={<TorneioDetalhe />} />
+            <Route path="noticias" element={<Noticias />} />
+          </Route>
 
-        <Route element={<AuthLayout />}>
-          <Route path="entrar" element={<Entrar />} />
-          <Route path="verificar" element={<Verificar />} />
-        </Route>
+          <Route element={<AuthLayout />}>
+            <Route path="entrar" element={<Entrar />} />
+            <Route path="verificar" element={<Verificar />} />
+          </Route>
 
-        <Route element={<AppShell role="aluno" />}>
-          <Route path="app" element={<DashboardAluno />} />
-          <Route path="app/inscricoes" element={<MinhasInscricoes />} />
-          <Route path="app/atleta" element={<Passaporte />} />
-          <Route path="app/presenca" element={<Presenca />} />
-        </Route>
+          <Route
+            element={
+              <RotaProtegida papeis={['ALUNO']}>
+                <AppShell role="aluno" />
+              </RotaProtegida>
+            }
+          >
+            <Route path="app" element={<DashboardAluno />} />
+            <Route path="app/inscricoes" element={<MinhasInscricoes />} />
+            <Route path="app/atleta" element={<Passaporte />} />
+            <Route path="app/presenca" element={<Presenca />} />
+          </Route>
 
-        <Route element={<AppShell role="atletica" />}>
-          <Route path="gestao" element={<PainelAtletica />} />
-          <Route path="gestao/equipes" element={<Equipes />} />
-          <Route path="gestao/loja" element={<Loja />} />
-          <Route path="gestao/torneios/:slug" element={<GestaoTorneio />} />
-        </Route>
+          <Route
+            element={
+              <RotaProtegida papeis={['ATLETICA', 'ADMIN']}>
+                <AppShell role="atletica" />
+              </RotaProtegida>
+            }
+          >
+            <Route path="gestao" element={<PainelAtletica />} />
+            <Route path="gestao/equipes" element={<Equipes />} />
+            <Route path="gestao/loja" element={<Loja />} />
+            <Route path="gestao/torneios/:slug" element={<GestaoTorneio />} />
+          </Route>
 
-        <Route element={<AppShell role="admin" />}>
-          <Route path="admin" element={<PainelAdmin />} />
-          <Route path="admin/modalidades" element={<ModalidadesAdmin />} />
-          <Route path="admin/espacos" element={<Espacos />} />
-          <Route path="admin/relatorios" element={<Relatorios />} />
-        </Route>
+          <Route
+            element={
+              <RotaProtegida papeis={['ADMIN']}>
+                <AppShell role="admin" />
+              </RotaProtegida>
+            }
+          >
+            <Route path="admin" element={<PainelAdmin />} />
+            <Route path="admin/modalidades" element={<ModalidadesAdmin />} />
+            <Route path="admin/espacos" element={<Espacos />} />
+            <Route path="admin/relatorios" element={<Relatorios />} />
+          </Route>
 
-        <Route path="galeria" element={<Galeria />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-      <PrototypeBadge />
+          <Route path="galeria" element={<Galeria />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+        <PrototypeBadge />
+      </AuthProvider>
     </BrowserRouter>
   )
 }

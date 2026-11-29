@@ -21,9 +21,17 @@ export default defineConfig(({ mode }) => ({
   server: {
     host: true,
     port: 5173,
+    // Modo integrado: /api vai para a API local (api/, porta 3000). Mesma
+    // origem para o navegador → o cookie do refresh token é first-party.
+    proxy: {
+      '/api': 'http://localhost:3000',
+    },
   },
   preview: {
     host: true,
     port: 4173,
+    proxy: {
+      '/api': 'http://localhost:3000',
+    },
   },
 }))
