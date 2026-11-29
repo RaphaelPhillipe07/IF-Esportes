@@ -57,6 +57,7 @@ export async function cadastrar(dados: CadastroInput, ctx: ContextoRequisicao) {
       cpf: dados.cpf,
       matricula: dados.matricula,
       email: dados.email,
+      curso: dados.curso || null,
       senhaHash: await gerarHashSenha(dados.senha),
       papel: 'ALUNO',
       consentimentoEm: new Date(),

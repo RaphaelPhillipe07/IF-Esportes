@@ -11,6 +11,7 @@ import { modalidadesRoutes } from './modules/modalidades/modalidades.routes.js'
 import { presencasRoutes } from './modules/presencas/presencas.routes.js'
 import { equipesRoutes } from './modules/equipes/equipes.routes.js'
 import { torneiosRoutes } from './modules/torneios/torneios.routes.js'
+import { passaporteRoutes } from './modules/passaporte/passaporte.routes.js'
 
 /**
  * Monta a aplicação Express (sem abrir porta — os testes usam direto).
@@ -43,6 +44,7 @@ export function criarApp() {
   app.use('/api', modalidadesRoutes)
   app.use('/api', presencasRoutes)
   app.use('/api', torneiosRoutes)
+  app.use('/api', passaporteRoutes)
   app.use('/api/equipes', equipesRoutes)
   app.use('/api/inscricoes', inscricoesRoutes)
   app.use('/api/admin', adminRoutes)

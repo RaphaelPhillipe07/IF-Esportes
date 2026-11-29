@@ -41,6 +41,7 @@ export const cadastroSchema = z.object({
     .transform(apenasDigitos)
     .pipe(z.string().min(5, 'Matrícula/SIAPE inválida.').max(20, 'Matrícula/SIAPE inválida.')),
   email: emailCadastro,
+  curso: z.string().trim().max(120).optional(),
   senha: senhaForte,
   // `literal(true)`: sem aceite explícito o cadastro é rejeitado.
   aceiteLgpd: z.literal(true, { error: 'É preciso aceitar o termo de uso e a política de privacidade.' }),

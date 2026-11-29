@@ -164,8 +164,8 @@ const modalidades: ModalidadeSeed[] = [
 ]
 
 /** Contas de demonstração e as turmas em que já estão (ATIVA). */
-const contas: { nome: string; email: string; matricula: string; papel: Papel; turmas: string[] }[] = [
-  { nome: 'Marina Cavalcante', email: 'marina.cavalcante@aluno.ifal.edu.br', matricula: '2023110405', papel: 'ALUNO', turmas: ['vol-a', 'atl-a'] },
+const contas: { nome: string; email: string; matricula: string; papel: Papel; turmas: string[]; curso?: string }[] = [
+  { nome: 'Marina Cavalcante', email: 'marina.cavalcante@aluno.ifal.edu.br', matricula: '2023110405', papel: 'ALUNO', turmas: ['vol-a', 'atl-a'], curso: 'Bacharelado em Sistemas de Informação' },
   { nome: 'Thomas Pinheiro', email: 'thomas.pinheiro@aluno.ifal.edu.br', matricula: '2022110188', papel: 'ATLETICA', turmas: [] },
   { nome: 'Carlos Roque', email: 'carlos.roque@ifal.edu.br', matricula: '1987654', papel: 'ADMIN', turmas: [] },
 ]
@@ -235,7 +235,7 @@ async function main() {
   const ocupadasPorContas = new Map<string, number>()
   for (const [i, conta] of contas.entries()) {
     const usuario = await prisma.usuario.create({
-      data: { nome: conta.nome, email: conta.email, matricula: conta.matricula, papel: conta.papel, cpf: cpfFicticio(i + 1), senhaHash, ...consentimento },
+      data: { nome: conta.nome, email: conta.email, matricula: conta.matricula, papel: conta.papel, curso: conta.curso, cpf: cpfFicticio(i + 1), senhaHash, ...consentimento },
     })
     for (const codigo of conta.turmas) {
       const turma = turmaPorCodigo.get(codigo)!

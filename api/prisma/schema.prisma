@@ -109,6 +109,8 @@ model Usuario {
   matricula           String    @unique @db.VarChar(20)
   /// E-mail institucional (@aluno.ifal.edu.br ou @ifal.edu.br), sempre minúsculo.
   email               String    @unique @db.VarChar(160)
+  /// Curso do aluno (opcional no cadastro; exibido no passaporte — RF-05.1).
+  curso               String?   @db.VarChar(120)
   /// Hash Argon2id — a senha em texto puro nunca é armazenada.
   senhaHash           String    @map("senha_hash")
   papel               Papel     @default(ALUNO)
