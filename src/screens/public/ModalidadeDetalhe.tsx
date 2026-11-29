@@ -11,7 +11,7 @@ import {
   User,
   Users,
 } from 'lucide-react'
-import { modalidades } from '@/data/mock'
+import { useModalidades } from '@/data/catalogo'
 import { cn } from '@/lib/cn'
 import { pct } from '@/lib/format'
 import {
@@ -30,8 +30,10 @@ import { NotFound } from '../NotFound'
 
 export function ModalidadeDetalhe() {
   const { slug } = useParams()
+  const { modalidades, carregando } = useModalidades()
   const modalidade = modalidades.find((item) => item.slug === slug)
 
+  if (carregando) return <div className="container-page py-16 text-center text-[13px] text-ink-400">Carregando…</div>
   if (!modalidade) return <NotFound />
 
   const restantes = modalidade.vagas - modalidade.inscritos

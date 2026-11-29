@@ -10,7 +10,8 @@ import {
   Trophy,
   Users,
 } from 'lucide-react'
-import { modalidades, noticiasDestaque, torneios } from '@/data/mock'
+import { noticiasDestaque, torneios } from '@/data/mock'
+import { useModalidades } from '@/data/catalogo'
 import { asset } from '@/lib/assets'
 import { Badge, ButtonLink, Card, SectionHeading } from '@/components/ui'
 import { ModalidadeCard, NoticiaCard } from '@/components/cards'
@@ -36,6 +37,7 @@ const passos = [
 ]
 
 export function Home() {
+  const { modalidades } = useModalidades()
   const destaques = destaqueSlugs
     .map((slug) => modalidades.find((modalidade) => modalidade.slug === slug))
     .filter((modalidade): modalidade is (typeof modalidades)[number] => Boolean(modalidade))

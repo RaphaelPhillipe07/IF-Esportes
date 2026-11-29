@@ -1,9 +1,11 @@
-import { useState } from 'react'
-import { ArrowRight, Plus, Search, Settings2, ShieldCheck, Users } from 'lucide-react'
-import { modalidades } from '@/data/mock'
+import { useCallback, useEffect, useState } from 'react'
+import { AlertTriangle, ArrowRight, CheckCircle2, Plus, Search, Settings2, ShieldCheck, Users } from 'lucide-react'
+import { recarregarCatalogo, useModalidades } from '@/data/catalogo'
+import { ApiError, apiHabilitada, catalogoApi, inscricoesApi, type DiaSemana, type InscricaoApi } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { pct } from '@/lib/format'
 import {
+  Alert,
   Badge,
   Button,
   Card,
@@ -17,10 +19,51 @@ import {
 import { SportIcon } from '@/components/Brand'
 import { StatusBadge } from '@/components/cards'
 
+/** Combinações de dias oferecidas no formulário de nova turma. */
+const opcoesDias: { label: string; dias: DiaSemana[] }[] = [
+  { label: 'Terça e quinta', dias: ['TER', 'QUI'] },
+  { label: 'Segunda e quarta', dias: ['SEG', 'QUA'] },
+  { label: 'Segunda, quarta e sexta', dias: ['SEG', 'QUA', 'SEX'] },
+  { label: 'Sexta', dias: ['SEX'] },
+  { label: 'Sábado', dias: ['SAB'] },
+]
+
 export function ModalidadesAdmin() {
+  const { modalidades, carregando } = useModalidades()
   const [selecionada, setSelecionada] = useState('natacao')
   const [inscricoesAbertas, setInscricoesAbertas] = useState(true)
+  const [pendentes, setPendentes] = useState<InscricaoApi[]>([])
+  const [mensagem, setMensagem] = useState<{ tom: 'success' | 'danger'; texto: string } | null>(null)
+
+  const carregarPendentes = useCallback(async () => {
+    if (!apiHabilitada) return
+    try {
+      setPendentes((await inscricoesApi.pendentes()).inscricoes)
+    } catch {
+      setPendentes([])
+    }
+  }, [])
+
+  useEffect(() => {
+    void carregarPendentes()
+  }, [carregarPendentes])
+
+  if (carregando || !modalidades.length) {
+    return <Card className="p-8 text-center text-[13px] text-ink-400">Carregando modalidades…</Card>
+  }
+
   const modalidade = modalidades.find((item) => item.slug === selecionada) ?? modalidades[0]
+  const pendentesDaModalidade = pendentes.filter((item) => item.modalidade.slug === modalidade.slug)
+
+  async function homologar(inscricao: InscricaoApi) {
+    try {
+      await inscricoesApi.homologar(inscricao.id)
+      setMensagem({ tom: 'success', texto: `Inscrição ${inscricao.protocolo} homologada.` })
+      await carregarPendentes()
+    } catch (falha) {
+      setMensagem({ tom: 'danger', texto: falha instanceof ApiError ? falha.message : 'Não foi possível homologar.' })
+    }
+  }
   const totalVagas = modalidades.reduce((total, item) => total + item.vagas, 0)
   const totalInscritos = modalidades.reduce((total, item) => total + item.inscritos, 0)
 
@@ -183,30 +226,49 @@ export function ModalidadesAdmin() {
         </div>
 
         <aside className="space-y-4">
-          <Card className="p-5">
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-[15px] font-bold text-ink-950">Nova turma</h2>
-              <Badge tone="outline">{modalidade.nome}</Badge>
-            </div>
-            <div className="mt-4 space-y-3">
-              <Input label="Nome da turma" placeholder="Ex.: Turma D" />
-              <Select label="Dia da semana">
-                <option>Terça e quinta</option>
-                <option>Segunda e quarta</option>
-                <option>Sábado</option>
-                <option>Sexta</option>
-              </Select>
-              <div className="grid grid-cols-2 gap-2">
-                <Input label="Início" type="time" defaultValue="18:00" />
-                <Input label="Término" type="time" defaultValue="19:00" />
+          <NovaTurma key={modalidade.slug} slug={modalidade.slug} nome={modalidade.nome} localPadrao={modalidade.local} />
+
+          {apiHabilitada ? (
+            <Card className="p-5">
+              <div className="flex items-center justify-between">
+                <h2 className="font-display text-[15px] font-bold text-ink-950">Homologar inscrições</h2>
+                <Badge tone="blue">{pendentesDaModalidade.length} pendentes</Badge>
               </div>
-              <Input label="Vagas" type="number" defaultValue="20" min={1} />
-              <Input label="Local" defaultValue={modalidade.local} />
-              <Button size="md" className="w-full justify-center">
-                Criar turma
-              </Button>
-            </div>
-          </Card>
+              {mensagem ? (
+                <Alert
+                  tone={mensagem.tom}
+                  icon={mensagem.tom === 'success' ? CheckCircle2 : AlertTriangle}
+                  className="mt-3"
+                  title={mensagem.texto}
+                />
+              ) : null}
+              <ul className="mt-3 space-y-2">
+                {pendentesDaModalidade.length ? (
+                  pendentesDaModalidade.map((inscricao) => (
+                    <li key={inscricao.id} className="flex items-center justify-between gap-2 rounded-xl border border-ink-200/80 p-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-[12px] font-semibold text-ink-900">{inscricao.aluno?.nome}</p>
+                        <p className="truncate text-[10px] text-ink-400">
+                          {inscricao.turma.nome} · {inscricao.protocolo}
+                          {inscricao.prazoConfirmacao ? ' · aguardando confirmação do aluno' : ''}
+                        </p>
+                      </div>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        disabled={Boolean(inscricao.prazoConfirmacao)}
+                        onClick={() => homologar(inscricao)}
+                      >
+                        Homologar
+                      </Button>
+                    </li>
+                  ))
+                ) : (
+                  <li className="text-[11px] text-ink-400">Nenhuma inscrição pendente nesta modalidade.</li>
+                )}
+              </ul>
+            </Card>
+          ) : null}
 
           <Card className="p-5">
             <h2 className="font-display text-[15px] font-bold text-ink-950">Regras aplicadas</h2>
@@ -231,5 +293,81 @@ export function ModalidadesAdmin() {
         </aside>
       </div>
     </div>
+  )
+}
+
+/**
+ * Cadastro de turma (somente ADMIN). No modo integrado envia para
+ * POST /api/modalidades/:slug/turmas; as validações (horário, capacidade,
+ * conflito de espaço) são feitas pela API e voltam por campo.
+ */
+function NovaTurma({ slug, nome, localPadrao }: { slug: string; nome: string; localPadrao: string }) {
+  const [enviando, setEnviando] = useState(false)
+  const [erros, setErros] = useState<Record<string, string>>({})
+  const [resultado, setResultado] = useState<{ tom: 'success' | 'danger'; texto: string } | null>(null)
+
+  async function criar(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!apiHabilitada) return
+    const formulario = event.currentTarget
+    const form = new FormData(formulario)
+    const campo = (chave: string) => String(form.get(chave) ?? '')
+    setEnviando(true)
+    setErros({})
+    setResultado(null)
+    try {
+      const { turma } = await catalogoApi.criarTurma(slug, {
+        nome: campo('nome'),
+        local: campo('local'),
+        dias: opcoesDias[Number(campo('dias'))].dias,
+        horaInicio: campo('horaInicio'),
+        horaFim: campo('horaFim'),
+        capacidade: Number(campo('capacidade')),
+      })
+      setResultado({ tom: 'success', texto: `${turma.nome} criada: ${turma.diasTexto}, ${turma.horarioTexto}.` })
+      formulario.reset()
+      void recarregarCatalogo()
+    } catch (falha) {
+      if (!(falha instanceof ApiError)) throw falha
+      setErros(Object.fromEntries(Object.keys(falha.campos).map((chave) => [chave, falha.campo(chave) ?? ''])))
+      setResultado({ tom: 'danger', texto: falha.message })
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  return (
+    <Card className="p-5">
+      <div className="flex items-center justify-between">
+        <h2 className="font-display text-[15px] font-bold text-ink-950">Nova turma</h2>
+        <Badge tone="outline">{nome}</Badge>
+      </div>
+      <form className="mt-4 space-y-3" onSubmit={criar} noValidate={apiHabilitada}>
+        {resultado ? (
+          <Alert
+            tone={resultado.tom}
+            icon={resultado.tom === 'success' ? CheckCircle2 : AlertTriangle}
+            title={resultado.texto}
+          />
+        ) : null}
+        <Input label="Nome da turma" name="nome" placeholder="Ex.: Turma D" error={erros.nome} required />
+        <Select label="Dias da semana" name="dias" defaultValue="0">
+          {opcoesDias.map((opcao, indice) => (
+            <option key={opcao.label} value={indice}>
+              {opcao.label}
+            </option>
+          ))}
+        </Select>
+        <div className="grid grid-cols-2 gap-2">
+          <Input label="Início" name="horaInicio" type="time" defaultValue="18:00" error={erros.horaInicio} />
+          <Input label="Término" name="horaFim" type="time" defaultValue="19:00" error={erros.horaFim} />
+        </div>
+        <Input label="Vagas" name="capacidade" type="number" defaultValue="20" min={1} error={erros.capacidade} />
+        <Input label="Local" name="local" defaultValue={localPadrao} error={erros.local} />
+        <Button type="submit" size="md" className="w-full justify-center" disabled={enviando}>
+          {enviando ? 'Criando…' : 'Criar turma'}
+        </Button>
+      </form>
+    </Card>
   )
 }

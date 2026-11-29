@@ -16,6 +16,7 @@ const statusLabels: Record<string, { label: string; tone: Tone }> = {
   abertas: { label: 'Inscrições abertas', tone: 'green' },
   andamento: { label: 'Em andamento', tone: 'lime' },
   encerrado: { label: 'Encerrado', tone: 'gray' },
+  pendente: { label: 'Aguardando homologação', tone: 'blue' },
   ativa: { label: 'Ativa', tone: 'green' },
   fila: { label: 'Fila de espera', tone: 'amber' },
   concluida: { label: 'Concluída', tone: 'gray' },
