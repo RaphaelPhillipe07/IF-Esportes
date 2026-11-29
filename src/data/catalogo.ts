@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
-import { apiHabilitada, catalogoApi, type ModalidadeApi, type TurmaApi } from '@/lib/api'
+import { apiHabilitada, catalogoApi, type CategoriaModalidadeApi, type ModalidadeApi, type TurmaApi } from '@/lib/api'
 import { modalidades as modalidadesMock } from './mock'
-import type { Modalidade, Turma } from './types'
+import type { Modalidade, SportKey, Turma } from './types'
 
 /**
  * Catálogo de modalidades usado pelas telas. No modo protótipo devolve o
  * mock; no modo integrado busca a API e sobrepõe ao mock as turmas, vagas e
- * situação reais — os textos e imagens continuam vindo do mock.
+ * situação reais — os textos e imagens continuam vindo do mock. Modalidades
+ * cadastradas depois pela coordenação (fora do mock) entram no fim da lista.
  */
 
 function turmaDaApi(turma: TurmaApi): Turma {
@@ -25,8 +26,45 @@ function turmaDaApi(turma: TurmaApi): Turma {
   }
 }
 
+/** Rótulo, ícone e arte padrão de cada categoria, para modalidades que não existem no mock. */
+const porCategoria: Record<CategoriaModalidadeApi, { categoria: Modalidade['categoria']; sport: SportKey }> = {
+  COLETIVA: { categoria: 'Coletiva', sport: 'futsal' },
+  INDIVIDUAL: { categoria: 'Individual', sport: 'atletismo' },
+  AQUATICA: { categoria: 'Aquática', sport: 'natacao' },
+  COMBATE: { categoria: 'Combate', sport: 'judo' },
+  MENTAL: { categoria: 'Mental', sport: 'xadrez' },
+  PRAIA: { categoria: 'Praia', sport: 'praia' },
+}
+
+/** Modalidade cadastrada pela coordenação na API: textos vêm dela, imagem da categoria. */
+function modalidadeNova(real: ModalidadeApi): Modalidade {
+  const { categoria, sport } = porCategoria[real.categoria]
+  const turmas = real.turmas.map(turmaDaApi)
+  return {
+    slug: real.slug,
+    nome: real.nome,
+    categoria,
+    descricao: real.descricao,
+    resumo: real.descricao.length > 120 ? `${real.descricao.slice(0, 117)}…` : real.descricao,
+    local: real.local,
+    dias: [...new Set(turmas.map((turma) => turma.dias))],
+    horarios: [...new Set(turmas.map((turma) => turma.horario))],
+    instrutor: real.instrutor,
+    vagas: real.capacidade,
+    inscritos: real.ocupadas,
+    nivel: 'Todos os níveis',
+    status: real.situacao,
+    inscricoesAbertas: real.inscricoesAbertas,
+    prerequisitos: [],
+    equipamentos: [],
+    imagem: modalidadesMock.find((item) => item.sport === sport)?.imagem ?? '',
+    sport,
+    turmas,
+  }
+}
+
 function mesclar(apiModalidades: ModalidadeApi[]): Modalidade[] {
-  return modalidadesMock.map((modalidade) => {
+  const doMock = modalidadesMock.map((modalidade) => {
     const real = apiModalidades.find((item) => item.slug === modalidade.slug)
     if (!real) return modalidade
     return {
@@ -34,9 +72,12 @@ function mesclar(apiModalidades: ModalidadeApi[]): Modalidade[] {
       vagas: real.capacidade,
       inscritos: real.ocupadas,
       status: real.situacao,
+      inscricoesAbertas: real.inscricoesAbertas,
       turmas: real.turmas.map(turmaDaApi),
     }
   })
+  const novas = apiModalidades.filter((real) => !modalidadesMock.some((item) => item.slug === real.slug)).map(modalidadeNova)
+  return [...doMock, ...novas]
 }
 
 let cache: Modalidade[] | null = apiHabilitada ? null : modalidadesMock

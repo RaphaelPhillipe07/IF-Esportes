@@ -188,6 +188,11 @@ export function Inscricao() {
                 <p className="mt-1 text-[13px] text-ink-500">
                   Selecione o horário que melhor se encaixa na sua grade. O sistema valida conflitos automaticamente.
                 </p>
+                {modalidade.status === 'encerrada' ? (
+                  <Alert tone="warning" icon={AlertTriangle} className="mt-4" title="Inscrições encerradas">
+                    A coordenação fechou as inscrições de {modalidade.nome} por enquanto. Novas solicitações serão recusadas.
+                  </Alert>
+                ) : null}
 
                 <div className="mt-5 space-y-2.5">
                   {modalidade.turmas.map((item) => {

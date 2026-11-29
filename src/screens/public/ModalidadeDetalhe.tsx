@@ -39,6 +39,7 @@ export function ModalidadeDetalhe() {
   const restantes = modalidade.vagas - modalidade.inscritos
   const ocupacao = pct(modalidade.inscritos, modalidade.vagas)
   const lotada = restantes <= 0
+  const encerrada = modalidade.status === 'encerrada'
 
   return (
     <div className="container-page py-6 md:py-10">
@@ -110,9 +111,18 @@ export function ModalidadeDetalhe() {
               <SectionHeading eyebrow="Horários" title="Turmas disponíveis" />
               <Badge tone="outline">{modalidade.turmas.length} turmas</Badge>
             </div>
+            {encerrada ? (
+              <Alert tone="warning" icon={Clock} className="mt-5" title="Inscrições encerradas">
+                A coordenação fechou as inscrições desta modalidade por enquanto. Quem já está inscrito continua normalmente.
+              </Alert>
+            ) : null}
+            {!modalidade.turmas.length ? (
+              <p className="mt-5 text-[13px] text-ink-400">Nenhuma turma aberta ainda. Volte em breve.</p>
+            ) : null}
             <div className="mt-5 divide-y divide-ink-100">
               {modalidade.turmas.map((turma) => {
                 const turmaRestantes = turma.vagas - turma.inscritos
+                const disponivel = turmaRestantes > 0 && !encerrada
                 return (
                   <div key={turma.id} className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
                     <div>
@@ -145,16 +155,16 @@ export function ModalidadeDetalhe() {
                         to={`/modalidades/${modalidade.slug}/inscricao?turma=${turma.id}`}
                         className={cn(
                           'inline-flex h-9 items-center gap-1 rounded-lg border px-3 text-[11px] font-semibold transition-colors',
-                          turmaRestantes > 0
+                          disponivel
                             ? 'border-brand-200 bg-brand-50 text-brand-800 hover:bg-brand-100'
                             : 'cursor-not-allowed border-ink-200 bg-ink-50 text-ink-400',
                         )}
-                        aria-disabled={turmaRestantes <= 0}
+                        aria-disabled={!disponivel}
                         onClick={(event) => {
-                          if (turmaRestantes <= 0) event.preventDefault()
+                          if (!disponivel) event.preventDefault()
                         }}
                       >
-                        {turmaRestantes > 0 ? 'Selecionar' : 'Fila de espera'}
+                        {encerrada ? 'Encerrada' : turmaRestantes > 0 ? 'Selecionar' : 'Fila de espera'}
                       </Link>
                     </div>
                   </div>
@@ -167,6 +177,9 @@ export function ModalidadeDetalhe() {
             <Card className="p-6">
               <SectionHeading eyebrow="Pré-requisitos" title="Antes de começar" />
               <ul className="mt-4 space-y-2.5">
+                {!modalidade.prerequisitos.length ? (
+                  <li className="text-[13px] text-ink-400">Sem pré-requisitos específicos.</li>
+                ) : null}
                 {modalidade.prerequisitos.map((item) => (
                   <li key={item} className="flex items-start gap-2 text-[13px] text-ink-600">
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden />
@@ -178,6 +191,9 @@ export function ModalidadeDetalhe() {
             <Card className="p-6">
               <SectionHeading eyebrow="Equipamentos" title="O que levar" />
               <ul className="mt-4 space-y-2.5">
+                {!modalidade.equipamentos.length ? (
+                  <li className="text-[13px] text-ink-400">Roupa confortável e garrafa de água.</li>
+                ) : null}
                 {modalidade.equipamentos.map((item) => (
                   <li key={item} className="flex items-start gap-2 text-[13px] text-ink-600">
                     <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-lime-500" />
@@ -228,14 +244,20 @@ export function ModalidadeDetalhe() {
               className="mt-3"
             />
 
-            <ButtonLink
-              to={lotada ? '/modalidades' : `/modalidades/${modalidade.slug}/inscricao`}
-              size="lg"
-              className="mt-5 w-full justify-center"
-              iconRight={lotada ? undefined : ArrowRight}
-            >
-              {lotada ? 'Entrar na fila de espera' : 'Solicitar vaga'}
-            </ButtonLink>
+            {encerrada || !modalidade.turmas.length ? (
+              <Button size="lg" className="mt-5 w-full justify-center" disabled>
+                {encerrada ? 'Inscrições encerradas' : 'Turmas em breve'}
+              </Button>
+            ) : (
+              <ButtonLink
+                to={lotada ? '/modalidades' : `/modalidades/${modalidade.slug}/inscricao`}
+                size="lg"
+                className="mt-5 w-full justify-center"
+                iconRight={lotada ? undefined : ArrowRight}
+              >
+                {lotada ? 'Entrar na fila de espera' : 'Solicitar vaga'}
+              </ButtonLink>
+            )}
             <Button variant="secondary" size="md" className="mt-2 w-full justify-center" icon={Share2}>
               Compartilhar modalidade
             </Button>

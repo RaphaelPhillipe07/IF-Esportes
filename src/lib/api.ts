@@ -126,16 +126,24 @@ export type TurmaApi = {
   ocupadas: number
   fila: number
   vagasRestantes: number
-  situacao: 'aberta' | 'ultimas' | 'lotada'
+  situacao: SituacaoApi
 }
+
+export type SituacaoApi = 'aberta' | 'ultimas' | 'lotada' | 'encerrada' | 'breve'
+export type CategoriaModalidadeApi = 'COLETIVA' | 'INDIVIDUAL' | 'AQUATICA' | 'COMBATE' | 'MENTAL' | 'PRAIA'
 
 export type ModalidadeApi = {
   id: string
   slug: string
   nome: string
+  categoria: CategoriaModalidadeApi
+  descricao: string
+  local: string
+  instrutor: string
+  inscricoesAbertas: boolean
   capacidade: number
   ocupadas: number
-  situacao: 'aberta' | 'ultimas' | 'lotada'
+  situacao: SituacaoApi
   turmas: TurmaApi[]
 }
 
@@ -227,6 +235,13 @@ export const catalogoApi = {
     slug: string,
     dados: { nome: string; local: string; dias: DiaSemana[]; horaInicio: string; horaFim: string; capacidade: number },
   ) => requisicao<{ turma: TurmaApi }>(`/modalidades/${slug}/turmas`, { metodo: 'POST', corpo: dados }),
+  criarModalidade: (dados: { nome: string; categoria: CategoriaModalidadeApi; descricao: string; local: string; instrutor: string }) =>
+    requisicao<{ modalidade: ModalidadeApi }>('/modalidades', { metodo: 'POST', corpo: dados }),
+  atualizarModalidade: (slug: string, dados: { inscricoesAbertas?: boolean; ativa?: boolean }) =>
+    requisicao<{ modalidade: { slug: string; nome: string; inscricoesAbertas: boolean; ativa: boolean } }>(`/modalidades/${slug}`, {
+      metodo: 'PATCH',
+      corpo: dados,
+    }),
   atualizarTurma: (
     id: string,
     dados: Partial<{ nome: string; local: string; dias: DiaSemana[]; horaInicio: string; horaFim: string; capacidade: number; ativa: boolean }>,

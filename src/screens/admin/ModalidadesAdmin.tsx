@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useState } from 'react'
-import { AlertTriangle, ArrowRight, CheckCircle2, Plus, Search, Settings2, ShieldCheck, Users } from 'lucide-react'
+import { AlertTriangle, ArrowRight, CheckCircle2, Plus, Search, Settings2, ShieldCheck, Users, X } from 'lucide-react'
 import { recarregarCatalogo, useModalidades } from '@/data/catalogo'
-import { ApiError, apiHabilitada, catalogoApi, inscricoesApi, type DiaSemana, type InscricaoApi } from '@/lib/api'
+import {
+  ApiError,
+  apiHabilitada,
+  catalogoApi,
+  inscricoesApi,
+  type CategoriaModalidadeApi,
+  type DiaSemana,
+  type InscricaoApi,
+} from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { pct } from '@/lib/format'
 import {
@@ -32,7 +40,12 @@ const opcoesDias: { label: string; dias: DiaSemana[] }[] = [
 export function ModalidadesAdmin() {
   const { modalidades, carregando } = useModalidades()
   const [selecionada, setSelecionada] = useState('natacao')
-  const [inscricoesAbertas, setInscricoesAbertas] = useState(true)
+  const [busca, setBusca] = useState('')
+  const [criandoModalidade, setCriandoModalidade] = useState(false)
+  // No protótipo a chave "Inscrições abertas" só muda o estado local.
+  const [abertasPrototipo, setAbertasPrototipo] = useState<Record<string, boolean>>({})
+  const [salvandoChave, setSalvandoChave] = useState(false)
+  const [avisoChave, setAvisoChave] = useState<{ tom: 'success' | 'danger'; texto: string } | null>(null)
   const [pendentes, setPendentes] = useState<InscricaoApi[]>([])
   const [mensagem, setMensagem] = useState<{ tom: 'success' | 'danger'; texto: string } | null>(null)
   const [editando, setEditando] = useState<string | null>(null)
@@ -42,6 +55,7 @@ export function ModalidadesAdmin() {
     setSelecionada(slug)
     setEditando(null)
     setAvisoTurma(null)
+    setAvisoChave(null)
   }
 
   const carregarPendentes = useCallback(async () => {
@@ -63,6 +77,35 @@ export function ModalidadesAdmin() {
 
   const modalidade = modalidades.find((item) => item.slug === selecionada) ?? modalidades[0]
   const pendentesDaModalidade = pendentes.filter((item) => item.modalidade.slug === modalidade.slug)
+  const inscricoesAbertas = apiHabilitada ? modalidade.inscricoesAbertas ?? true : abertasPrototipo[modalidade.slug] ?? true
+  const termo = busca.trim().toLowerCase()
+  const visiveis = termo
+    ? modalidades.filter((item) => [item.nome, item.categoria, item.local].some((campo) => campo.toLowerCase().includes(termo)))
+    : modalidades
+
+  /** Chave "Inscrições abertas": fechada, a API recusa novas inscrições na modalidade. */
+  async function alternarInscricoes(abrir: boolean) {
+    if (!apiHabilitada) {
+      setAbertasPrototipo((atual) => ({ ...atual, [modalidade.slug]: abrir }))
+      return
+    }
+    setSalvandoChave(true)
+    setAvisoChave(null)
+    try {
+      await catalogoApi.atualizarModalidade(modalidade.slug, { inscricoesAbertas: abrir })
+      await recarregarCatalogo()
+      setAvisoChave({
+        tom: 'success',
+        texto: abrir
+          ? `Inscrições de ${modalidade.nome} abertas.`
+          : `Inscrições de ${modalidade.nome} encerradas. Quem já está inscrito ou na fila não é afetado.`,
+      })
+    } catch (falha) {
+      setAvisoChave({ tom: 'danger', texto: falha instanceof ApiError ? falha.message : 'Não foi possível alterar as inscrições.' })
+    } finally {
+      setSalvandoChave(false)
+    }
+  }
 
   async function homologar(inscricao: InscricaoApi) {
     try {
@@ -83,14 +126,25 @@ export function ModalidadesAdmin() {
         title="Modalidades e turmas"
         description="Cadastre modalidades, abra e feche turmas, ajuste a capacidade de vagas e acompanhe a ocupação de cada horário."
         actions={
-          <Button size="md" icon={Plus}>
+          <Button size="md" icon={Plus} onClick={() => setCriandoModalidade(true)} aria-expanded={criandoModalidade}>
             Nova modalidade
           </Button>
         }
       />
 
+      {criandoModalidade ? (
+        <NovaModalidade
+          onFechar={() => setCriandoModalidade(false)}
+          onCriada={(slug) => {
+            setCriandoModalidade(false)
+            setBusca('')
+            selecionar(slug)
+          }}
+        />
+      ) : null}
+
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard icon={Users} label="Modalidades ativas" value={modalidades.length} tone="green" hint="9 esportes no campus" />
+        <StatCard icon={Users} label="Modalidades ativas" value={modalidades.length} tone="green" hint="Catálogo do semestre" />
         <StatCard icon={Settings2} label="Turmas abertas" value={modalidades.reduce((total, item) => total + item.turmas.length, 0)} tone="lime" hint="Inclui turmas em fila de espera" />
         <StatCard icon={Users} label="Vagas ofertadas" value={totalVagas} tone="blue" hint="Capacidade total do semestre" />
         <StatCard icon={Users} label="Ocupação média" value={`${pct(totalInscritos, totalVagas)}%`} tone="amber" hint={`${totalInscritos} inscritos`} />
@@ -106,7 +160,14 @@ export function ModalidadesAdmin() {
               </div>
               <div className="flex items-center gap-2">
                 <Search className="h-4 w-4 text-ink-400" aria-hidden />
-                <Input placeholder="Buscar modalidade" className="h-9 w-52 text-[12px]" />
+                <Input
+                  placeholder="Buscar modalidade"
+                  aria-label="Buscar modalidade por nome, categoria ou local"
+                  type="search"
+                  value={busca}
+                  onChange={(event) => setBusca(event.target.value)}
+                  className="h-9 w-52 text-[12px]"
+                />
               </div>
             </div>
 
@@ -123,7 +184,14 @@ export function ModalidadesAdmin() {
                   </tr>
                 </thead>
                 <tbody>
-                  {modalidades.map((item) => {
+                  {!visiveis.length ? (
+                    <tr>
+                      <td colSpan={6} className="px-5 py-6 text-center text-[12px] text-ink-400">
+                        Nenhuma modalidade encontrada para “{busca}”.
+                      </td>
+                    </tr>
+                  ) : null}
+                  {visiveis.map((item) => {
                     const ativa = item.slug === selecionada
                     return (
                       <tr
@@ -192,8 +260,10 @@ export function ModalidadesAdmin() {
               <div className="flex items-center gap-2">
                 <Switch
                   checked={inscricoesAbertas}
-                  onChange={setInscricoesAbertas}
-                  label="Inscrições abertas"
+                  onChange={(valor) => {
+                    if (!salvandoChave) void alternarInscricoes(valor)
+                  }}
+                  label={salvandoChave ? 'Salvando…' : 'Inscrições abertas'}
                   id="inscricoes-abertas"
                 />
                 <Button
@@ -207,7 +277,18 @@ export function ModalidadesAdmin() {
               </div>
             </div>
 
+            {avisoChave ? (
+              <Alert
+                tone={avisoChave.tom}
+                icon={avisoChave.tom === 'success' ? CheckCircle2 : AlertTriangle}
+                className="mt-4"
+                title={avisoChave.texto}
+              />
+            ) : null}
             {avisoTurma ? <Alert tone="success" icon={CheckCircle2} className="mt-4" title={avisoTurma} /> : null}
+            {!modalidade.turmas.length ? (
+              <p className="mt-4 text-[12px] text-ink-400">Nenhuma turma ainda. Use o formulário “Nova turma” ao lado.</p>
+            ) : null}
 
             <div className="mt-4 space-y-2.5">
               {modalidade.turmas.map((turma) =>
@@ -559,5 +640,107 @@ function EditarTurma({ turma, onCancelar, onSalvo }: { turma: Turma; onCancelar:
         </Button>
       </div>
     </form>
+  )
+}
+
+const categorias: { valor: CategoriaModalidadeApi; rotulo: string }[] = [
+  { valor: 'COLETIVA', rotulo: 'Coletiva' },
+  { valor: 'INDIVIDUAL', rotulo: 'Individual' },
+  { valor: 'AQUATICA', rotulo: 'Aquática' },
+  { valor: 'COMBATE', rotulo: 'Combate' },
+  { valor: 'MENTAL', rotulo: 'Mental' },
+  { valor: 'PRAIA', rotulo: 'Praia' },
+]
+
+/**
+ * Cadastro de modalidade (somente ADMIN). No modo integrado envia para
+ * POST /api/modalidades; o slug sai do nome. A modalidade nasce sem turmas
+ * e entra no catálogo público com a imagem padrão da categoria.
+ */
+function NovaModalidade({ onFechar, onCriada }: { onFechar: () => void; onCriada: (slug: string) => void }) {
+  const [enviando, setEnviando] = useState(false)
+  const [erros, setErros] = useState<Record<string, string>>({})
+  const [falhaGeral, setFalhaGeral] = useState<string | null>(null)
+
+  async function criar(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!apiHabilitada) return
+    const form = new FormData(event.currentTarget)
+    const campo = (chave: string) => String(form.get(chave) ?? '').trim()
+    setEnviando(true)
+    setErros({})
+    setFalhaGeral(null)
+    try {
+      const { modalidade } = await catalogoApi.criarModalidade({
+        nome: campo('nome'),
+        categoria: campo('categoria') as CategoriaModalidadeApi,
+        descricao: campo('descricao'),
+        local: campo('local'),
+        instrutor: campo('instrutor'),
+      })
+      await recarregarCatalogo()
+      onCriada(modalidade.slug)
+    } catch (falha) {
+      if (!(falha instanceof ApiError)) throw falha
+      setErros(Object.fromEntries(Object.keys(falha.campos).map((chave) => [chave, falha.campo(chave) ?? ''])))
+      setFalhaGeral(falha.message)
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  return (
+    <Card className="p-5">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <p className="eyebrow">Catálogo</p>
+          <h2 className="mt-1 font-display text-lg font-bold tracking-tight text-ink-950">Nova modalidade</h2>
+        </div>
+        <button
+          type="button"
+          onClick={onFechar}
+          aria-label="Fechar cadastro de modalidade"
+          className="rounded-lg p-1.5 text-ink-400 hover:bg-ink-50 hover:text-ink-700 focus-visible:ring-2 focus-visible:ring-brand-500"
+        >
+          <X className="h-4 w-4" aria-hidden />
+        </button>
+      </div>
+      <form className="mt-4 grid gap-3 md:grid-cols-2" onSubmit={criar} noValidate={apiHabilitada}>
+        {falhaGeral ? <Alert tone="danger" icon={AlertTriangle} className="md:col-span-2" title={falhaGeral} /> : null}
+        {!apiHabilitada ? (
+          <Alert tone="info" className="md:col-span-2" title="Protótipo: o cadastro não é salvo." />
+        ) : null}
+        <Input id="nova-modalidade-nome" label="Nome" name="nome" placeholder="Ex.: Tênis de mesa" error={erros.nome} autoFocus required />
+        <Select id="nova-modalidade-categoria" label="Categoria" name="categoria" defaultValue="COLETIVA">
+          {categorias.map((item) => (
+            <option key={item.valor} value={item.valor}>
+              {item.rotulo}
+            </option>
+          ))}
+        </Select>
+        <Input id="nova-modalidade-local" label="Local principal" name="local" placeholder="Ex.: Ginásio Poliesportivo" error={erros.local} required />
+        <Input id="nova-modalidade-instrutor" label="Professor ou instrutor" name="instrutor" error={erros.instrutor} required />
+        <label className="md:col-span-2" htmlFor="nova-modalidade-descricao">
+          <span className="text-[13px] font-semibold text-ink-800">Descrição</span>
+          <textarea
+            id="nova-modalidade-descricao"
+            name="descricao"
+            rows={3}
+            required
+            className="mt-1.5 w-full rounded-xl border border-ink-200 bg-white px-3.5 py-2.5 text-[13px] text-ink-900 focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+            placeholder="Como são os treinos, para quem é, nível exigido."
+          />
+          {erros.descricao ? <span className="mt-1 block text-[12px] font-medium text-danger">{erros.descricao}</span> : null}
+        </label>
+        <div className="flex justify-end gap-2 md:col-span-2">
+          <Button type="button" variant="ghost" size="sm" onClick={onFechar}>
+            Cancelar
+          </Button>
+          <Button type="submit" size="sm" disabled={enviando || !apiHabilitada}>
+            {enviando ? 'Cadastrando…' : 'Cadastrar modalidade'}
+          </Button>
+        </div>
+      </form>
+    </Card>
   )
 }

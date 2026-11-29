@@ -9,7 +9,11 @@ export type SportKey =
   | 'handebol'
   | 'praia'
 
-export type ModalidadeStatus = 'aberta' | 'ultimas' | 'lotada'
+/**
+ * Só no modo integrado: `encerrada` (a coordenação fechou as inscrições) e
+ * `breve` (modalidade nova, ainda sem turmas).
+ */
+export type ModalidadeStatus = 'aberta' | 'ultimas' | 'lotada' | 'encerrada' | 'breve'
 
 export type Turma = {
   id: string
@@ -42,6 +46,8 @@ export type Modalidade = {
   inscritos: number
   nivel: string
   status: ModalidadeStatus
+  /** Chave "Inscrições abertas" da coordenação (só no modo integrado). */
+  inscricoesAbertas?: boolean
   prerequisitos: string[]
   equipamentos: string[]
   imagem: string

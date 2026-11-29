@@ -13,6 +13,8 @@ const statusLabels: Record<string, { label: string; tone: Tone }> = {
   aberta: { label: 'Inscrições abertas', tone: 'green' },
   ultimas: { label: 'Últimas vagas', tone: 'lime' },
   lotada: { label: 'Turma lotada', tone: 'red' },
+  encerrada: { label: 'Inscrições encerradas', tone: 'gray' },
+  breve: { label: 'Turmas em breve', tone: 'blue' },
   abertas: { label: 'Inscrições abertas', tone: 'green' },
   andamento: { label: 'Em andamento', tone: 'lime' },
   encerrado: { label: 'Encerrado', tone: 'gray' },
