@@ -1,0 +1,37 @@
+# Infraestrutura local do IF Esportes.
+#   docker compose -f infra/docker-compose.yml up -d
+#
+# - postgres: banco da API (porta 5433 no host para não colidir com um
+#   PostgreSQL já instalado na máquina).
+# - mailpit: servidor SMTP de testes; captura os e-mails (código OTP) e
+#   mostra tudo em http://localhost:8025. Nenhum e-mail sai da máquina.
+name: if-esportes
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ifesportes
+      POSTGRES_PASSWORD: ifesportes
+      POSTGRES_DB: ifesportes
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ifesportes -d ifesportes"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:v1.27
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+volumes:
+  pgdata:

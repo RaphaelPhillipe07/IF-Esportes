@@ -8,7 +8,11 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node scripts/pages-postbuild.mjs",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "infra:up": "docker compose -f infra/docker-compose.yml up -d",
+    "infra:down": "docker compose -f infra/docker-compose.yml down",
+    "api:dev": "npm --prefix api run dev",
+    "api:test": "npm --prefix api test"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.2.5",
