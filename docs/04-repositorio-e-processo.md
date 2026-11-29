@@ -351,8 +351,8 @@ Regra prática: toda alteração de tela ou de requisito passa por `rastreabilid
 1. Revisar as 27 telas com a equipe e a coordenação pela galeria.
 2. Registrar a validação em `docs/validacao/` e aplicar os ajustes.
 3. Merge de `feat/backend-api` na `main` por Pull Request, após revisão e CI verde.
-4. Adicionar ESLint + Prettier + Vitest ao CI.
-5. Modelar o MER e criar as migrations.
-6. Implementar autenticação com OTP e RBAC.
-7. Trocar os dados mockados por uma API real.
+4. Adicionar ESLint + Prettier ao CI e testes no front; os testes da API (Vitest + Supertest) já rodam no CI.
+5. ~~Modelar o MER e criar as migrations.~~ ✅ (`api/prisma`, `docs/06`)
+6. ~~Implementar autenticação com OTP e RBAC.~~ ✅ (`docs/05`)
+7. ~~Trocar os dados mockados por uma API real.~~ ✅ (modo integrado com `VITE_API_URL`)
 8. Adicionar testes E2E dos fluxos críticos e configurar backup.
