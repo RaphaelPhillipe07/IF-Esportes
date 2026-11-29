@@ -1,0 +1,283 @@
+/**
+ * Seed de demonstração: as mesmas modalidades e turmas do protótipo
+ * (src/data/mock.ts), contas de cada perfil e alunos fictícios ocupando as
+ * vagas para que os números batam com o front.
+ *
+ *   npm run db:seed        (apaga e recria os dados — só fora de produção)
+ *
+ * Contas (senha de todas: Esportes@2026):
+ *   marina.cavalcante@aluno.ifal.edu.br  ALUNO     — Voleibol A e Atletismo A ativas
+ *   thomas.pinheiro@aluno.ifal.edu.br    ATLETICA  — homologa inscrições
+ *   carlos.roque@ifal.edu.br             ADMIN     — cadastra turmas, papéis, auditoria
+ */
+import { PrismaPg } from '@prisma/adapter-pg'
+import 'dotenv/config'
+import { PrismaClient, type CategoriaModalidade, type DiaSemana, type Papel } from '../src/generated/prisma/client.js'
+import { gerarHashSenha } from '../src/lib/seguranca.js'
+
+if (process.env.NODE_ENV === 'production') {
+  console.error('Seed de demonstração não roda em produção.')
+  process.exit(1)
+}
+
+const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) })
+
+export const SENHA_DEMO = 'Esportes@2026'
+const SEMESTRE = '2026.2'
+
+type TurmaSeed = {
+  codigo: string
+  nome: string
+  dias: DiaSemana[]
+  inicio: string
+  fim: string
+  capacidade: number
+  /** Ocupação exibida no protótipo (inclui as inscrições das contas demo). */
+  inscritos: number
+  /** Alunos fictícios além da capacidade, na fila de espera. */
+  fila?: number
+}
+
+type ModalidadeSeed = {
+  slug: string
+  nome: string
+  categoria: CategoriaModalidade
+  local: string
+  instrutor: string
+  descricao: string
+  turmas: TurmaSeed[]
+}
+
+const modalidades: ModalidadeSeed[] = [
+  {
+    slug: 'natacao',
+    nome: 'Natação',
+    categoria: 'AQUATICA',
+    local: 'Piscina do Campus',
+    instrutor: 'Profa. Marina Souza',
+    descricao:
+      'Turmas de natação para iniciantes e nadadores intermediários, com foco em técnica, resistência e segurança na água. As aulas acontecem na piscina do campus, com acompanhamento de professor e salva-vidas.',
+    turmas: [
+      { codigo: 'nat-a', nome: 'Turma A', dias: ['TER', 'QUI'], inicio: '07:00', fim: '08:00', capacidade: 20, inscritos: 12 },
+      { codigo: 'nat-b', nome: 'Turma B', dias: ['SEG', 'QUA'], inicio: '18:00', fim: '19:00', capacidade: 20, inscritos: 18 },
+      { codigo: 'nat-c', nome: 'Turma C', dias: ['SAB'], inicio: '09:00', fim: '10:30', capacidade: 15, inscritos: 7 },
+    ],
+  },
+  {
+    slug: 'futsal',
+    nome: 'Futsal',
+    categoria: 'COLETIVA',
+    local: 'Ginásio Poliesportivo',
+    instrutor: 'Prof. Ricardo Alves',
+    descricao:
+      'Treinos coletivos com foco em fundamentos, posicionamento tático e condicionamento. A modalidade abastece as equipes que representam o campus nos Jogos Internos e na Copa das Atléticas.',
+    turmas: [
+      { codigo: 'fut-a', nome: 'Turma única', dias: ['TER', 'QUI'], inicio: '19:00', fim: '21:00', capacidade: 24, inscritos: 24, fila: 2 },
+    ],
+  },
+  {
+    slug: 'voleibol',
+    nome: 'Voleibol',
+    categoria: 'COLETIVA',
+    local: 'Quadra Coberta',
+    instrutor: 'Profa. Ana Beatriz',
+    descricao:
+      'Aulas abertas para quem está começando e para quem já joga. O foco é fundamentos, leitura de jogo e participação nas equipes do campus.',
+    turmas: [
+      { codigo: 'vol-a', nome: 'Turma A', dias: ['SEG', 'QUA'], inicio: '17:00', fim: '19:00', capacidade: 18, inscritos: 15 },
+    ],
+  },
+  {
+    slug: 'basquete',
+    nome: 'Basquete',
+    categoria: 'COLETIVA',
+    local: 'Quadra Coberta',
+    instrutor: 'Prof. Diego Nunes',
+    descricao:
+      'Treinos semanais com estações de fundamentos, transição e jogo reduzido. Indicado para alunos que querem evoluir tecnicamente e disputar os torneios internos.',
+    turmas: [
+      { codigo: 'bas-a', nome: 'Turma única', dias: ['SEX'], inicio: '18:00', fim: '20:00', capacidade: 15, inscritos: 9 },
+    ],
+  },
+  {
+    slug: 'atletismo',
+    nome: 'Atletismo',
+    categoria: 'INDIVIDUAL',
+    local: 'Pista do Campus',
+    instrutor: 'Prof. Éder Lima',
+    descricao:
+      'Treinos orientados de corrida, saltos e condicionamento, com grupos por nível. A modalidade também prepara atletas para o Circuito de Corrida do Campus.',
+    turmas: [
+      { codigo: 'atl-a', nome: 'Turma A', dias: ['TER', 'QUI'], inicio: '06:30', fim: '07:30', capacidade: 30, inscritos: 18 },
+    ],
+  },
+  {
+    slug: 'judo',
+    nome: 'Judô',
+    categoria: 'COMBATE',
+    local: 'Sala de Lutas',
+    instrutor: 'Prof. Fábio Menezes',
+    descricao:
+      'Aulas de judô com progressão por faixas, foco em técnica, equilíbrio e respeito. A turma é aberta a iniciantes e atletas que já competem.',
+    turmas: [
+      { codigo: 'jud-a', nome: 'Turma única', dias: ['SEG', 'QUA'], inicio: '20:00', fim: '21:30', capacidade: 16, inscritos: 11 },
+    ],
+  },
+  {
+    slug: 'xadrez',
+    nome: 'Xadrez',
+    categoria: 'MENTAL',
+    local: 'Sala de Xadrez · Biblioteca',
+    instrutor: 'Profa. Helena Prado',
+    descricao:
+      'Encontros semanais com estudo de aberturas, tática e partidas cronometradas. A turma também organiza o torneio interno de xadrez do campus.',
+    turmas: [
+      { codigo: 'xad-a', nome: 'Turma única', dias: ['SAB'], inicio: '09:00', fim: '11:00', capacidade: 20, inscritos: 7 },
+    ],
+  },
+  {
+    slug: 'handebol',
+    nome: 'Handebol',
+    categoria: 'COLETIVA',
+    local: 'Ginásio Poliesportivo',
+    instrutor: 'Profa. Carla Vieira',
+    descricao:
+      'Treinos com foco em passe, finalização e defesa, além de jogos reduzidos. A equipe representa o campus nos torneios internos e regionais.',
+    turmas: [
+      { codigo: 'han-a', nome: 'Turma única', dias: ['SEX'], inicio: '19:00', fim: '21:00', capacidade: 18, inscritos: 14 },
+    ],
+  },
+  {
+    slug: 'volei-de-praia',
+    nome: 'Vôlei de Praia',
+    categoria: 'PRAIA',
+    local: 'Quadra de Areia',
+    instrutor: 'Prof. Bruno Tavares',
+    descricao:
+      'Treinos em duplas e quartetos na quadra de areia do campus, com foco em controle de bola, deslocamento e resistência. Uma alternativa para quem quer variar o treino de quadra.',
+    turmas: [
+      { codigo: 'vpr-a', nome: 'Turma única', dias: ['SAB'], inicio: '08:00', fim: '10:00', capacidade: 16, inscritos: 6 },
+    ],
+  },
+]
+
+/** Contas de demonstração e as turmas em que já estão (ATIVA). */
+const contas: { nome: string; email: string; matricula: string; papel: Papel; turmas: string[] }[] = [
+  { nome: 'Marina Cavalcante', email: 'marina.cavalcante@aluno.ifal.edu.br', matricula: '2023110405', papel: 'ALUNO', turmas: ['vol-a', 'atl-a'] },
+  { nome: 'Thomas Pinheiro', email: 'thomas.pinheiro@aluno.ifal.edu.br', matricula: '2022110188', papel: 'ATLETICA', turmas: [] },
+  { nome: 'Carlos Roque', email: 'carlos.roque@ifal.edu.br', matricula: '1987654', papel: 'ADMIN', turmas: [] },
+]
+
+/** CPF fictício porém válido (dígitos verificadores corretos) a partir de um número. */
+function cpfFicticio(seq: number) {
+  const base = String(100_000_000 + seq * 7_919).slice(-9)
+  const digito = (parcial: string) => {
+    const soma = [...parcial].reduce((total, d, i) => total + Number(d) * (parcial.length + 1 - i), 0)
+    const resto = (soma * 10) % 11
+    return resto === 10 ? 0 : resto
+  }
+  const d1 = digito(base)
+  return `${base}${d1}${digito(base + d1)}`
+}
+
+const NOMES = ['Ana', 'Bruno', 'Camila', 'Davi', 'Eduarda', 'Felipe', 'Gabriela', 'Heitor', 'Isabela', 'João', 'Larissa', 'Mateus', 'Natália', 'Otávio', 'Paula', 'Rafael', 'Sofia', 'Tiago', 'Valentina', 'Yuri']
+const SOBRENOMES = ['Albuquerque', 'Barros', 'Cardoso', 'Duarte', 'Ferreira', 'Gomes', 'Lima', 'Melo', 'Nascimento', 'Oliveira', 'Pereira', 'Rocha', 'Santos', 'Teixeira', 'Vasconcelos']
+
+async function main() {
+  console.info('Limpando dados…')
+  await prisma.logAuditoria.deleteMany()
+  await prisma.inscricao.deleteMany()
+  await prisma.turma.deleteMany()
+  await prisma.modalidade.deleteMany()
+  await prisma.sessao.deleteMany()
+  await prisma.codigoVerificacao.deleteMany()
+  await prisma.usuario.deleteMany()
+
+  // Um único hash Argon2 para todos (o seed fica rápido; cada senha continua com hash próprio no cadastro real).
+  const senhaHash = await gerarHashSenha(SENHA_DEMO)
+  const agora = new Date()
+  const consentimento = { consentimentoEm: agora, consentimentoVersao: '2026.1', emailVerificadoEm: agora }
+
+  console.info('Criando modalidades e turmas…')
+  const turmaPorCodigo = new Map<string, { id: string; seed: TurmaSeed }>()
+  for (const { turmas, ...modalidade } of modalidades) {
+    const criada = await prisma.modalidade.create({ data: modalidade })
+    for (const turma of turmas) {
+      const { id } = await prisma.turma.create({
+        data: {
+          codigo: turma.codigo,
+          nome: turma.nome,
+          semestre: SEMESTRE,
+          local: modalidade.local,
+          dias: turma.dias,
+          horaInicio: turma.inicio,
+          horaFim: turma.fim,
+          capacidade: turma.capacidade,
+          modalidadeId: criada.id,
+        },
+      })
+      turmaPorCodigo.set(turma.codigo, { id, seed: turma })
+    }
+  }
+
+  console.info('Criando contas de demonstração…')
+  const ocupadasPorContas = new Map<string, number>()
+  for (const [i, conta] of contas.entries()) {
+    const usuario = await prisma.usuario.create({
+      data: { nome: conta.nome, email: conta.email, matricula: conta.matricula, papel: conta.papel, cpf: cpfFicticio(i + 1), senhaHash, ...consentimento },
+    })
+    for (const codigo of conta.turmas) {
+      const turma = turmaPorCodigo.get(codigo)!
+      await prisma.inscricao.create({
+        data: { usuarioId: usuario.id, turmaId: turma.id, status: 'ATIVA', aceiteRegulamentoEm: agora, homologadaEm: agora },
+      })
+      ocupadasPorContas.set(codigo, (ocupadasPorContas.get(codigo) ?? 0) + 1)
+    }
+  }
+
+  console.info('Criando alunos fictícios para ocupar as vagas…')
+  // Cada turma recebe alunos próprios: nenhum aluno fictício fica em duas
+  // turmas, então os dados respeitam o RN-02 desde o início.
+  let seq = 0
+  for (const [codigo, { id: turmaId, seed }] of turmaPorCodigo) {
+    const ocupar = seed.inscritos - (ocupadasPorContas.get(codigo) ?? 0)
+    const total = ocupar + (seed.fila ?? 0)
+    for (let i = 0; i < total; i++) {
+      seq++
+      const nome = `${NOMES[seq % NOMES.length]} ${SOBRENOMES[(seq * 7) % SOBRENOMES.length]}`
+      const usuario = await prisma.usuario.create({
+        data: {
+          nome,
+          email: `aluno.demo${String(seq).padStart(3, '0')}@aluno.ifal.edu.br`,
+          matricula: `2026${String(seq).padStart(6, '0')}`,
+          cpf: cpfFicticio(100 + seq),
+          papel: 'ALUNO',
+          senhaHash,
+          ...consentimento,
+        },
+      })
+      // As 2 últimas vagas ocupadas de cada turma ficam PENDENTES (para demonstrar a homologação).
+      const status = i >= ocupar ? 'FILA' : i >= ocupar - 2 ? 'PENDENTE' : 'ATIVA'
+      await prisma.inscricao.create({
+        data: {
+          usuarioId: usuario.id,
+          turmaId,
+          status,
+          aceiteRegulamentoEm: agora,
+          homologadaEm: status === 'ATIVA' ? agora : null,
+        },
+      })
+    }
+  }
+
+  const [usuarios, inscricoes] = await Promise.all([prisma.usuario.count(), prisma.inscricao.count()])
+  console.info(`Pronto: ${modalidades.length} modalidades, ${turmaPorCodigo.size} turmas, ${usuarios} usuários, ${inscricoes} inscrições.`)
+  console.info(`Senha das contas de demonstração: ${SENHA_DEMO}`)
+}
+
+main()
+  .catch((erro) => {
+    console.error(erro)
+    process.exit(1)
+  })
+  .finally(() => prisma.$disconnect())
