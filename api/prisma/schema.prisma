@@ -89,6 +89,17 @@ enum StatusPartida {
   HOMOLOGADA
 }
 
+enum CategoriaNoticia {
+  NOTICIA
+  EDITAL
+  COMUNICADO
+}
+
+enum StatusPublicacao {
+  RASCUNHO
+  PUBLICADA
+}
+
 enum CategoriaModalidade {
   COLETIVA
   INDIVIDUAL
@@ -134,6 +145,7 @@ model Usuario {
   atletica     Atletica?           @relation(fields: [atleticaId], references: [id])
   elencos      EquipeAtleta[]
   participacoes ParticipacaoIndividual[]
+  noticias     Noticia[]
 
   @@map("usuarios")
 }
@@ -445,6 +457,44 @@ model ParticipacaoIndividual {
 
   @@unique([torneioId, usuarioId])
   @@map("participacoes_individuais")
+}
+
+// ── Notícias e editais (RF-06) ───────────────────────────────────────────
+
+model Noticia {
+  id           String           @id @default(uuid()) @db.Uuid
+  slug         String           @unique @db.VarChar(100)
+  titulo       String           @db.VarChar(160)
+  categoria    CategoriaNoticia
+  resumo       String           @db.VarChar(400)
+  conteudo     String           @db.Text
+  status       StatusPublicacao @default(RASCUNHO)
+  /// RF-06.4: no máximo 1 destaque na home (índice único parcial na migration).
+  destaque     Boolean          @default(false)
+  imagemUrl    String?          @map("imagem_url") @db.VarChar(300)
+  /// Autoria registrada (RF-06.3): quem escreveu e por qual entidade.
+  autorId      String           @map("autor_id") @db.Uuid
+  publicadaEm  DateTime?        @map("publicada_em")
+  criadoEm     DateTime         @default(now()) @map("criado_em")
+  atualizadoEm DateTime         @updatedAt @map("atualizado_em")
+
+  autor  Usuario        @relation(fields: [autorId], references: [id])
+  anexos NoticiaAnexo[]
+
+  @@index([status, publicadaEm])
+  @@map("noticias")
+}
+
+/// RF-06.5: anexos (edital em PDF, regulamento…) como links validados.
+model NoticiaAnexo {
+  id        String @id @default(uuid()) @db.Uuid
+  noticiaId String @map("noticia_id") @db.Uuid
+  titulo    String @db.VarChar(120)
+  url       String @db.VarChar(300)
+
+  noticia Noticia @relation(fields: [noticiaId], references: [id], onDelete: Cascade)
+
+  @@map("noticia_anexos")
 }
 
 // ── Auditoria (RN-03 / RF-08.3) ──────────────────────────────────────────

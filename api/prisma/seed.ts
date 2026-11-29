@@ -15,6 +15,7 @@ import 'dotenv/config'
 import { PrismaClient, type CategoriaModalidade, type DiaSemana, type Papel } from '../src/generated/prisma/client.js'
 import { agoraLocal, encontrosPassados, paraData } from '../src/lib/calendario.js'
 import { gerarHashSenha } from '../src/lib/seguranca.js'
+import { criarNoticias } from './seed-noticias.js'
 import { criarTorneios } from './seed-torneios.js'
 
 if (process.env.NODE_ENV === 'production') {
@@ -188,6 +189,7 @@ const SOBRENOMES = ['Albuquerque', 'Barros', 'Cardoso', 'Duarte', 'Ferreira', 'G
 async function main() {
   console.info('Limpando dados…')
   await prisma.logAuditoria.deleteMany()
+  await prisma.noticia.deleteMany()
   await prisma.participacaoIndividual.deleteMany()
   await prisma.partida.deleteMany()
   await prisma.torneioEquipe.deleteMany()
@@ -283,6 +285,7 @@ async function main() {
 
   await criarPresencas(turmaPorCodigo)
   await criarTorneios(prisma)
+  await criarNoticias(prisma)
 
   const [usuarios, inscricoes] = await Promise.all([prisma.usuario.count(), prisma.inscricao.count()])
   console.info(`Pronto: ${modalidades.length} modalidades, ${turmaPorCodigo.size} turmas, ${usuarios} usuários, ${inscricoes} inscrições.`)
