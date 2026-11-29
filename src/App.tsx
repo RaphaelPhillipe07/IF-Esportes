@@ -13,6 +13,8 @@ import { Inscricao } from '@/screens/public/Inscricao'
 import { Torneios } from '@/screens/public/Torneios'
 import { TorneioDetalhe } from '@/screens/public/TorneioDetalhe'
 import { Noticias } from '@/screens/public/Noticias'
+import { NoticiaDetalhe } from '@/screens/public/NoticiaDetalhe'
+import { Publicacoes } from '@/screens/gestao/Publicacoes'
 import { Entrar } from '@/screens/public/Entrar'
 import { Verificar } from '@/screens/public/Verificar'
 import { RecuperarSenha } from '@/screens/public/RecuperarSenha'
@@ -84,6 +86,7 @@ export default function App() {
             <Route path="torneios" element={<Torneios />} />
             <Route path="torneios/:slug" element={<TorneioDetalhe />} />
             <Route path="noticias" element={<Noticias />} />
+            <Route path="noticias/:slug" element={<NoticiaDetalhe />} />
           </Route>
 
           <Route element={<AuthLayout />}>
@@ -116,6 +119,7 @@ export default function App() {
             <Route path="gestao/equipes" element={<Equipes />} />
             <Route path="gestao/loja" element={<Loja />} />
             <Route path="gestao/torneios" element={<TorneiosGestao />} />
+            <Route path="gestao/noticias" element={<Publicacoes />} />
             <Route path="gestao/torneios/:slug" element={<GestaoTorneio />} />
           </Route>
 
@@ -130,6 +134,7 @@ export default function App() {
             <Route path="admin/modalidades" element={<ModalidadesAdmin />} />
             <Route path="admin/chamada" element={<Chamada />} />
             <Route path="admin/torneios" element={<TorneiosGestao />} />
+            <Route path="admin/noticias" element={<Publicacoes />} />
             <Route path="admin/torneios/:slug" element={<GestaoTorneio />} />
             <Route path="admin/espacos" element={<Espacos />} />
             <Route path="admin/relatorios" element={<Relatorios />} />

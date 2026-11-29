@@ -126,7 +126,7 @@ export function NoticiaCard({ noticia, featured = false }: { noticia: Noticia; f
   if (featured) {
     return (
       <Link
-        to={`/noticias#${noticia.slug}`}
+        to={`/noticias/${noticia.slug}`}
         className="group relative col-span-full block overflow-hidden rounded-3xl border border-ink-200/80 bg-brand-950 shadow-card"
       >
         <div className="grid md:grid-cols-[1.15fr_1fr]">
@@ -161,7 +161,7 @@ export function NoticiaCard({ noticia, featured = false }: { noticia: Noticia; f
 
   return (
     <Link
-      to={`/noticias#${noticia.slug}`}
+      to={`/noticias/${noticia.slug}`}
       className="group flex flex-col overflow-hidden rounded-2xl border border-ink-200/80 bg-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-lift"
     >
       <div className="relative h-40 overflow-hidden">

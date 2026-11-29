@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { FileText, Mail, Search } from 'lucide-react'
-import { noticias } from '@/data/mock'
+import { useNoticias } from '@/data/noticias'
 import { cn } from '@/lib/cn'
 import { formatDate } from '@/lib/format'
 import {
@@ -17,6 +18,7 @@ import { NoticiaCard } from '@/components/cards'
 const categorias = ['Todas', 'Notícia', 'Edital', 'Comunicado']
 
 export function Noticias() {
+  const { noticias } = useNoticias()
   const [busca, setBusca] = useState('')
   const [categoria, setCategoria] = useState('Todas')
 
@@ -30,7 +32,7 @@ export function Noticias() {
       const matchCategoria = categoria === 'Todas' || noticia.categoria === categoria
       return matchBusca && matchCategoria
     })
-  }, [busca, categoria])
+  }, [noticias, busca, categoria])
 
   const destaque = filtradas.find((noticia) => noticia.destaque) ?? filtradas[0]
   const demais = filtradas.filter((noticia) => noticia.slug !== destaque?.slug)
@@ -87,15 +89,15 @@ export function Noticias() {
               </div>
               <div className="mt-4 space-y-3">
                 {editais.map((edital) => (
-                  <a
+                  <Link
                     key={edital.slug}
-                    href={`#${edital.slug}`}
+                    to={`/noticias/${edital.slug}`}
                     className="block rounded-xl border border-ink-200 p-3 transition-colors hover:border-brand-300 hover:bg-brand-50/40"
                   >
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-700">Edital</p>
                     <p className="mt-1 line-clamp-2 text-[12px] font-medium leading-snug text-ink-800">{edital.titulo}</p>
                     <p className="mt-1.5 text-[10px] text-ink-400">{formatDate(edital.data)}</p>
-                  </a>
+                  </Link>
                 ))}
               </div>
             </Card>

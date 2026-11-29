@@ -13,7 +13,8 @@ import {
   Trophy,
   Users,
 } from 'lucide-react'
-import { atleta, inscricoes, modalidades, noticiasDestaque, rankingAtividades } from '@/data/mock'
+import { atleta, inscricoes, modalidades, rankingAtividades } from '@/data/mock'
+import { useNoticias } from '@/data/noticias'
 import { emAndamento, mediaFrequencia, proximoTreino, useInscricoesAluno } from '@/data/inscricoesAluno'
 import { useIdentidade } from '@/auth/useIdentidade'
 import { apiHabilitada, passaporteApi, type PassaporteApi, type RankingApi } from '@/lib/api'
@@ -31,6 +32,7 @@ export function DashboardAluno() {
   const identidade = useIdentidade()
   const { itens, carregando } = useInscricoesAluno()
   const proximosJogos = useProximosJogos()
+  const { destaques: noticiasDestaque } = useNoticias()
   const [passaporte, setPassaporte] = useState<PassaporteApi | null>(null)
   const [ranking, setRanking] = useState<RankingApi | null>(null)
 
@@ -414,7 +416,7 @@ export function DashboardAluno() {
             </div>
             <div className="mt-3 space-y-3">
               {noticiasDestaque.slice(0, 2).map((noticia) => (
-                <Link key={noticia.slug} to={`/noticias#${noticia.slug}`} className="block group">
+                <Link key={noticia.slug} to={`/noticias/${noticia.slug}`} className="block group">
                   <p className="text-[10px] font-semibold uppercase tracking-wider text-brand-700">{noticia.categoria}</p>
                   <p className="mt-0.5 line-clamp-2 text-[12px] font-medium leading-snug text-ink-800 group-hover:text-brand-800">
                     {noticia.titulo}

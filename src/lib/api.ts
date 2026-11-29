@@ -394,3 +394,42 @@ export const passaporteApi = {
   obter: () => requisicao<{ passaporte: PassaporteApi }>('/passaporte'),
   ranking: (mes?: string) => requisicao<{ ranking: RankingApi }>(`/ranking${mes ? `?mes=${mes}` : ''}`),
 }
+
+// ── Notícias e editais ──────────────────────────────────────────────────
+
+export type NoticiaApi = {
+  id: string
+  slug: string
+  titulo: string
+  categoria: 'NOTICIA' | 'EDITAL' | 'COMUNICADO'
+  resumo: string
+  conteudo: string
+  status: 'RASCUNHO' | 'PUBLICADA'
+  destaque: boolean
+  imagemUrl: string | null
+  autor: string
+  autorId: string
+  publicadaEm: string | null
+  atualizadoEm: string
+  leitura: string
+  anexos: { id: string; titulo: string; url: string }[]
+}
+
+export type DadosNoticia = {
+  titulo?: string
+  categoria?: NoticiaApi['categoria']
+  resumo?: string
+  conteudo?: string
+  imagemUrl?: string | null
+  anexos?: { titulo: string; url: string }[]
+  publicar?: boolean
+  destaque?: boolean
+}
+
+export const noticiasApi = {
+  listar: () => requisicao<{ noticias: NoticiaApi[] }>('/noticias', { autenticada: false }),
+  detalhar: (slug: string) => requisicao<{ noticia: NoticiaApi }>(`/noticias/${slug}`),
+  gestao: () => requisicao<{ noticias: NoticiaApi[] }>('/noticias/gestao'),
+  criar: (dados: DadosNoticia) => requisicao<{ noticia: NoticiaApi }>('/noticias', { metodo: 'POST', corpo: dados }),
+  atualizar: (slug: string, dados: DadosNoticia) => requisicao<{ noticia: NoticiaApi }>(`/noticias/${slug}`, { metodo: 'PATCH', corpo: dados }),
+}
