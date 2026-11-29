@@ -1,0 +1,225 @@
+// Modelo de dados do IF Esportes (MVP da API).
+// Documentação do MER: docs/06-modelo-de-dados.md
+//
+// Convenção: modelos e campos em camelCase no código (Prisma Client) e
+// tabelas/colunas em snake_case no PostgreSQL (@@map / @map).
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ── Enumerações ──────────────────────────────────────────────────────────
+
+/// Perfis do RBAC (RF-01.4). Permissões elevadas só são atribuídas por ADMIN.
+enum Papel {
+  ALUNO
+  ATLETICA
+  ADMIN
+}
+
+/// Para que serve um código OTP de 6 dígitos (RF-01.2 / RF-01.3).
+enum FinalidadeCodigo {
+  VERIFICACAO_EMAIL
+  RECUPERACAO_SENHA
+}
+
+/// Ciclo de vida da inscrição (RF-03.6).
+/// PENDENTE e ATIVA ocupam vaga; FILA aguarda vaga (RN-01).
+enum StatusInscricao {
+  PENDENTE
+  ATIVA
+  FILA
+  CONCLUIDA
+  CANCELADA
+}
+
+enum DiaSemana {
+  DOM
+  SEG
+  TER
+  QUA
+  QUI
+  SEX
+  SAB
+}
+
+enum CategoriaModalidade {
+  COLETIVA
+  INDIVIDUAL
+  AQUATICA
+  COMBATE
+  MENTAL
+  PRAIA
+}
+
+// ── Identidade e acesso ──────────────────────────────────────────────────
+
+model Usuario {
+  id                  String    @id @default(uuid()) @db.Uuid
+  nome                String    @db.VarChar(120)
+  /// Somente dígitos. Único por pessoa (RN-04).
+  cpf                 String    @unique @db.Char(11)
+  /// Matrícula (aluno) ou SIAPE (servidor). Obrigatória (RN-04).
+  matricula           String    @unique @db.VarChar(20)
+  /// E-mail institucional (@aluno.ifal.edu.br ou @ifal.edu.br), sempre minúsculo.
+  email               String    @unique @db.VarChar(160)
+  /// Hash Argon2id — a senha em texto puro nunca é armazenada.
+  senhaHash           String    @map("senha_hash")
+  papel               Papel     @default(ALUNO)
+  /// Preenchido após validar o OTP. Sem ele o login é recusado.
+  emailVerificadoEm   DateTime? @map("email_verificado_em")
+  /// Consentimento LGPD (RF-01.5): data e versão do termo aceito.
+  consentimentoEm     DateTime  @map("consentimento_em")
+  consentimentoVersao String    @map("consentimento_versao") @db.VarChar(20)
+  criadoEm            DateTime  @default(now()) @map("criado_em")
+  atualizadoEm        DateTime  @updatedAt @map("atualizado_em")
+
+  codigos      CodigoVerificacao[]
+  sessoes      Sessao[]
+  inscricoes   Inscricao[]
+  homologacoes Inscricao[]         @relation("HomologadaPor")
+  logs         LogAuditoria[]
+
+  @@map("usuarios")
+}
+
+/// Código OTP de 6 dígitos. Guardamos apenas o hash SHA-256 do código.
+model CodigoVerificacao {
+  id         String           @id @default(uuid()) @db.Uuid
+  usuarioId  String           @map("usuario_id") @db.Uuid
+  finalidade FinalidadeCodigo
+  codigoHash String           @map("codigo_hash") @db.Char(64)
+  expiraEm   DateTime         @map("expira_em")
+  /// Tentativas erradas; ao atingir o limite o código é invalidado.
+  tentativas Int              @default(0)
+  usadoEm    DateTime?        @map("usado_em")
+  criadoEm   DateTime         @default(now()) @map("criado_em")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId, finalidade])
+  @@map("codigos_verificacao")
+}
+
+/// Sessão de login = refresh token (opaco). Guardamos apenas o hash SHA-256.
+/// A cada renovação o token é rotacionado; reuso de um token já rotacionado
+/// revoga todas as sessões do usuário (detecção de roubo de token).
+model Sessao {
+  id               String    @id @default(uuid()) @db.Uuid
+  usuarioId        String    @map("usuario_id") @db.Uuid
+  tokenHash        String    @unique @map("token_hash") @db.Char(64)
+  expiraEm         DateTime  @map("expira_em")
+  revogadaEm       DateTime? @map("revogada_em")
+  substituidaPorId String?   @map("substituida_por_id") @db.Uuid
+  userAgent        String?   @map("user_agent") @db.VarChar(255)
+  ip               String?   @db.VarChar(45)
+  criadoEm         DateTime  @default(now()) @map("criado_em")
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
+  @@map("sessoes")
+}
+
+// ── Catálogo ─────────────────────────────────────────────────────────────
+
+model Modalidade {
+  id        String              @id @default(uuid()) @db.Uuid
+  slug      String              @unique @db.VarChar(60)
+  nome      String              @db.VarChar(80)
+  categoria CategoriaModalidade
+  descricao String              @db.Text
+  local     String              @db.VarChar(120)
+  instrutor String              @db.VarChar(120)
+  ativa     Boolean             @default(true)
+  criadoEm  DateTime            @default(now()) @map("criado_em")
+
+  turmas Turma[]
+
+  @@map("modalidades")
+}
+
+model Turma {
+  id           String      @id @default(uuid()) @db.Uuid
+  /// Código legível usado nas URLs do front (ex.: "nat-a").
+  codigo       String      @unique @db.VarChar(30)
+  modalidadeId String      @map("modalidade_id") @db.Uuid
+  nome         String      @db.VarChar(60)
+  /// Semestre letivo no formato AAAA.S (ex.: "2026.2").
+  semestre     String      @db.Char(6)
+  local        String      @db.VarChar(120)
+  dias         DiaSemana[]
+  /// Faixa de horário "HH:MM" (início inclusivo, fim exclusivo) — usada no RN-02.
+  horaInicio   String      @map("hora_inicio") @db.Char(5)
+  horaFim      String      @map("hora_fim") @db.Char(5)
+  /// Capacidade máxima de vagas (RN-01).
+  capacidade   Int
+  ativa        Boolean     @default(true)
+  criadoEm     DateTime    @default(now()) @map("criado_em")
+  atualizadoEm DateTime    @updatedAt @map("atualizado_em")
+
+  modalidade Modalidade  @relation(fields: [modalidadeId], references: [id])
+  inscricoes Inscricao[]
+
+  @@index([modalidadeId])
+  @@map("turmas")
+}
+
+// ── Inscrições (funcionalidade principal) ────────────────────────────────
+
+model Inscricao {
+  id                  String          @id @default(uuid()) @db.Uuid
+  /// Sequencial global; compõe o protocolo exibido ao aluno (AAAA.S-MOD-0001).
+  numero              Int             @unique @default(autoincrement())
+  usuarioId           String          @map("usuario_id") @db.Uuid
+  turmaId             String          @map("turma_id") @db.Uuid
+  status              StatusInscricao
+  aceiteRegulamentoEm DateTime        @map("aceite_regulamento_em")
+  /// Preenchido quando o aluno sai da fila (promoção automática): ele tem até
+  /// esta data para confirmar a vaga, senão ela passa ao próximo (RN-01).
+  prazoConfirmacao    DateTime?       @map("prazo_confirmacao")
+  homologadaEm        DateTime?       @map("homologada_em")
+  homologadaPorId     String?         @map("homologada_por_id") @db.Uuid
+  canceladaEm         DateTime?       @map("cancelada_em")
+  motivoCancelamento  String?         @map("motivo_cancelamento") @db.VarChar(300)
+  criadoEm            DateTime        @default(now()) @map("criado_em")
+  atualizadoEm        DateTime        @updatedAt @map("atualizado_em")
+
+  usuario       Usuario  @relation(fields: [usuarioId], references: [id])
+  turma         Turma    @relation(fields: [turmaId], references: [id])
+  homologadaPor Usuario? @relation("HomologadaPor", fields: [homologadaPorId], references: [id])
+
+  // Há também um índice único parcial criado na migration:
+  //   (usuario_id, turma_id) WHERE status IN ('PENDENTE','ATIVA','FILA')
+  // garantindo no banco que o aluno não tenha duas inscrições vivas na mesma turma.
+  @@index([turmaId, status])
+  @@index([usuarioId, status])
+  @@map("inscricoes")
+}
+
+// ── Auditoria (RN-03 / RF-08.3) ──────────────────────────────────────────
+
+model LogAuditoria {
+  id         String   @id @default(uuid()) @db.Uuid
+  /// Nulo em ações anônimas (ex.: tentativa de login com e-mail inexistente).
+  usuarioId  String?  @map("usuario_id") @db.Uuid
+  acao       String   @db.VarChar(60)
+  entidade   String   @db.VarChar(40)
+  entidadeId String?  @map("entidade_id") @db.VarChar(60)
+  /// Dados complementares (antes/depois). Nunca guarda senha, token ou CPF.
+  detalhes   Json?
+  ip         String?  @db.VarChar(45)
+  criadoEm   DateTime @default(now()) @map("criado_em")
+
+  usuario Usuario? @relation(fields: [usuarioId], references: [id])
+
+  @@index([criadoEm])
+  @@map("logs_auditoria")
+}
