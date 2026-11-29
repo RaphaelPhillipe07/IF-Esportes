@@ -1,6 +1,6 @@
 # IF Esportes
 
-**Plataforma de Esportes e Gestão Atlética do IFAL Campus Maceió** — protótipo acadêmico do Projeto Integrador em Sistemas de Informação.
+**Plataforma de Esportes e Gestão Atlética do IFAL Campus Maceió** — projeto acadêmico do Projeto Integrador em Sistemas de Informação, com front-end em React e API em Node.js e PostgreSQL.
 
 ![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)
@@ -9,7 +9,7 @@
 
 ![Home do IF Esportes](docs/prints/home.png)
 
-*Home do protótipo em 1440 px: hero, destaque de torneio ao vivo e indicadores do campus.*
+*Home em 1440 px: hero, destaque de torneio ao vivo e indicadores do campus.*
 
 ---
 
@@ -17,7 +17,7 @@
 
 - **GitHub:** [RaphaelPhillipe07/IF-Esportes](https://github.com/RaphaelPhillipe07/IF-Esportes)
 - **Site publicado:** [raphaelphillipe07.github.io/IF-Esportes](https://raphaelphillipe07.github.io/IF-Esportes/)
-- **Branches:** `main` (estável, publicada no GitHub Pages) e `feat/telas` (entrega das telas e rastreabilidade).
+- **Branches:** `main` (estável, publicada no GitHub Pages em modo protótipo) e `feat/backend-api` (API, banco e front integrado; será incorporada à `main` por Pull Request).
 
 Processo completo — branches, commits, PR, CI/CD, issues e qualidade — em [`docs/04-repositorio-e-processo.md`](docs/04-repositorio-e-processo.md).
 
@@ -25,7 +25,7 @@ Processo completo — branches, commits, PR, CI/CD, issues e qualidade — em [`
 
 ## O que é
 
-Uma plataforma web responsiva para centralizar modalidades, turmas, inscrições, torneios, notícias e o passaporte esportivo dos alunos do IFAL Campus Maceió. O protótipo cobre os quatro perfis do TAP:
+Uma plataforma web responsiva para centralizar modalidades, turmas, inscrições, torneios, notícias e o passaporte esportivo dos alunos do IFAL Campus Maceió. A plataforma cobre os quatro perfis do TAP:
 
 - **Visitante** — catálogo, torneios, notícias e editais.
 - **Aluno-atleta** — inscrição em turmas, frequência e passaporte esportivo.
@@ -47,7 +47,8 @@ Uma plataforma web responsiva para centralizar modalidades, turmas, inscrições
 | Backend/API — todos os módulos (auth, inscrições, presença, torneios, passaporte, notícias, relatórios, espaços, loja) | ✅ [`api/`](api/README.md) · 71 testes |
 | Front em modo integrado (todas as telas com dados reais) | ✅ com `VITE_API_URL` |
 | Modelo de dados (MER, 23 tabelas) | ✅ [`docs/06-modelo-de-dados.md`](docs/06-modelo-de-dados.md) |
-| Publicação da API | ⏳ requer conta em provedor (ex.: Render/Railway) |
+| Execução local (Docker Compose: PostgreSQL + Mailpit) | ✅ ver "Como rodar" |
+| Hospedagem da API e do banco | Fora do escopo: o sistema roda localmente; o front está no GitHub Pages em modo protótipo |
 
 Publicado em `https://raphaelphillipe07.github.io/IF-Esportes/` (deploy automático a cada push na `main`). Em desenvolvimento, `npm run dev` serve `http://localhost:5173`; o build de produção roda em `http://localhost:4173/IF-Esportes/` após `npm run build && npm run preview`. A entrega das telas fica em `/galeria`.
 
@@ -208,11 +209,11 @@ scripts/
 
 1. Revisar as 27 telas com a equipe e a coordenação pela galeria (`/galeria`).
 2. Ajustar o que for apontado na validação (ver `docs/validacao/`).
-3. Publicar o link da galeria no TAP.
+3. ~~Publicar o link da galeria no TAP.~~ ✅
 4. ~~Modelar o MER e iniciar o backend.~~ ✅ (`api/`, `docs/06`)
 5. ~~Levar os demais módulos à API.~~ ✅ Pendências menores em `docs/06` §4 (papel professor, amistosos externos, link público do passaporte, upload de arquivos).
 6. Adicionar lint e testes E2E (Playwright) no CI; os testes da API já rodam no CI.
-7. Publicar a API (ex.: Render/Railway + Postgres gerenciado) e homologar.
+7. Executar a API e o banco localmente (Docker Compose) na demonstração e homologar com a Coordenação; a hospedagem em produção fica a critério do IFAL.
 8. Apresentação (roteiro em `docs/07`).
 
 ---

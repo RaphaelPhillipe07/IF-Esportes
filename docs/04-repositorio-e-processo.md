@@ -12,7 +12,7 @@
 |---|---|
 | Repositório remoto | `origin` → `https://github.com/RaphaelPhillipe07/IF-Esportes.git` |
 | Branch estável | `main` — publicada automaticamente no GitHub Pages |
-| Branch de trabalho | `feat/telas` — entrega das telas e da matriz de rastreabilidade |
+| Branch de trabalho | `feat/backend-api` — API, banco de dados e front integrado (será incorporada à `main` por Pull Request) |
 | Entrega atual | 27 telas navegáveis, 8 wireframes SVG, 58 RF aprovados (58/58 com tela), API REST com todos os módulos (71 testes) e front integrado |
 | CI | `.github/workflows/ci.yml` (front: typecheck + build + artefato · API: typecheck + testes com PostgreSQL + build) |
 | Deploy | `.github/workflows/deploy-pages.yml` (push na `main` → GitHub Pages) |
@@ -114,11 +114,11 @@ npm run dev      # http://localhost:5173
 | Branch | Estado / uso |
 |---|---|
 | `main` | Versão estável; todo push dispara o deploy do Pages |
-| `feat/telas` | Trabalho atual (galeria, rastreabilidade e ajustes de telas) |
-| `feat/RF-03-inscricao` | Nova funcionalidade ligada a um RF |
-| `fix/fila-espera-posicao` | Correção |
-| `docs/requisitos-v1` | Documentação |
-| `design/tela-passaporte` | Protótipo e design |
+| `feat/backend-api` | Trabalho atual: API, modelo de dados e front integrado; entra na `main` por Pull Request |
+| `feat/RF-03-inscricao` | Exemplo de nome: nova funcionalidade ligada a um RF |
+| `fix/fila-espera-posicao` | Exemplo de nome: correção |
+| `docs/requisitos-v1` | Exemplo de nome: documentação |
+| `design/tela-passaporte` | Exemplo de nome: protótipo e design |
 
 **Conventional Commits:**
 
@@ -333,7 +333,7 @@ Regra prática: toda alteração de tela ou de requisito passa por `rastreabilid
 | Nov | Deploy no GitHub Pages | ✅ |
 | Nov–Dez | VALIDAÇÃO dos fluxos e ajustes apontados | 🔄 |
 | Nov | MER e backend completo (todos os módulos) + front integrado | ✅ |
-| Dez | QA, publicação da API e apresentação | ⏳ |
+| Dez | QA, execução local para a demonstração e apresentação | ⏳ |
 
 ---
 
@@ -350,7 +350,7 @@ Regra prática: toda alteração de tela ou de requisito passa por `rastreabilid
 
 1. Revisar as 27 telas com a equipe e a coordenação pela galeria.
 2. Registrar a validação em `docs/validacao/` e aplicar os ajustes.
-3. Merge de `feat/telas` na `main` para publicar a entrega no Pages.
+3. Merge de `feat/backend-api` na `main` por Pull Request, após revisão e CI verde.
 4. Adicionar ESLint + Prettier + Vitest ao CI.
 5. Modelar o MER e criar as migrations.
 6. Implementar autenticação com OTP e RBAC.
