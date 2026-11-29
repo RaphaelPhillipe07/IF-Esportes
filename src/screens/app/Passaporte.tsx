@@ -16,6 +16,8 @@ import {
 } from 'lucide-react'
 import { atleta, inscricoes, rankingAtividades } from '@/data/mock'
 import { useIdentidade } from '@/auth/useIdentidade'
+import { apiHabilitada } from '@/lib/api'
+import { PassaporteIntegrado } from './PassaporteIntegrado'
 import { cn } from '@/lib/cn'
 import { Badge, Button, ButtonLink, Card, PageHeader, Progress } from '@/components/ui'
 import { SportIcon } from '@/components/Brand'
@@ -85,6 +87,11 @@ const medalhas = [
 ]
 
 export function Passaporte() {
+  return apiHabilitada ? <PassaporteIntegrado /> : <PassaportePrototipo />
+}
+
+/** Versão do protótipo (GitHub Pages), com os dados de src/data/mock.ts. */
+function PassaportePrototipo() {
   const identidade = useIdentidade()
   const modalidadesAtivas = inscricoes.filter((inscricao) => inscricao.status === 'ativa')
 

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -12,10 +13,12 @@ import {
   Trophy,
   Users,
 } from 'lucide-react'
-import { atleta, inscricoes, modalidades, noticiasDestaque, proximosJogos, rankingAtividades } from '@/data/mock'
+import { atleta, inscricoes, modalidades, noticiasDestaque, rankingAtividades } from '@/data/mock'
 import { emAndamento, mediaFrequencia, proximoTreino, useInscricoesAluno } from '@/data/inscricoesAluno'
 import { useIdentidade } from '@/auth/useIdentidade'
-import { apiHabilitada } from '@/lib/api'
+import { apiHabilitada, passaporteApi, type PassaporteApi, type RankingApi } from '@/lib/api'
+import { useProximosJogos } from '@/data/torneios'
+import { CardRanking } from './PassaporteIntegrado'
 import { firstName, formatDate } from '@/lib/format'
 import { Badge, ButtonLink, Card, Progress, StatCard } from '@/components/ui'
 import { SportIcon } from '@/components/Brand'
@@ -27,6 +30,15 @@ const SEM_DADOS = '—'
 export function DashboardAluno() {
   const identidade = useIdentidade()
   const { itens, carregando } = useInscricoesAluno()
+  const proximosJogos = useProximosJogos()
+  const [passaporte, setPassaporte] = useState<PassaporteApi | null>(null)
+  const [ranking, setRanking] = useState<RankingApi | null>(null)
+
+  useEffect(() => {
+    if (!apiHabilitada) return
+    passaporteApi.obter().then(({ passaporte: dados }) => setPassaporte(dados)).catch(() => undefined)
+    passaporteApi.ranking().then(({ ranking: dados }) => setRanking(dados)).catch(() => undefined)
+  }, [])
 
   // Modo integrado: inscrições, fila e próximo treino vêm da API. Frequência,
   // torneios e medalhas ainda não têm backend e aparecem como "—".
@@ -92,8 +104,20 @@ export function DashboardAluno() {
               tone="lime"
               hint={frequenciaMedia === null ? 'Sem chamadas registradas ainda' : 'Média das turmas ativas · mínimo 75%'}
             />
-            <StatCard icon={Trophy} label="Torneios disputados" value={SEM_DADOS} hint="Disponível com o módulo de torneios" tone="amber" />
-            <StatCard icon={Medal} label="Medalhas" value={SEM_DADOS} hint="Disponível com o módulo de torneios" tone="blue" />
+            <StatCard
+              icon={Trophy}
+              label="Torneios disputados"
+              value={passaporte ? passaporte.estatisticas.torneios : SEM_DADOS}
+              hint={passaporte ? `${passaporte.estatisticas.treinos} treinos registrados` : 'Carregando…'}
+              tone="amber"
+            />
+            <StatCard
+              icon={Medal}
+              label="Medalhas"
+              value={passaporte ? passaporte.medalhas.total : SEM_DADOS}
+              hint={passaporte ? `${passaporte.medalhas.ouro} ouro · ${passaporte.medalhas.prata} prata · ${passaporte.medalhas.bronze} bronze` : 'Carregando…'}
+              tone="blue"
+            />
           </>
         ) : (
           <>
@@ -324,8 +348,8 @@ export function DashboardAluno() {
               </div>
               <div className="relative mt-4 grid grid-cols-3 gap-2 text-center">
                 {[
-                  { label: 'Torneios', value: integrado ? SEM_DADOS : atleta.torneios },
-                  { label: 'Medalhas', value: integrado ? SEM_DADOS : 6 },
+                  { label: 'Torneios', value: integrado ? (passaporte?.estatisticas.torneios ?? SEM_DADOS) : atleta.torneios },
+                  { label: 'Medalhas', value: integrado ? (passaporte?.medalhas.total ?? SEM_DADOS) : 6 },
                   { label: 'Frequência', value: frequenciaMedia === null ? SEM_DADOS : `${frequenciaMedia}%` },
                 ].map((item) => (
                   <div key={item.label} className="rounded-lg bg-white/10 p-2">
@@ -342,6 +366,9 @@ export function DashboardAluno() {
             </div>
           </Card>
 
+          {integrado && ranking ? (
+            <CardRanking ranking={ranking} />
+          ) : (
           <Card className="p-5">
             <div className="flex items-center justify-between">
               <h2 className="font-display text-[15px] font-bold text-ink-950">Ranking de atividades</h2>
@@ -376,6 +403,7 @@ export function DashboardAluno() {
               Ver conquistas →
             </Link>
           </Card>
+          )}
 
           <Card className="p-5">
             <div className="flex items-center justify-between">

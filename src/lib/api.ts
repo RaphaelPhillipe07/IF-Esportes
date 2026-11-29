@@ -208,7 +208,7 @@ export type InscricaoApi = {
 export const authApi = {
   login: (email: string, senha: string) =>
     requisicao<SessaoApi>('/auth/login', { metodo: 'POST', corpo: { email, senha }, autenticada: false }),
-  cadastrar: (dados: { nome: string; cpf: string; matricula: string; email: string; senha: string; aceiteLgpd: boolean }) =>
+  cadastrar: (dados: { nome: string; cpf: string; matricula: string; email: string; curso?: string; senha: string; aceiteLgpd: boolean }) =>
     requisicao<{ usuario: UsuarioApi; mensagem: string }>('/auth/cadastro', { metodo: 'POST', corpo: dados, autenticada: false }),
   verificarEmail: (email: string, codigo: string) =>
     requisicao<SessaoApi>('/auth/verificar-email', { metodo: 'POST', corpo: { email, codigo }, autenticada: false }),
@@ -366,4 +366,31 @@ export const equipesApi = {
     requisicao<{ atleta: { nome: string } }>(`/equipes/${equipeId}/atletas`, { metodo: 'POST', corpo: { matricula, posicao } }),
   removerAtleta: (equipeId: string, usuarioId: string) =>
     requisicao<void>(`/equipes/${equipeId}/atletas/${usuarioId}`, { metodo: 'DELETE' }),
+}
+
+// ── Passaporte e ranking ────────────────────────────────────────────────
+
+export type MedalhaApi = 'ouro' | 'prata' | 'bronze'
+
+export type PassaporteApi = {
+  atleta: { nome: string; matricula: string; email: string; curso: string | null; desde: string }
+  frequenciaMinima: number
+  modalidadesAtivas: { modalidade: { slug: string; nome: string }; turma: string; frequencia: FrequenciaApi; alertaFrequencia: boolean }[]
+  historico: { slug: string; nome: string; modalidade: string; data: string; participacao: string; resultado: string; medalha: MedalhaApi | null }[]
+  medalhas: { ouro: number; prata: number; bronze: number; total: number; lista: PassaporteApi['historico'] }
+  estatisticas: { treinos: number; torneios: number; provas: number; podios: number; participacaoPorModalidade: { modalidade: string; treinos: number }[] }
+  conquistas: { id: string; titulo: string; descricao: string; conquistada: boolean }[]
+}
+
+export type RankingApi = {
+  mes: string
+  pontosPorTreino: number
+  lideres: { pos: number; nome: string; modalidade: string; pontos: number; sequencia: number; voce: boolean }[]
+  voce: { pos: number; pontos: number; sequencia: number } | null
+  participantes: number
+}
+
+export const passaporteApi = {
+  obter: () => requisicao<{ passaporte: PassaporteApi }>('/passaporte'),
+  ranking: (mes?: string) => requisicao<{ ranking: RankingApi }>(`/ranking${mes ? `?mes=${mes}` : ''}`),
 }

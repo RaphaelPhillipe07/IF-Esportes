@@ -62,6 +62,7 @@ export function Entrar() {
           cpf: campo('cpf'),
           matricula: campo('matricula'),
           email,
+          curso: campo('curso').trim() || undefined,
           senha: campo('senha'),
           aceiteLgpd: aceite,
         })
@@ -219,6 +220,13 @@ export function Entrar() {
               autoComplete="email"
               error={erros.email}
               required
+            />
+            <Input
+              label="Curso (opcional)"
+              name="curso"
+              placeholder="Ex.: Bacharelado em Sistemas de Informação"
+              hint="Aparece no seu passaporte esportivo."
+              error={erros.curso}
             />
             <Input
               label="Senha"

@@ -175,3 +175,25 @@ export function useTorneioDetalhe(slug: string | undefined) {
 
   return { ...estado, recarregar, aplicar }
 }
+
+/** Próximos jogos (não homologados) dos torneios em andamento — visão geral do aluno. */
+export function useProximosJogos() {
+  const { torneios } = useTorneios()
+  const [jogos, setJogos] = useState<typeof proximosJogos>(apiHabilitada ? [] : proximosJogos)
+
+  useEffect(() => {
+    if (!apiHabilitada) return
+    const emAndamento = torneios.filter((torneio) => torneio.status === 'andamento')
+    Promise.all(emAndamento.map((torneio) => torneiosApi.detalhar(torneio.slug).then(({ torneio: detalhe }) => detalhe)))
+      .then((detalhes) =>
+        setJogos(
+          detalhes
+            .flatMap((detalhe) => proximos(detalhe))
+            .slice(0, 3),
+        ),
+      )
+      .catch(() => setJogos([]))
+  }, [torneios])
+
+  return jogos
+}
