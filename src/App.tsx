@@ -15,6 +15,7 @@ import { TorneioDetalhe } from '@/screens/public/TorneioDetalhe'
 import { Noticias } from '@/screens/public/Noticias'
 import { Entrar } from '@/screens/public/Entrar'
 import { Verificar } from '@/screens/public/Verificar'
+import { RecuperarSenha } from '@/screens/public/RecuperarSenha'
 import { DashboardAluno } from '@/screens/app/DashboardAluno'
 import { MinhasInscricoes } from '@/screens/app/MinhasInscricoes'
 import { Passaporte } from '@/screens/app/Passaporte'
@@ -86,6 +87,7 @@ export default function App() {
           <Route element={<AuthLayout />}>
             <Route path="entrar" element={<Entrar />} />
             <Route path="verificar" element={<Verificar />} />
+            <Route path="recuperar-senha" element={<RecuperarSenha />} />
           </Route>
 
           <Route

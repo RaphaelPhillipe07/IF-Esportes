@@ -164,6 +164,10 @@ export const authApi = {
   reenviarCodigo: (email: string) =>
     requisicao<{ mensagem: string }>('/auth/reenviar-codigo', { metodo: 'POST', corpo: { email }, autenticada: false }),
   logout: () => requisicao<void>('/auth/logout', { metodo: 'POST', autenticada: false }),
+  esqueciSenha: (email: string) =>
+    requisicao<{ mensagem: string }>('/auth/esqueci-senha', { metodo: 'POST', corpo: { email }, autenticada: false }),
+  redefinirSenha: (email: string, codigo: string, novaSenha: string) =>
+    requisicao<void>('/auth/redefinir-senha', { metodo: 'POST', corpo: { email, codigo, novaSenha }, autenticada: false }),
 }
 
 export const catalogoApi = {

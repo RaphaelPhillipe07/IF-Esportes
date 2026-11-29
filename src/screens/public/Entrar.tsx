@@ -120,6 +120,8 @@ export function Entrar() {
       <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate={apiHabilitada}>
         {erroGeral ? (
           <Alert tone="danger" icon={AlertTriangle} title={erroGeral} />
+        ) : searchParams.get('senha') === 'redefinida' && aba === 'entrar' ? (
+          <Alert tone="success" icon={CheckCircle2} title="Senha redefinida. Entre com a nova senha." />
         ) : null}
         {aba === 'entrar' ? (
           <>
@@ -162,7 +164,7 @@ export function Entrar() {
                 />
                 Lembrar de mim
               </label>
-              <Link to="/entrar" className="text-[11px] font-semibold text-brand-700 hover:text-brand-900">
+              <Link to="/recuperar-senha" className="text-[11px] font-semibold text-brand-700 hover:text-brand-900">
                 Esqueci minha senha
               </Link>
             </div>
