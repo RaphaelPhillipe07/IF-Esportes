@@ -13,7 +13,8 @@ import {
 } from 'lucide-react'
 import { brand } from '@/config/brand'
 import { cn } from '@/lib/cn'
-import { ButtonLink } from '@/components/ui'
+import { inicioPorPapel, useAuth } from '@/auth/AuthContext'
+import { Avatar, ButtonLink } from '@/components/ui'
 import { Logo, LogoMark } from '@/components/Brand'
 
 const navItems = [
@@ -26,6 +27,9 @@ const navItems = [
 export function PublicLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
+  // Modo integrado com sessão aberta: em vez de "Entrar / Criar conta", leva à área do usuário.
+  const { usuario } = useAuth()
+  const minhaArea = usuario ? inicioPorPapel[usuario.papel] : null
 
   useEffect(() => {
     setMenuOpen(false)
@@ -90,12 +94,26 @@ export function PublicLayout() {
             >
               <Search className="h-[18px] w-[18px]" aria-hidden />
             </Link>
-            <ButtonLink to="/entrar" variant="ghost" size="sm">
-              Entrar
-            </ButtonLink>
-            <ButtonLink to="/entrar?tab=cadastro" size="sm">
-              Criar conta
-            </ButtonLink>
+            {usuario && minhaArea ? (
+              <>
+                <span className="ml-1 flex items-center gap-2 text-[12px] font-medium text-ink-700">
+                  <Avatar name={usuario.nome} size="sm" />
+                  {usuario.nome.split(' ')[0]}
+                </span>
+                <ButtonLink to={minhaArea} size="sm">
+                  Minha área
+                </ButtonLink>
+              </>
+            ) : (
+              <>
+                <ButtonLink to="/entrar" variant="ghost" size="sm">
+                  Entrar
+                </ButtonLink>
+                <ButtonLink to="/entrar?tab=cadastro" size="sm">
+                  Criar conta
+                </ButtonLink>
+              </>
+            )}
           </div>
 
           <button
@@ -123,14 +141,22 @@ export function PublicLayout() {
                 </Link>
               ))}
             </nav>
-            <div className="mt-4 grid grid-cols-2 gap-2">
-              <ButtonLink to="/entrar" variant="secondary" size="sm">
-                Entrar
-              </ButtonLink>
-              <ButtonLink to="/entrar?tab=cadastro" size="sm">
-                Criar conta
-              </ButtonLink>
-            </div>
+            {usuario && minhaArea ? (
+              <div className="mt-4">
+                <ButtonLink to={minhaArea} size="sm" className="w-full justify-center">
+                  Minha área · {usuario.nome.split(' ')[0]}
+                </ButtonLink>
+              </div>
+            ) : (
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                <ButtonLink to="/entrar" variant="secondary" size="sm">
+                  Entrar
+                </ButtonLink>
+                <ButtonLink to="/entrar?tab=cadastro" size="sm">
+                  Criar conta
+                </ButtonLink>
+              </div>
+            )}
           </div>
         ) : null}
       </header>
