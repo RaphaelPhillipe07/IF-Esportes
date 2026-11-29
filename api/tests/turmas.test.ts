@@ -1,0 +1,97 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { prisma } from '../src/lib/prisma.js'
+import { api, bearer, criarTurma, limparBanco, usuarioLogado } from './helpers.js'
+
+beforeEach(limparBanco)
+
+const novaTurma = {
+  nome: 'Turma D',
+  local: 'Piscina do Campus',
+  dias: ['SEX'],
+  horaInicio: '07:00',
+  horaFim: '08:00',
+  capacidade: 12,
+}
+
+async function modalidade(slug = 'natacao') {
+  return prisma.modalidade.create({
+    data: { slug, nome: 'Natação', categoria: 'AQUATICA', descricao: 'Teste', local: 'Piscina do Campus', instrutor: 'Profa. Teste' },
+  })
+}
+
+describe('cadastro de turma (somente ADMIN)', () => {
+  it('ADMIN cadastra; a turma aparece no catálogo público e a ação vai para a auditoria', async () => {
+    await modalidade()
+    const admin = await usuarioLogado('ADMIN')
+
+    const resposta = await api().post('/api/modalidades/natacao/turmas').set(bearer(admin.token)).send(novaTurma).expect(201)
+    expect(resposta.body.turma).toMatchObject({ codigo: 'nat-d', diasTexto: 'Sexta', vagasRestantes: 12, situacao: 'aberta' })
+
+    const catalogo = await api().get('/api/modalidades/natacao').expect(200)
+    expect(catalogo.body.modalidade.turmas.map((t: { codigo: string }) => t.codigo)).toContain('nat-d')
+    expect(await prisma.logAuditoria.count({ where: { acao: 'TURMA_CRIADA', usuarioId: admin.usuario.id } })).toBe(1)
+  })
+
+  it('ALUNO e ATLETICA recebem 403', async () => {
+    await modalidade()
+    for (const papel of ['ALUNO', 'ATLETICA'] as const) {
+      const { token } = await usuarioLogado(papel)
+      await api().post('/api/modalidades/natacao/turmas').set(bearer(token)).send(novaTurma).expect(403)
+    }
+  })
+
+  it('valida campos: horário invertido, capacidade e dias', async () => {
+    await modalidade()
+    const admin = await usuarioLogado('ADMIN')
+    const resposta = await api()
+      .post('/api/modalidades/natacao/turmas')
+      .set(bearer(admin.token))
+      .send({ ...novaTurma, horaInicio: '09:00', horaFim: '08:00', capacidade: 0, dias: [] })
+      .expect(400)
+    expect(Object.keys(resposta.body.erro.campos)).toEqual(expect.arrayContaining(['capacidade', 'dias']))
+  })
+
+  it('RF-02.4: bloqueia conflito de espaço no mesmo local, dia e horário', async () => {
+    await modalidade()
+    await criarTurma({ local: 'Piscina do Campus', dias: ['SEX'], horaInicio: '07:30', horaFim: '08:30' })
+    const admin = await usuarioLogado('ADMIN')
+
+    const resposta = await api().post('/api/modalidades/natacao/turmas').set(bearer(admin.token)).send(novaTurma).expect(409)
+    expect(resposta.body.erro.codigo).toBe('CONFLITO_DE_ESPACO')
+  })
+
+  it('aumentar a capacidade promove automaticamente quem está na fila', async () => {
+    const turma = await criarTurma({ capacidade: 1 })
+    const [a, b] = await Promise.all([usuarioLogado(), usuarioLogado()])
+    await api().post('/api/inscricoes').set(bearer(a.token)).send({ turmaId: turma.id, aceiteRegulamento: true }).expect(201)
+    await api().post('/api/inscricoes').set(bearer(b.token)).send({ turmaId: turma.id, aceiteRegulamento: true }).expect(201)
+
+    const admin = await usuarioLogado('ADMIN')
+    const resposta = await api().patch(`/api/turmas/${turma.id}`).set(bearer(admin.token)).send({ capacidade: 2 }).expect(200)
+    expect(resposta.body.turma).toMatchObject({ ocupadas: 2, fila: 0 })
+
+    await api().patch(`/api/turmas/${turma.id}`).set(bearer(admin.token)).send({ capacidade: 1 }).expect(409)
+  })
+})
+
+describe('administração de papéis (RF-01.4)', () => {
+  it('só ADMIN altera papel; a troca revoga as sessões do usuário', async () => {
+    const admin = await usuarioLogado('ADMIN')
+    const aluno = await usuarioLogado()
+
+    await api().patch(`/api/admin/usuarios/${admin.usuario.id}/papel`).set(bearer(aluno.token)).send({ papel: 'ADMIN' }).expect(403)
+
+    const resposta = await api()
+      .patch(`/api/admin/usuarios/${aluno.usuario.id}/papel`)
+      .set(bearer(admin.token))
+      .send({ papel: 'ATLETICA' })
+      .expect(200)
+    expect(resposta.body.usuario.papel).toBe('ATLETICA')
+    expect(await prisma.sessao.count({ where: { usuarioId: aluno.usuario.id, revogadaEm: null } })).toBe(0)
+  })
+
+  it('ADMIN não pode rebaixar a si mesmo', async () => {
+    const admin = await usuarioLogado('ADMIN')
+    await api().patch(`/api/admin/usuarios/${admin.usuario.id}/papel`).set(bearer(admin.token)).send({ papel: 'ALUNO' }).expect(409)
+  })
+})
