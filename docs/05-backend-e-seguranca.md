@@ -141,7 +141,11 @@ inscricoesRoutes.post('/:id/homologar', autorizar('ADMIN', 'ATLETICA'), controll
 | `POST /inscricoes/:id/cancelar` | — | ✅ (só as próprias) | — | ✅ (qualquer) |
 | `GET /inscricoes`, `POST /:id/homologar` | — | — | ✅ | ✅ |
 | `POST/PATCH /modalidades[/:slug]`, `POST /modalidades/:slug/turmas`, `PATCH /turmas/:id` | — | — | — | ✅ |
+| `PATCH /partidas/:id` (homologar/corrigir resultado) | — | — | ✅ | ✅ |
+| `POST/PATCH /torneios…`, `POST /torneios/:slug/chave`, `POST /torneios/:slug/equipes/:id/decidir` | — | — | ✅ | ✅ |
 | `GET/PATCH /admin/usuarios…`, `GET /admin/auditoria` | — | — | — | ✅ |
+
+**RN-09 — homologação e grade oficial:** resultados de partida e inscrições em turma podem ser homologados por ADMIN e ATLETICA; a grade oficial (modalidade, turma e horário) é alterada **somente por ADMIN**. O TAP usava “RN-05” para essa regra, mas a RN-05 do projeto trata da criação da atlética — a matriz acima é a fonte da verdade e a divergência está justificada em [`docs/08`](08-riscos.md) §3.3.
 
 Há duas camadas de controle:
 
@@ -251,7 +255,7 @@ cd api
 npm test        # aplica as migrations no banco ifesportes_test e roda Vitest + Supertest
 ```
 
-71 testes em 11 arquivos:
+73 testes em 11 arquivos:
 
 | Arquivo | Cobre |
 |---|---|
@@ -263,7 +267,7 @@ npm test        # aplica as migrations no banco ifesportes_test e roda Vitest + 
 | `tests/torneios.test.ts` | Chave com byes, pontos corridos, classificação; fluxo atlética → inscrição → aprovação → chave → homologação; RN-03 com antes/depois; RN-08; torneio individual. |
 | `tests/passaporte.test.ts` | Frequência, histórico, medalha de campeão, conquistas, ranking mensal com nome abreviado; passaporte exclusivo do aluno. |
 | `tests/noticias.test.ts` | Rascunho invisível, publicação, edital/destaque só da coordenação, destaque único, anexo `javascript:` recusado, edição alheia bloqueada. |
-| `tests/relatorios.test.ts` | CSV (separador, BOM, aspas, CSV injection), indicadores conferem com a base, exportação só ADMIN e auditada. |
+| `tests/relatorios.test.ts` | CSV (separador, BOM, aspas, CSV injection), indicadores conferem com a base, exportação só ADMIN e auditada, anonimização de inscritos/fila (`?anonimizar=true`). |
 | `tests/espacos.test.ts` | Cadastro só ADMIN, conflito com aula e com reserva, grade semanal, data passada, cancelamento por dono/ADMIN. |
 | `tests/loja.test.ts` | Estoque nunca negativo e alerta de mínimo, isolamento entre atléticas, transições da encomenda, empréstimo/devolução, aluno sem acesso. |
 

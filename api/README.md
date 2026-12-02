@@ -170,8 +170,8 @@ Base: `/api`. Erros sempre no formato `{ "erro": { "codigo", "mensagem", "campos
 | GET | `/api/noticias/gestao` | ATLETICA, ADMIN | Publicações próprias (ADMIN: todas) |
 | POST / PATCH | `/api/noticias[/:slug]` | ATLETICA, ADMIN | Cria / edita, `publicar`, `destaque` (só ADMIN), anexos |
 | GET | `/api/relatorios/painel?semestre=` | ADMIN | Indicadores e gráficos do semestre |
-| GET | `/api/relatorios/inscritos`, `/fila` | ADMIN | Listas filtráveis |
-| GET | `/api/relatorios/exportar/:tipo` | ADMIN | CSV de `inscritos`, `fila`, `ocupacao` ou `auditoria` (auditado) |
+| GET | `/api/relatorios/inscritos`, `/fila` | ADMIN | Listas filtráveis; `?anonimizar=true` mascara nome/matrícula |
+| GET | `/api/relatorios/exportar/:tipo` | ADMIN | CSV de `inscritos`, `fila`, `ocupacao` ou `auditoria` (auditado); `?anonimizar=true` em inscritos/fila |
 | GET / POST | `/api/espacos` | ATLETICA, ADMIN (cadastro só ADMIN) | Espaços com situação agora |
 | GET | `/api/espacos/:id/agenda?semana=` | ATLETICA, ADMIN | Grade semanal |
 | POST | `/api/espacos/:id/reservas` | ATLETICA, ADMIN | Reserva sem conflito |

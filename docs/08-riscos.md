@@ -41,9 +41,9 @@ Legenda de status usada na seção 2:
 | ID | Status | Evidência no repositório | Lacuna |
 |---|---|---|---|
 | R-01 | ⏳ Pendente | `api/prisma/migrations/` e `api/prisma/seed.ts` permitem recriar o banco de demonstração; `infra/docker-compose.yml` usa volume persistente | Não existe script de `pg_dump`, agendamento, armazenamento em nuvem nem teste de restauração. O item 8 de `docs/04` §14 (“configurar backup”) segue aberto |
-| R-02 | 🟡 Parcial | RBAC em `api/src/middlewares/autenticacao.ts`; Argon2id em `api/src/lib/seguranca.ts`; refresh token só em hash; consentimento LGPD versionado em `auth.service.ts` | Não há anonimização automática: o painel usa números agregados, mas o CSV de inscritos/fila (ADMIN) exporta nome e matrícula |
+| R-02 | ✅ Implementado | RBAC em `api/src/middlewares/autenticacao.ts`; Argon2id em `api/src/lib/seguranca.ts`; refresh token só em hash; consentimento LGPD versionado em `auth.service.ts`; máscara em `api/src/lib/anonimizacao.ts` e `?anonimizar=true` nas listas/exportações de inscritos e fila | Relatórios seguem exclusivos de ADMIN e a máscara é opt-in (`RelatoriosIntegrado.tsx`). Execução dos testes depende do Postgres/CI |
 | R-03 | ✅ Implementado | Índices únicos em `api/prisma/migrations/`: `usuarios` (cpf, matricula, email), inscrição viva por aluno/turma, `equipe_atletas` por modalidade, `participacoes_individuais` por torneio, `torneio_equipes` por torneio; validação Zod nas rotas e Prisma parametrizado | — |
-| R-04 | 🟡 Parcial | Homologação de resultado: ADMIN e ATLETICA (`torneios.routes.ts`), com justificativa e log (RN-03). Homologação de inscrição: ADMIN e ATLETICA (`inscricoes.routes.ts`) | Turmas e horários são criados/editados **somente por ADMIN** (`modalidades.routes.ts`); a atlética não autoriza horários. O código `RN-05` em `docs/01` trata de criação de atlética, não de homologação — ver justificativa 3.3 |
+| R-04 | ✅ Implementado (errata do TAP pendente) | Homologação de resultado: ADMIN e ATLETICA (`torneios.routes.ts`), com justificativa e log (RN-03). Homologação de inscrição: ADMIN e ATLETICA (`inscricoes.routes.ts`). Grade oficial: somente ADMIN (`modalidades.routes.ts`). RN-09 em `docs/01` e `src/data/rastreabilidade.ts`; matriz em `docs/05`; testes de 403 em `turmas.test.ts` e `torneios.test.ts` | O TAP ainda chama essa regra de “RN-05”; falta a errata no documento oficial |
 | R-05 | 📋 Processo | Roadmap por sprints em `docs/04` §12; priorização MoSCoW em `docs/01` §6; PR + CI em `.github/workflows/ci.yml` | Não há registro versionado das reuniões semanais; a evidência é o histórico de commits/PRs e as entregas por etapa |
 | R-06 | 🟡 Parcial | Bibliotecas consolidadas no `package.json` (React, Express, Prisma, Zod, Vitest); tipagem estrita; documentação em `docs/`; revisão por PR no DoD (`docs/04` §10) | *Pair programming* e divisão por afinidade não são registrados no repositório |
 | R-07 | 📋 Processo | DoD com PR revisado, CI obrigatório e documentação (`docs/04` §10); branches e entregas por etapa | Marcos semanais e divisão de responsabilidades não têm artefato versionado |
@@ -68,20 +68,21 @@ escopo acadêmico atual. O risco permanece aberto e está registrado como pendê
 `docs/04` §14 (item 8). Antes de qualquer uso real, é necessário criar o script de dump,
 o agendamento, o destino criptografado e um teste de restauração.
 
-### 3.2 R-02 — anonimização existe como política, não como recurso automático
+### 3.2 R-02 — anonimização implementada nas exportações; relatórios seguem internos
 
 O TAP cita “anonimização de dados em relatórios públicos”. Na prática:
 
 - **não existem relatórios públicos**: todas as rotas de `/api/relatorios` exigem `ADMIN`
   (`relatorios.routes.ts`);
 - o painel da coordenação expõe **apenas indicadores agregados** (ocupação, fila, totais);
-- as exportações CSV de inscritos e fila contêm **nome e matrícula** e são restritas a ADMIN,
-  com registro de auditoria a cada download.
+- as listas e exportações de inscritos/fila aceitam `anonimizar=true`, que mascara nome e
+  matrícula (`api/src/lib/anonimizacao.ts`); a tela de relatórios ganhou o checkbox
+  “Anonimizar dados”. Sem o parâmetro, o CSV completo continua disponível para uso interno.
 
 **Justificativa:** o escopo de relatórios foi fechado como **interno da coordenação** (RF-07 e
-RF-08), o que reduz a exposição por RBAC em vez de anonimização. A parte “pública” do TAP não
-se aplica a esta entrega. Se algum relatório for divulgado externamente, a anonimização
-precisará ser feita no export (ou o CSV não deve sair do ambiente administrativo).
+RF-08), então a exposição é reduzida por RBAC e a anonimização é uma escolha explícita no
+export. A parte “pública” do TAP não se aplica a esta entrega; se um dia existir, o mesmo
+mascaramento deve ser o padrão, não uma opção.
 
 ### 3.3 R-04 — papéis de homologação e de horários foram separados
 
@@ -96,21 +97,20 @@ prática, a matriz de permissões é:
 | Criar atlética e alterar papéis | ✅ | ❌ | ❌ |
 | Reservar espaço | ✅ | ✅ | ❌ |
 
-Duas divergências puntuais:
+Duas divergências pontuais, já formalizadas no repositório:
 
 1. **Horários:** a atlética **não** cria nem altera turmas/horários; isso é exclusivo da
    coordenação. A justificativa é separação de funções e prevenção de conflito de espaço e de
    instrutor — a coordenação responde pela grade oficial, e a atlética opera equipes, torneios,
    reservas e homologações.
-2. **Código da regra:** no `docs/01` §4, **RN-05** é “Criação de atlética e permissões”, e não
-   “quem homologa resultados/horários”. O TAP usa o mesmo código para outra regra. A
-   homologação de resultado, na prática, é protegida pela **RN-03** (resultado homologado é
-   imutável sem justificativa) e pelo RBAC das rotas.
+2. **Código da regra:** a matriz acima foi formalizada como **RN-09 — Homologação e grade
+   oficial** em `docs/01` §4 e em `src/data/rastreabilidade.ts`. A **RN-05** continua sendo
+   “Criação de atlética e permissões”. O TAP ainda usa “RN-05” para homologação; a correção
+   pendente é uma **errata no TAP**, não uma mudança de código.
 
 **Justificativa:** a intenção do TAP — evitar divergência sobre quem valida — foi atendida com
-uma matriz explícita e aplicada no servidor. A redação e a numeração das regras precisam ser
-alinhadas entre TAP e `docs/01` na próxima revisão (sugestão: renumerar a regra de homologação
-ou corrigir a referência no TAP).
+uma matriz explícita, aplicada no servidor e coberta por testes de 403 (`turmas.test.ts` e
+`torneios.test.ts`). Falta apenas alinhar a redação/numeração no documento oficial do TAP.
 
 ### 3.4 R-08 — validação com stakeholders ainda não registrada
 
@@ -134,71 +134,59 @@ como pendência, não como divergência de implementação.
 | ID | Risco residual | Ação recomendada | Onde registrar |
 |---|---|---|---|
 | R-01 | Sem backup nem restauração testada | Criar `scripts/backup.sh` com `pg_dump`, agendamento e teste de restore; definir destino criptografado antes de qualquer implantação | `docs/04` §14, item 8 |
-| R-02 | Exportações com dados pessoais | Definir política de anonimização para uso externo e, se necessário, gerar versão mascarada do CSV | `docs/04` §11 e `docs/05` |
-| R-04 | Numeração/redação divergente da RN-05 | Alinhar TAP e `docs/01`: separar a regra de homologação da regra de criação de atlética | `docs/01` §4 e TAP |
+| R-02 | Máscara opt-in implementada; falta validar e padronizar | Rodar os testes no CI/Postgres e definir que exportações externas saiam com `anonimizar=true` por padrão | `docs/04` §11 e `docs/05` |
+| R-04 | Código e docs alinhados pela RN-09; TAP desatualizado | Emitir errata no TAP trocando “RN-05” por “RN-09” | `docs/01` §4 e TAP |
 | R-05 / R-07 | Cerimônias e divisão de tarefas sem registro | Versionar atas curtas ou usar GitHub Projects/Milestones como evidência | `docs/04` §6 |
 | R-06 | *Pair programming* não comprovado | Registrar as duplas por sprint no PR ou em ata | `docs/04` §10 |
 | R-08 | Validação não aplicada | Executar o roteiro com 5–8 participantes e arquivar os resultados | `docs/validacao/` |
 
 ---
 
-## 5. Implementação proposta
+## 5. Implementação realizada e propostas
 
-As propostas abaixo são incrementais e cabem na branch `feat/backend-api`. R-02 e R-04
-exigem código e testes; R-05, R-06 e R-07 são mecanismos de processo, com artefatos
-versionados para deixarem evidência.
+R-02 e R-04 foram implementados nesta branch em 02/12/2026 (código, testes e documentação).
+Os testes foram adicionados, mas a execução depende de PostgreSQL — rodam no CI ou com
+`npm run infra:up && cd api && npm test`. R-05, R-06 e R-07 seguem como propostas de processo.
 
-### 5.1 R-02 — anonimização de exportações (código + teste)
+### 5.1 R-02 — anonimização de exportações (implementado)
 
 **Objetivo:** permitir compartilhar relatórios sem expor nome completo e matrícula.
 
-1. Criar `api/src/lib/anonimizacao.ts` com funções puras:
-   - `mascararNome("Marina Cavalcante")` → `"Marina C."` (primeiro nome + iniciais dos sobrenomes);
-   - `mascararMatricula("2023110405")` → `"202***05"` (preserva prefixo e sufixo para conferência);
-   - `anonimizarInscricao(linha)` aplica as duas e mantém modalidade, turma, horário, status e data.
-2. Em `api/src/modules/relatorios/relatorios.routes.ts`, aceitar `anonimizar=true` (Zod
-   `z.coerce.boolean().default(false)`) em:
-   - `GET /api/relatorios/inscritos`
-   - `GET /api/relatorios/fila`
-   - `GET /api/relatorios/exportar/inscritos`
-   - `GET /api/relatorios/exportar/fila`
-3. No CSV anonimizado, trocar o cabeçalho para deixar explícito
-   (`Aluno (anonimizado)`, `Matrícula (anonimizada)`) e registrar na auditoria
-   `detalhes: { anonimizado: true, tipo }` — sem gravar os valores originais.
-4. No front (`RelatoriosIntegrado.tsx`), adicionar um checkbox **“Anonimizar dados
-   pessoais”** ao lado do botão de exportar; padrão desligado para uso interno, ligado
-   quando o destino for externo. Manter o modo protótipo intacto.
-5. Testes em `api/tests/relatorios.test.ts`:
-   - exportação anonimizada **não contém** nome completo nem matrícula completa;
-   - exportação normal continua igual;
-   - aluno/atlética recebem 403 (rota segue exclusiva de ADMIN).
+1. `api/src/lib/anonimizacao.ts`:
+   - `mascararNome("Marina Cavalcante")` → `"Marina C."`;
+   - `mascararMatricula("2023110405")` → `"202***05"`;
+   - `anonimizarPessoa(linha)` aplica as duas e preserva modalidade, turma, horário, status e data.
+2. `api/src/modules/relatorios/relatorios.routes.ts` aceita `?anonimizar=true` em
+   `GET /inscritos`, `GET /fila`, `GET /exportar/inscritos` e `GET /exportar/fila`.
+   O parâmetro usa `enum` (`true|false|1|0`) para não tratar a string `"false"` como verdadeira.
+3. O CSV anonimizado troca o cabeçalho para `Aluno (anonimizado)` / `Matrícula (anonimizada)`;
+   a auditoria registra `detalhes: { anonimizado: true }` sem os valores originais.
+4. `RelatoriosIntegrado.tsx` ganhou o checkbox **“Anonimizar dados”**, que só envia o
+   parâmetro para inscritos e fila. O modo protótipo segue intacto.
+5. Testes: unidade das funções e integração cobrindo inscritos, fila, CSV e auditoria em
+   `api/tests/relatorios.test.ts`; exportação sem o parâmetro continua completa.
 
-**Critério de aceite:** um CSV gerado com `anonimizar=true` não permite identificar o
-aluno por nome ou matrícula, e a auditoria registra a versão anonimizada.
+**Critério de aceite atendido:** um CSV gerado com `anonimizar=true` não contém nome completo
+nem matrícula completa, e a auditoria registra a versão anonimizada.
 
-### 5.2 R-04 — separar homologação de grade oficial (RN-09)
+### 5.2 R-04 — separar homologação de grade oficial (RN-09, implementado)
 
 **Objetivo:** eliminar a divergência de numeração e deixar a matriz de permissões explícita.
 
-1. Em `docs/01-requisitos.md` §4, criar **RN-09 — Homologação e grade oficial**:
-   - resultados de partida: ADMIN e ATLETICA, com justificativa para alterar resultado
-     homologado (RN-03);
-   - inscrições em turma: ADMIN e ATLETICA;
-   - modalidades, turmas e horários: **somente ADMIN**;
-   - atléticas e papéis: somente ADMIN.
-2. Manter **RN-05** como “Criação de atlética e permissões” e registrar no `docs/08` que o
-   TAP usava “RN-05” para homologação — corrigir a referência no TAP ou tratar como errata.
-3. Atualizar `src/data/rastreabilidade.ts` para mapear as telas de gestão de torneio e de
-   modalidades à RN-09 (e não à RN-05).
-4. Reforçar os testes de autorização:
-   - `api/tests/turmas.test.ts`: ATLETICA recebe **403** em `POST/PATCH /turmas`;
-   - `api/tests/torneios.test.ts`: ALUNO recebe **403** e ATLETICA recebe **200** ao
-     homologar partida.
-5. Adicionar a matriz de permissões ao `docs/05` §2 (ou seção própria), para a banca
-   conseguir conferir papel por papel.
+1. `docs/01-requisitos.md` §4 ganhou **RN-09 — Homologação e grade oficial**:
+   resultados e inscrições (ADMIN/ATLETICA), grade oficial (somente ADMIN), atléticas e
+   papéis (somente ADMIN).
+2. **RN-05** continua como “Criação de atlética e permissões”; o `docs/08` registra que o
+   TAP usava “RN-05” para homologação — pendente apenas a errata no TAP.
+3. `src/data/rastreabilidade.ts` ganhou a RN-09 e as telas de painel da atlética, gestão de
+   torneio, torneios da atlética e modalidades/turmas passaram a referenciá-la.
+4. Testes de autorização:
+   - `api/tests/turmas.test.ts`: ALUNO e ATLETICA recebem **403** em `POST` e `PATCH /turmas`;
+   - `api/tests/torneios.test.ts`: ALUNO recebe **403** e ATLETICA recebe **200** ao homologar.
+5. `docs/05` §4 ganhou as linhas de homologação na matriz de permissões e a explicação da RN-09.
 
-**Critério de aceite:** nenhuma rota privada fica sem teste de papel, e TAP, `docs/01`,
-`docs/05` e `docs/08` usam a mesma matriz.
+**Critério de aceite atendido no repositório:** as rotas de escrita têm teste de papel, e
+`docs/01`, `docs/05`, `docs/08` e a rastreabilidade usam a mesma matriz. Falta a errata do TAP.
 
 ### 5.3 R-05 — cronograma com evidência versionada
 

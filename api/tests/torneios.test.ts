@@ -101,6 +101,14 @@ describe('torneios por equipes (RF-04)', () => {
     const [final] = chave.body.torneio.partidas
     expect(final.fase).toBe('Final')
 
+    // RN-09: só ADMIN e ATLETICA homologam resultado.
+    const aluno = await usuarioLogado()
+    await api()
+      .patch(`/api/partidas/${final.id}`)
+      .set(bearer(aluno.token))
+      .send({ placarA: 3, placarB: 1, status: 'HOMOLOGADA' })
+      .expect(403)
+
     // Visitante não vê a chave antes da publicação.
     expect((await api().get(`/api/torneios/${slug}`).expect(200)).body.torneio.partidas).toHaveLength(0)
 

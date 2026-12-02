@@ -32,11 +32,13 @@ describe('cadastro de turma (somente ADMIN)', () => {
     expect(await prisma.logAuditoria.count({ where: { acao: 'TURMA_CRIADA', usuarioId: admin.usuario.id } })).toBe(1)
   })
 
-  it('ALUNO e ATLETICA recebem 403', async () => {
+  it('ALUNO e ATLETICA recebem 403 no cadastro e na edição', async () => {
     await modalidade()
+    const turma = await criarTurma({})
     for (const papel of ['ALUNO', 'ATLETICA'] as const) {
       const { token } = await usuarioLogado(papel)
       await api().post('/api/modalidades/natacao/turmas').set(bearer(token)).send(novaTurma).expect(403)
+      await api().patch(`/api/turmas/${turma.id}`).set(bearer(token)).send({ capacidade: 10 }).expect(403)
     }
   })
 

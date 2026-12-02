@@ -15,6 +15,7 @@ export function RelatoriosIntegrado() {
   const [fila, setFila] = useState<LinhaFilaApi[]>([])
   const [logs, setLogs] = useState<LogAuditoriaApi[]>([])
   const [erro, setErro] = useState<string | null>(null)
+  const [anonimizar, setAnonimizar] = useState(false)
 
   useEffect(() => {
     setPainel(null)
@@ -32,7 +33,10 @@ export function RelatoriosIntegrado() {
   async function exportar(tipo: 'inscritos' | 'fila' | 'ocupacao' | 'auditoria') {
     setErro(null)
     try {
-      await relatoriosApi.exportar(tipo, tipo === 'ocupacao' ? `semestre=${semestre}` : '')
+      const parametros = new URLSearchParams()
+      if (tipo === 'ocupacao') parametros.set('semestre', semestre)
+      if (anonimizar && (tipo === 'inscritos' || tipo === 'fila')) parametros.set('anonimizar', 'true')
+      await relatoriosApi.exportar(tipo, parametros.toString())
       setLogs((await adminApi.auditoria(30)).logs)
     } catch (falha) {
       setErro(falha instanceof ApiError ? falha.message : 'Não foi possível exportar.')
@@ -49,6 +53,18 @@ export function RelatoriosIntegrado() {
         description="Indicadores de inscrição e ocupação calculados a partir da base, fila de espera e histórico de ações da plataforma."
         actions={
           <>
+            <label
+              className="flex h-10 items-center gap-2 rounded-xl border border-ink-200 bg-white px-3 text-[11px] font-medium text-ink-600"
+              title="Mascara nome e matrícula nas exportações de inscritos e fila"
+            >
+              <input
+                type="checkbox"
+                checked={anonimizar}
+                onChange={(event) => setAnonimizar(event.target.checked)}
+                className="h-3.5 w-3.5 rounded border-ink-300 text-brand-700 focus:ring-brand-500"
+              />
+              Anonimizar dados
+            </label>
             <Select aria-label="Semestre do relatório" value={semestre} onChange={(event) => setSemestre(event.target.value)} className="h-10 w-[130px] text-[12px]">
               <option value="2026.2">2026.2</option>
               <option value="2026.1">2026.1</option>
@@ -232,8 +248,9 @@ export function RelatoriosIntegrado() {
 
       <div className="flex items-start gap-2 rounded-xl border border-ink-200 bg-white px-4 py-3 text-[11px] text-ink-400">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden />
-        Dados pessoais tratados conforme a LGPD: relatórios mostram nome e matrícula, nunca CPF. Logs não guardam senhas,
-        tokens nem códigos.
+        Dados pessoais tratados conforme a LGPD: relatórios mostram nome e matrícula, nunca CPF. Ao compartilhar
+        inscritos ou fila fora da coordenação, marque <strong className="font-semibold text-ink-600">Anonimizar dados</strong>.
+        Logs não guardam senhas, tokens nem códigos.
       </div>
     </div>
   )

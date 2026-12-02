@@ -44,7 +44,7 @@ Uma plataforma web responsiva para centralizar modalidades, turmas, inscrições
 | 58 RF aprovados mapeados em tela | ✅ 58/58 atendidos |
 | Requisitos refinados | ✅ documentados |
 | CI + deploy no GitHub Pages | ✅ ativos (`.github/workflows/`) |
-| Backend/API — todos os módulos (auth, inscrições, presença, torneios, passaporte, notícias, relatórios, espaços, loja) | ✅ [`api/`](api/README.md) · 71 testes |
+| Backend/API — todos os módulos (auth, inscrições, presença, torneios, passaporte, notícias, relatórios, espaços, loja) | ✅ [`api/`](api/README.md) · 73 testes |
 | Front em modo integrado (todas as telas com dados reais) | ✅ com `VITE_API_URL` |
 | Modelo de dados (MER, 23 tabelas) | ✅ [`docs/06-modelo-de-dados.md`](docs/06-modelo-de-dados.md) |
 | Execução local (Docker Compose: PostgreSQL + Mailpit) | ✅ ver "Como rodar" |

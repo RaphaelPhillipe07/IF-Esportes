@@ -13,7 +13,7 @@
 | Repositório remoto | `origin` → `https://github.com/RaphaelPhillipe07/IF-Esportes.git` |
 | Branch estável | `main` — publicada automaticamente no GitHub Pages |
 | Branch de trabalho | `feat/backend-api` — API, banco de dados e front integrado (será incorporada à `main` por Pull Request) |
-| Entrega atual | 27 telas navegáveis, 8 wireframes SVG, 58 RF aprovados (58/58 com tela), API REST com todos os módulos (71 testes) e front integrado |
+| Entrega atual | 27 telas navegáveis, 8 wireframes SVG, 58 RF aprovados (58/58 com tela), API REST com todos os módulos (73 testes) e front integrado |
 | CI | `.github/workflows/ci.yml` (front: typecheck + build + artefato · API: typecheck + testes com PostgreSQL + build) |
 | Deploy | `.github/workflows/deploy-pages.yml` (push na `main` → GitHub Pages) |
 | Template de PR | `.github/pull_request_template.md` |
