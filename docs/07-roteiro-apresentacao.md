@@ -38,20 +38,13 @@ Rode `npm run db:reset` antes de **cada** tomada de gravação: os cenários aba
 | 1.1 | **Problema, objetivo e público-alvo** | Home do app + `/galeria` (card da entrevista) | Hoje a inscrição é informal (falar com o professor), não há catálogo de horários, a presença é no "olhômetro" e a divulgação é fragmentada. O objetivo é centralizar modalidades, turmas, inscrições, torneios e o passaporte do atleta. Os públicos são visitante, aluno-atleta, atlética e coordenação. Citar a entrevista com a Letícia (presidente da Atlética Overclock): *"Só consegui me inscrever porque fui falar direto com o professor."* | README, `docs/01-requisitos.md` §1, `src/data/rastreabilidade.ts` (`relatoEntrevista`) | |
 | 1.2 | **Tecnologias e justificativas** | Slide/tabela ou `docs/05` §1 | Front em React 19 + TypeScript + Vite + Tailwind. API em Node + TypeScript + Express 5, com uma só linguagem no projeto inteiro. PostgreSQL pelas transações e travas de linha (vagas). Prisma pelo schema legível como MER e pelas migrations. Zod para validação, Argon2id para senhas e JWT para sessão, como pedem o RNF-03 e o doc 04. Docker para a infraestrutura local; GitHub Actions para CI e Pages. | `docs/05-backend-e-seguranca.md` §1 | |
 | 1.3 | **Etapas e entregas previstas** | Roadmap / milestones | Sprint 0 (descoberta e protótipo) → 1 (modalidades e vagas) → 2 (torneios) → 3 (perfil do atleta) → 4 (QA e apresentação). Entregues: 27 telas, galeria com rastreabilidade (58/58 RF), CI/CD, a API com todos os módulos (71 testes) e o MER com 23 tabelas. ⚠️ Conferir com a EAP do TAP. | `docs/04-repositorio-e-processo.md` §6 e §12 | |
-| 1.4 | **Riscos e mitigação** ⚠️ | Tabela (abaixo) | Usar os riscos do TAP. Se o TAP não detalhar, a tabela abaixo é uma sugestão coerente com o projeto. | TAP | |
+| 1.4 | **Riscos e mitigação** | `docs/08-riscos.md` (matriz do TAP + aderência) | Apresentar os 8 riscos do TAP (R-01 a R-08) com impacto e mitigação. Explicar as divergências: backup pendente, anonimização restrita a relatórios internos, horários só pela coordenação e validação ainda não aplicada. | `docs/08-riscos.md` | |
 | 1.5 | **Atividades, prazos e andamento** | Roadmap §12 do doc 04 / GitHub Projects | O que está ✅, 🔄 e ⏳. Destacar que o backend saiu de "próxima etapa" para entregue. | `docs/04` §12 | |
 | 1.6 | **Modelo do banco de dados** | `docs/06-modelo-de-dados.md` (diagrama) + Prisma Studio | São 23 tabelas em 7 grupos: identidade, catálogo/inscrições, presença, torneios, conteúdo, espaços e loja (o diagrama está em 4 partes). Pontos para explicar: aluno ↔ turma é N:N resolvida por `inscricoes` (com status e protocolo); `encontros` × `presencas` é a base da frequência; `equipe_atletas` garante o RN-08 com índice único. Mostrar também as restrições no banco: índices únicos parciais (inscrição viva, destaque único) e `CHECK` de horário, estoque e placar. | `api/prisma/schema.prisma`, `docs/06` | |
 
-**Riscos sugeridos** (substitua pelos do TAP, se houver):
-
-| Risco | Prob. / Impacto | Mitigação |
-|---|---|---|
-| Atraso do backend em relação às telas | Alta / Alto | MVP focado em autenticação e inscrições (Must); demais módulos seguem com dados mockados e entram por sprint. |
-| Baixa adesão de alunos e professores | Média / Alto | Validação com usuários (`docs/validacao/`), fluxo de inscrição em até 3 cliques (RNF-02), divulgação pela atlética. |
-| Vazamento de dados pessoais (LGPD) | Baixa / Alto | Argon2id, tokens com hash, minimização (sem CPF em listagens), consentimento versionado, logs sem dados sensíveis. |
-| Disputa de vagas / dados inconsistentes | Média / Médio | Transação com `FOR UPDATE` e índice único parcial; teste de concorrência automatizado. |
-| Rotatividade da equipe / conhecimento concentrado | Média / Médio | Documentação em `docs/`, PR revisado por outro integrante, CI obrigatório. |
-| Dependência de dados oficiais (horários, espaços) | Média / Médio | Cadastro de turmas pela coordenação no próprio sistema; seed só para demonstração. |
+> A matriz oficial do TAP, a situação de cada mitigação e as justificativas das divergências
+> estão em [`docs/08-riscos.md`](08-riscos.md). Use esse documento como fonte única na gravação;
+> não replique a tabela aqui.
 
 ---
 
