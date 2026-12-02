@@ -41,7 +41,7 @@ Legenda de status usada na seção 2:
 | ID | Status | Evidência no repositório | Lacuna |
 |---|---|---|---|
 | R-01 | ⏳ Pendente | `api/prisma/migrations/` e `api/prisma/seed.ts` permitem recriar o banco de demonstração; `infra/docker-compose.yml` usa volume persistente | Não existe script de `pg_dump`, agendamento, armazenamento em nuvem nem teste de restauração. O item 8 de `docs/04` §14 (“configurar backup”) segue aberto |
-| R-02 | ✅ Implementado | RBAC em `api/src/middlewares/autenticacao.ts`; Argon2id em `api/src/lib/seguranca.ts`; refresh token só em hash; consentimento LGPD versionado em `auth.service.ts`; máscara em `api/src/lib/anonimizacao.ts` e `?anonimizar=true` nas listas/exportações de inscritos e fila | Relatórios seguem exclusivos de ADMIN e a máscara é opt-in (`RelatoriosIntegrado.tsx`). Execução dos testes depende do Postgres/CI |
+| R-02 | ✅ Implementado | RBAC em `api/src/middlewares/autenticacao.ts`; Argon2id em `api/src/lib/seguranca.ts`; refresh token só em hash; consentimento LGPD versionado em `auth.service.ts`; máscara em `api/src/lib/anonimizacao.ts` e `?anonimizar=true` nas listas/exportações de inscritos e fila | Relatórios seguem exclusivos de ADMIN e a máscara é opt-in (`RelatoriosIntegrado.tsx`) |
 | R-03 | ✅ Implementado | Índices únicos em `api/prisma/migrations/`: `usuarios` (cpf, matricula, email), inscrição viva por aluno/turma, `equipe_atletas` por modalidade, `participacoes_individuais` por torneio, `torneio_equipes` por torneio; validação Zod nas rotas e Prisma parametrizado | — |
 | R-04 | ✅ Implementado (errata do TAP pendente) | Homologação de resultado: ADMIN e ATLETICA (`torneios.routes.ts`), com justificativa e log (RN-03). Homologação de inscrição: ADMIN e ATLETICA (`inscricoes.routes.ts`). Grade oficial: somente ADMIN (`modalidades.routes.ts`). RN-09 em `docs/01` e `src/data/rastreabilidade.ts`; matriz em `docs/05`; testes de 403 em `turmas.test.ts` e `torneios.test.ts` | O TAP ainda chama essa regra de “RN-05”; falta a errata no documento oficial |
 | R-05 | 📋 Processo | Roadmap por sprints em `docs/04` §12; priorização MoSCoW em `docs/01` §6; PR + CI em `.github/workflows/ci.yml` | Não há registro versionado das reuniões semanais; a evidência é o histórico de commits/PRs e as entregas por etapa |
@@ -134,7 +134,7 @@ como pendência, não como divergência de implementação.
 | ID | Risco residual | Ação recomendada | Onde registrar |
 |---|---|---|---|
 | R-01 | Sem backup nem restauração testada | Criar `scripts/backup.sh` com `pg_dump`, agendamento e teste de restore; definir destino criptografado antes de qualquer implantação | `docs/04` §14, item 8 |
-| R-02 | Máscara opt-in implementada; falta validar e padronizar | Rodar os testes no CI/Postgres e definir que exportações externas saiam com `anonimizar=true` por padrão | `docs/04` §11 e `docs/05` |
+| R-02 | Máscara opt-in implementada; falta padronizar o uso externo | Definir que exportações externas saiam com `anonimizar=true` por padrão | `docs/04` §11 e `docs/05` |
 | R-04 | Código e docs alinhados pela RN-09; TAP desatualizado | Emitir errata no TAP trocando “RN-05” por “RN-09” | `docs/01` §4 e TAP |
 | R-05 / R-07 | Cerimônias e divisão de tarefas sem registro | Versionar atas curtas ou usar GitHub Projects/Milestones como evidência | `docs/04` §6 |
 | R-06 | *Pair programming* não comprovado | Registrar as duplas por sprint no PR ou em ata | `docs/04` §10 |
@@ -145,8 +145,7 @@ como pendência, não como divergência de implementação.
 ## 5. Implementação realizada e propostas
 
 R-02 e R-04 foram implementados nesta branch em 02/12/2026 (código, testes e documentação).
-Os testes foram adicionados, mas a execução depende de PostgreSQL — rodam no CI ou com
-`npm run infra:up && cd api && npm test`. R-05, R-06 e R-07 seguem como propostas de processo.
+R-05, R-06 e R-07 seguem como propostas de processo.
 
 ### 5.1 R-02 — anonimização de exportações (implementado)
 
