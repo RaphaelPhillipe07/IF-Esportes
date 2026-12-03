@@ -28,21 +28,47 @@ Plataforma de Esportes e Gestão Atlética do IFAL Campus Maceió.
 O progresso fica na barra inferior e o slide atual aparece na URL (`#slide-3`), o que
 permite retomar de onde parou.
 
-## Estrutura dos slides (10)
+## Estrutura dos slides (12)
 
 1. **Capa** — marca, proposta e os três pilares (modalidades, inscrições, passaporte).
 2. **Problema e público** — dor, objetivo e os quatro perfis do TAP + print da Home.
 3. **Stack e arquitetura** — React/TS/Vite, Tailwind, Express, PostgreSQL/Prisma,
-   Argon2id/JWT e testes/CI.
-4. **Etapas e riscos** — roadmap por sprints e riscos do TAP com mitigação.
-5. **Modelo de dados** — 23 tabelas em 3 grupos, relacionamentos e constraints.
+   Argon2id/JWT, testes/CI e infraestrutura local.
+4. **Etapas e riscos** — roadmap por sprints e os 8 riscos do TAP com mitigação.
+5. **Modelo de dados** — 23 tabelas, 7 grupos, relacionamentos e constraints.
 6. **Demonstração** — as 27 telas clicáveis, agrupadas por área.
 7. **Autenticação, autorização e segurança** — fluxo OTP/JWT/RBAC, onde ficam os tokens
    e as camadas de proteção.
-8. **Cadastro e inscrição** — campos/validações, caminho até o banco e trecho real da
-   transação de inscrição.
-9. **Equipe** — integrantes e funções.
-10. **Encerramento** — links do sistema, galeria e repositório.
+8. **Cadastro de usuário** — campos/validações, caminho até o banco e código de
+   `auth.schemas.ts` / `auth.service.ts`, com print da tela de login.
+9. **Inscrição em cenário real** — conflito, vaga, fila e homologação, com print da
+   tela de inscrições e trecho de `inscricoes.service.ts`.
+10. **Roteiro da gravação** — tempos, quem fala, o que mostrar no sistema/código e
+    checklist da atividade.
+11. **Equipe** — integrantes e funções.
+12. **Encerramento** — links do sistema, galeria, repositório e entrega no Classroom.
+
+## Cobertura do roteiro do professor
+
+| Exigência | Onde está |
+|---|---|
+| Problema, objetivo e público-alvo | Slide 2 |
+| Linguagens, frameworks, banco e ferramentas + justificativas | Slide 3 |
+| Etapas, entregas, prazos e andamento | Slide 4 |
+| Riscos e mitigação (8 riscos do TAP) | Slide 4 |
+| Modelo do banco: entidades, atributos e relacionamentos | Slide 5 |
+| Tela de autenticação | Slide 7 + print no slide 8 + demo ao vivo |
+| Método de autenticação (JWT + refresh) | Slide 7 |
+| Autorização e controle de acesso (RBAC, 401/403) | Slide 7 |
+| Onde ficam credenciais/tokens | Slide 7 |
+| Segurança (Argon2id, rate limit, rotação etc.) | Slide 7 |
+| Funcionalidade de cadastro | Slide 8 + demo ao vivo |
+| Campos, validações, envio e armazenamento no banco | Slide 8 |
+| Trechos de código do cadastro | Slide 8 (`auth.schemas.ts`, `auth.service.ts`) |
+| Funcionalidade principal + cenário real | Slide 9 |
+| Funcionalidade na interface | Slide 9 (print) + demo ao vivo |
+| Trechos de código das regras de negócio | Slide 9 (`inscricoes.service.ts`) |
+| Duração, gravação de tela, todos os integrantes, Classroom | Slide 10 e 12 |
 
 ## Design e animações
 
@@ -56,13 +82,15 @@ permite retomar de onde parou.
 
 ## O que editar antes de gravar
 
-- **Slide 9 (Equipe):** substituir nomes, funções e e-mails pelos dados reais.
+- **Slide 11 (Equipe):** substituir nomes, funções e e-mails pelos dados reais.
 - **Slide 6 (Demonstração):** os links apontam para o site publicado; se a demo for local,
   troque a constante `base` no script para `http://localhost:5173`.
 - **Slide 4 (Riscos):** se o TAP oficial tiver redação própria, alinhe com
   [`docs/08-riscos.md`](../08-riscos.md).
-- **Imagens:** a capa usa `assets/hero-track.jpg`, o encerramento `assets/estadio.jpg` e o
-  print da Home `assets/home.png`. Substitua por fotos autorizadas do campus se necessário.
+- **Slide 10 (Roteiro):** ajustar tempos e responsáveis conforme a gravação real.
+- **Imagens:** a capa usa `assets/hero-track.jpg`, o encerramento `assets/estadio.jpg`, o
+  print da Home `assets/home.png`, o login `assets/login.png` e as inscrições
+  `assets/inscricoes.png`. Substitua por capturas atualizadas/fotos autorizadas se necessário.
 
 ## Referência visual
 

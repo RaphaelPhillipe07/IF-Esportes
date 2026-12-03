@@ -1,8 +1,10 @@
 # Roteiro do vídeo: apresentação do TAP e demonstração do sistema
 
 **Projeto:** IF Esportes · **Atividade:** Apresentação do Projeto e Demonstração do Sistema (BSI)
-**Versão:** 1.0 · 29/11/2026
+**Versão:** 1.1 · 02/12/2026
 
+> Deck de apoio: [`docs/presentation/index.html`](presentation/index.html), com 12 slides. Os slides organizam a fala; a demonstração deve ser feita no sistema real, com o código aberto.
+>
 > O roteiro segue a ordem obrigatória da atividade. Para cada item, indica **o que mostrar na tela**, **o que falar** e **onde está no código**. Os tempos são proporcionais: ajuste ao limite definido pelo professor (o enunciado deixou o valor em branco). A coluna "Quem" é para a equipe distribuir. **Todos os integrantes precisam falar.**
 >
 > Itens marcados com ⚠️ dependem de conteúdo do **TAP**, que não está versionado no repositório. Confira com o documento oficial antes de gravar.

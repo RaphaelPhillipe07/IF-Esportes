@@ -445,6 +445,13 @@
           <div class="card stack-card arrive" style="--i:6"><span class="icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg></span><h3>Argon2id + JWT</h3><p>Senhas com Argon2id; JWT curto em memória e refresh token opaco em cookie httpOnly.</p><span class="tag">Segurança</span></div>
           <div class="card stack-card arrive" style="--i:7"><span class="icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><h3>Vitest + Supertest + CI</h3><p>73 testes de integração cobrindo auth, inscrições, torneios, presença, relatórios e loja.</p><span class="tag">Qualidade</span></div>
         </div>
+        <div class="card pad arrive" style="--i:8;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+          <p class="eyebrow" style="margin:0 10px 0 0">Infra e apoio</p>
+          <span class="chip">Docker Compose · PostgreSQL 17 + Mailpit</span>
+          <span class="chip">GitHub Actions · CI + Pages</span>
+          <span class="chip">Nodemailer · OTP</span>
+          <span class="chip">Prisma Studio · inspeção do banco</span>
+        </div>
       </div>
     </section>
 
@@ -476,6 +483,8 @@
                 <div class="risk"><div class="top"><b>Dados da coordenação</b><span class="sev alto">Alto</span></div><p>Roteiro de validação antecipado e seed de demonstração para não bloquear o time.</p></div>
                 <div class="risk"><div class="top"><b>Backup e operação</b><span class="sev alto">Alto</span></div><p>Dumps e teste de restauração antes de qualquer implantação em produção.</p></div>
                 <div class="risk"><div class="top"><b>Curva da stack</b><span class="sev">Médio</span></div><p>Bibliotecas consolidadas, documentação e revisão por PR.</p></div>
+                <div class="risk"><div class="top"><b>Governança de papéis</b><span class="sev">Médio</span></div><p>RN-09 e matriz de permissões documentadas; RBAC aplicado no servidor e coberto por testes.</p></div>
+                <div class="risk"><div class="top"><b>Disponibilidade da equipe</b><span class="sev">Médio</span></div><p>Marcos semanais, revisão por PR e backup de responsabilidade por módulo.</p></div>
               </div>
             </div>
             <div class="card pad arrive" style="--i:4">
@@ -498,6 +507,7 @@
           <span class="kicker arrive" style="--i:0">Modelo de dados</span>
           <h2 class="headline sm arrive" style="--i:1">23 tabelas. Sete grupos.<br><em>Uma fonte da verdade.</em></h2>
           <p class="lead arrive" style="--i:2">PostgreSQL 17 com Prisma 7. O schema é legível como MER, as migrations são versionadas e as regras críticas vivem também no banco.</p>
+          <p class="arrive" style="--i:2;margin:8px 0 0;font-size:11px;color:var(--ink-500)">Sete grupos: identidade/acesso · catálogo/inscrições · presença · torneios · conteúdo · espaços · loja.</p>
         </div>
         <div class="grid-3">
           <div class="entity-group arrive" style="--i:2">
@@ -572,7 +582,7 @@
           <div>
             <span class="kicker arrive" style="--i:0">Autenticação · autorização · segurança</span>
             <h2 class="headline sm arrive" style="--i:1">Sessão curta.<br><em>Permissão explícita.</em></h2>
-            <p class="lead arrive" style="--i:2">JWT de 15 minutos em memória, refresh token opaco em cookie httpOnly e RBAC validado no servidor em toda rota privada.</p>
+            <p class="lead arrive" style="--i:2">JWT de 15 minutos em memória, refresh token opaco em cookie httpOnly e RBAC validado no servidor em toda rota privada. O front bloqueia rotas sem sessão; a API responde 401/403 mesmo se a UI for burlada.</p>
           </div>
           <div class="card token-card arrive" style="--i:2">
             <p class="eyebrow">Onde ficam as credenciais</p>
@@ -606,17 +616,17 @@
       </div>
     </section>
 
-    <!-- 08 · CADASTRO E INSCRIÇÃO -->
-    <section class="slide" data-section="REGRA DE NEGÓCIO" data-title="Cadastro e inscrição" id="slide-8">
+    <!-- 08 · CADASTRO -->
+    <section class="slide" data-section="CADASTRO" data-title="Cadastro de usuário" id="slide-8">
       <div class="slide-inner">
         <div>
-          <span class="kicker arrive" style="--i:0">Cadastro e regra de negócio</span>
-          <h2 class="headline sm arrive" style="--i:1">Do formulário<br><em>à transação.</em></h2>
+          <span class="kicker arrive" style="--i:0">Cadastro de usuário · RF-01.1</span>
+          <h2 class="headline sm arrive" style="--i:1">Do formulário<br><em>ao banco.</em></h2>
         </div>
         <div class="split tight">
           <div class="stack-24">
             <div class="card pad arrive" style="--i:2">
-              <p class="eyebrow">Campos e validações do cadastro</p>
+              <p class="eyebrow">Campos e validações (Zod)</p>
               <table class="mini-table" style="margin-top:10px">
                 <thead><tr><th>Campo</th><th>Validação</th><th>Armazenamento</th></tr></thead>
                 <tbody>
@@ -631,7 +641,49 @@
             </div>
             <div class="card pad arrive" style="--i:3">
               <p class="eyebrow">Fluxo do dado</p>
-              <p style="margin:6px 0 0;font-size:11.5px;line-height:1.6;color:var(--ink-600)"><b>Entrar.tsx</b> → <code>authApi.cadastrar</code> → <b>auth.routes</b> (rate limit) → <b>auth.controller</b> (Zod) → <b>auth.service</b> (duplicidade + hash + auditoria + OTP) → Prisma → PostgreSQL.</p>
+              <p style="margin:6px 0 0;font-size:11.5px;line-height:1.6;color:var(--ink-600)"><b>Entrar.tsx</b> → <code>authApi.cadastrar</code> (<code>POST /api/auth/cadastro</code>) → <b>auth.routes</b> (rate limit) → <b>auth.controller</b> (Zod) → <b>auth.service</b> (duplicidade + Argon2id + auditoria + OTP) → Prisma → tabela <b>usuarios</b>.</p>
+            </div>
+          </div>
+          <div class="stack-24">
+            <div class="browser-frame arrive" style="--i:2">
+              <div class="browser-bar"><i></i><i></i><i></i><span>/entrar</span></div>
+              <img src="./assets/login.png" alt="Tela de autenticação com e-mail institucional e senha">
+            </div>
+            <div class="codebox arrive" style="--i:3">
+              <span class="cm">// api/src/modules/auth/auth.schemas.ts</span><br>
+              senha: z.string().min(<span class="st">8</span>).max(<span class="st">128</span>)<br>
+              &nbsp;&nbsp;.regex(<span class="st">/[A-Za-z]/</span>).regex(<span class="st">/\d/</span>).regex(<span class="st">/[^A-Za-z0-9]/</span>)<br>
+              aceiteLgpd: z.literal(<span class="kw">true</span>)<br><br>
+              <span class="cm">// auth.service.ts — grava só o hash</span><br>
+              <span class="kw">await</span> prisma.usuario.<span class="fn">create</span>({ data: {<br>
+              &nbsp;&nbsp;...dados, senhaHash: <span class="kw">await</span> <span class="fn">gerarHashSenha</span>(senha),<br>
+              &nbsp;&nbsp;papel: <span class="st">'ALUNO'</span>, consentimentoEm: <span class="kw">new</span> <span class="fn">Date</span>()<br>
+              }})
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09 · INSCRIÇÃO -->
+    <section class="slide" data-section="INSCRIÇÃO" data-title="Inscrição: cenário real" id="slide-9">
+      <div class="slide-inner">
+        <div style="max-width:80ch">
+          <span class="kicker arrive" style="--i:0">Funcionalidade principal · RF-03</span>
+          <h2 class="headline sm arrive" style="--i:1">Uma aluna.<br><em>Três regras.</em></h2>
+          <p class="lead arrive" style="--i:2">Marina já tem Voleibol (seg/qua 17h–19h) e Atletismo (ter/qui 06h30–07h30). Ela tenta Natação B (seg/qua 18h) → conflito; Turma C (sábado) → aceita; Futsal lotado → fila.</p>
+        </div>
+        <div class="split tight">
+          <div class="stack-24">
+            <div class="browser-frame arrive" style="--i:2">
+              <div class="browser-bar"><i></i><i></i><i></i><span>/app/inscricoes</span></div>
+              <img src="./assets/inscricoes.png" alt="Minhas inscrições com turmas ativas, frequência e fila de espera">
+            </div>
+            <div class="grid-2">
+              <div class="card pad arrive" style="--i:3"><p class="eyebrow">1 · Conflito</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">RN-02 compara dia + faixa de horário; retorna <code>409</code>.</p></div>
+              <div class="card pad arrive" style="--i:4"><p class="eyebrow">2 · Vaga</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">Com vaga: <code>PENDENTE</code> e protocolo gerado.</p></div>
+              <div class="card pad arrive" style="--i:5"><p class="eyebrow">3 · Fila</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">Sem vaga: <code>FILA</code> FIFO, com posição calculada.</p></div>
+              <div class="card pad arrive" style="--i:6"><p class="eyebrow">4 · Homologação</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">ADMIN/ATLETICA confirma; <code>PENDENTE → ATIVA</code>, com auditoria.</p></div>
             </div>
           </div>
           <div class="stack-24">
@@ -646,18 +698,62 @@
               &nbsp;&nbsp;? <span class="st">'PENDENTE'</span> : <span class="st">'FILA'</span>
             </div>
             <div class="grid-2">
-              <div class="card pad arrive" style="--i:3"><p class="eyebrow">Vaga</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">PENDENTE e ATIVA ocupam vaga; homologação pela coordenação ou atlética.</p></div>
-              <div class="card pad arrive" style="--i:4"><p class="eyebrow">Fila</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">FIFO, com promoção automática e 24 h para confirmar.</p></div>
-              <div class="card pad arrive" style="--i:5"><p class="eyebrow">Concorrência</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">Locks na ordem usuário → turma evitam deadlock e vaga duplicada.</p></div>
-              <div class="card pad arrive" style="--i:6"><p class="eyebrow">Auditoria</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">Cada solicitação, homologação e alteração deixa log com antes/depois.</p></div>
+              <div class="card pad arrive" style="--i:3"><p class="eyebrow">Transação</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">Locks na ordem usuário → turma evitam deadlock e vaga duplicada.</p></div>
+              <div class="card pad arrive" style="--i:4"><p class="eyebrow">Promoção</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">Ao liberar vaga, o primeiro da fila é promovido e tem 24 h para confirmar.</p></div>
+              <div class="card pad arrive" style="--i:5"><p class="eyebrow">Auditoria</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">Solicitação, homologação e alteração geram log com antes/depois.</p></div>
+              <div class="card pad arrive" style="--i:6"><p class="eyebrow">Prova</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">Teste de concorrência: 4 alunos × 1 vaga, sem estourar capacidade.</p></div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 09 · EQUIPE -->
-    <section class="slide" data-section="EQUIPE" data-title="Equipe" id="slide-9">
+    <!-- 10 · ROTEIRO DE GRAVAÇÃO -->
+    <section class="slide" data-section="GRAVAÇÃO" data-title="Roteiro da gravação" id="slide-10">
+      <div class="slide-inner">
+        <div>
+          <span class="kicker arrive" style="--i:0">Orientações da atividade</span>
+          <h2 class="headline sm arrive" style="--i:1">Roteiro objetivo.<br><em>Até 10 minutos.</em></h2>
+          <p class="lead arrive" style="--i:2">Tela do computador com o sistema real e o código. Todos os integrantes falam; os slides são apoio, não a demonstração.</p>
+        </div>
+        <div class="split">
+          <div class="card pad arrive" style="--i:2">
+            <table class="mini-table">
+              <thead><tr><th>Tempo</th><th>O que mostrar</th><th>Quem</th></tr></thead>
+              <tbody>
+                <tr><td>0:00–1:30</td><td>Abertura, problema, objetivo e público; Home do app</td><td>Front-end / Orientação</td></tr>
+                <tr><td>1:30–3:00</td><td>Stack justificada, etapas, riscos e andamento</td><td>Back-end / Design</td></tr>
+                <tr><td>3:00–4:30</td><td>MER: 23 tabelas, entidades, atributos e relações</td><td>Back-end</td></tr>
+                <tr><td>4:30–6:00</td><td>Login real, JWT/refresh, RBAC, 401/403 e segurança</td><td>Back-end</td></tr>
+                <tr><td>6:00–7:30</td><td>Cadastro, OTP no Mailpit, validações e tabela <code>usuarios</code></td><td>Front-end / QA</td></tr>
+                <tr><td>7:30–9:00</td><td>Inscrição: conflito, vaga, fila e homologação</td><td>Front-end / QA</td></tr>
+                <tr><td>9:00–10:00</td><td>Equipe, links e entrega no Google Classroom</td><td>Todos</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="stack-24">
+            <div class="card pad arrive" style="--i:3">
+              <p class="eyebrow">Obrigatório na gravação</p>
+              <ul style="margin:8px 0 0;padding-left:16px;font-size:11px;line-height:1.7;color:var(--ink-600)">
+                <li>Gravação de tela com o sistema em execução e os trechos de código.</li>
+                <li>Login + OTP reais; explicar JWT, refresh, armazenamento e RBAC.</li>
+                <li>Cadastro com validação e persistência no PostgreSQL.</li>
+                <li>Inscrição em cenário real, com conflito, vaga e fila.</li>
+                <li>Todos os integrantes falam; linguagem técnica e objetiva.</li>
+                <li>Duração máxima de 10 min; link ou arquivo no Google Classroom.</li>
+              </ul>
+            </div>
+            <div class="card pad arrive" style="--i:4">
+              <p class="eyebrow">Plano B</p>
+              <p style="margin:5px 0 0;font-size:11px;line-height:1.55;color:var(--ink-600)">Se a API local falhar, o modo mock mantém a navegação; ainda assim, mostre o código e os testes. O modo mock não substitui a demonstração real.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 · EQUIPE -->
+    <section class="slide" data-section="EQUIPE" data-title="Equipe" id="slide-11">
       <div class="slide-inner">
         <div>
           <span class="kicker arrive" style="--i:0">Equipe</span>
@@ -679,8 +775,8 @@
       </div>
     </section>
 
-    <!-- 10 · ENCERRAMENTO -->
-    <section class="slide slide-closing" data-theme="dark" data-section="ENCERRAMENTO" data-title="Encerramento" id="slide-10">
+    <!-- 12 · ENCERRAMENTO -->
+    <section class="slide slide-closing" data-theme="dark" data-section="ENCERRAMENTO" data-title="Encerramento" id="slide-12">
       <div class="closing-bg" aria-hidden="true"></div>
       <div class="slide-inner">
         <span class="kicker pill arrive" style="--i:0">Encerramento</span>
@@ -696,7 +792,7 @@
           <a class="link-pill" href="https://raphaelphillipe07.github.io/IF-Esportes/galeria" target="_blank" rel="noopener">Galeria de telas ↗</a>
           <a class="link-pill" href="https://github.com/RaphaelPhillipe07/IF-Esportes" target="_blank" rel="noopener">GitHub ↗</a>
         </div>
-        <p class="arrive" style="--i:4;margin:0;font-size:11px;color:rgba(255,255,255,.55)">Obrigado. Perguntas?</p>
+        <p class="arrive" style="--i:4;margin:0;font-size:11px;color:rgba(255,255,255,.55)">Obrigado. Perguntas? · Entrega do vídeo no Google Classroom.</p>
       </div>
     </section>
 
@@ -704,7 +800,7 @@
 
   <footer class="deck-footer" aria-hidden="true">
     <span><b>IF Esportes</b> · Projeto Integrador · BSI</span>
-    <span><b id="sectionLabel">ABERTURA</b> · <span id="counter">01 / 10</span></span>
+    <span><b id="sectionLabel">ABERTURA</b> · <span id="counter">01 / 12</span></span>
   </footer>
 
   <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
