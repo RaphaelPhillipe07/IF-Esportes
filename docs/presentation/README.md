@@ -10,8 +10,10 @@ Plataforma de Esportes e Gestão Atlética do IFAL Campus Maceió.
 ## Como abrir
 
 1. Abra `index.html` diretamente no navegador (duplo clique) — funciona via `file://`.
-2. Para gravar o vídeo, entre em tela cheia (tecla `F` ou o botão ⛶) a **1920×1080**.
+2. Na raiz do repositório, rode `npm run slides` e abra **http://localhost:8100/index.html**.
+3. Para gravar o vídeo, entre em tela cheia (tecla `F` ou o botão ⛶) a **1920×1080**.
 
+> A porta **8025 é o Mailpit** (e-mail/OTP), não o deck. Use a 8100 para os slides.
 > A apresentação usa **Google Fonts** (Archivo + Inter) e imagens de `public/images/`.
 > Para gravar sem internet, baixe as fontes ou troque o `<link>` por uma fonte local.
 
@@ -79,6 +81,8 @@ permite retomar de onde parou.
 - Logo aplicado como assinatura horizontal: `assets/logo-if-esportes.svg` no tema claro e `assets/logo-if-esportes-dark.svg` no escuro.
 - Transição entre slides com **Web Animations API** (fade + deslocamento horizontal) e
   entrada em cascata dos elementos (`.arrive` com atraso por `--i`).
+- Slide 7: as cinco etapas de autenticação são **botões clicáveis**; cada clique troca o
+  trecho de código e o arquivo exibidos no card.
 - `prefers-reduced-motion` desliga as animações.
 - Layout responsivo (o palco ocupa a viewport; em telas pequenas o conteúdo rola).
 

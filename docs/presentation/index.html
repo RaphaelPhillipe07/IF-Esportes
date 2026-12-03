@@ -218,11 +218,19 @@
 
   /* auth flow */
   .flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:1px solid var(--ink-200);border-radius:18px;overflow:hidden;background:var(--white)}
-  .flow-step{padding:15px 14px;position:relative}
+  .flow-step{padding:15px 14px;position:relative;background:transparent;border:0;text-align:left;font:inherit;cursor:pointer;transition:background .2s ease, box-shadow .2s ease}
   .flow-step:not(:last-child){border-right:1px solid var(--ink-200)}
-  .flow-step .sn{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-size:10px;font-weight:700;background:var(--brand-800);color:#fff;margin-bottom:9px}
+  .flow-step:hover{background:var(--brand-50)}
+  .flow-step.is-active{background:var(--brand-50);box-shadow:inset 0 -3px 0 var(--lime)}
+  .flow-step:focus-visible{outline:2px solid var(--brand-600);outline-offset:-2px}
+  .flow-step .sn{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-size:10px;font-weight:700;background:var(--brand-800);color:#fff;margin-bottom:9px;transition:background .2s ease,color .2s ease}
+  .flow-step.is-active .sn{background:var(--lime);color:var(--brand-950)}
   .flow-step h3{margin:0;font-family:var(--display);font-size:12.5px;font-weight:700;color:var(--ink-900)}
   .flow-step p{margin:4px 0 0;font-size:10px;line-height:1.4;color:var(--ink-500)}
+  .flow-hint{margin:8px 0 0;font-size:10px;color:var(--ink-400);display:flex;align-items:center;gap:6px}
+  .code-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,.14);font-size:9px;letter-spacing:.12em;text-transform:uppercase}
+  .code-head b{color:var(--lime);font-weight:700}
+  .code-head span:last-child{color:rgba(255,255,255,.55);font-family:var(--mono);letter-spacing:0;text-transform:none;font-size:10px}
   .token-card{padding:18px 20px;display:flex;flex-direction:column;gap:11px}
   .token-row{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
   .token-row .icon{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--brand-50);color:var(--brand-700)}
@@ -553,7 +561,7 @@
             <h2 class="headline sm arrive" style="--i:1">27 telas.<br><em>Protótipo e modo integrado.</em></h2>
           </div>
           <div class="arrive" style="--i:2">
-            <p class="lead">Clique em qualquer tela para abrir a versão publicada. A galeria em <b>/galeria</b> é a entrega oficial, com rastreabilidade RF · RN · validação.</p>
+            <p class="lead">Clique em qualquer tela para abrir a versão publicada. A galeria em <b>/galeria</b> é a entrega 2 oficial, com rastreabilidade RF · RN · validação.</p>
             <div class="legend" style="margin-top:12px"><span><i></i>Público</span><span><i class="aluno"></i>Aluno</span><span><i class="atletica"></i>Atlética</span><span><i class="admin"></i>Coordenação</span></div>
           </div>
         </div>
@@ -591,13 +599,14 @@
             <div class="token-row"><span class="icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg></span><div><b>No banco, só hashes</b><span>Argon2id para senha; SHA-256 para OTP e refresh token.</span></div></div>
           </div>
         </div>
-        <div class="flow arrive" style="--i:3">
-          <div class="flow-step"><span class="sn">1</span><h3>Cadastro</h3><p>CPF + matrícula + e-mail institucional.</p></div>
-          <div class="flow-step"><span class="sn">2</span><h3>OTP</h3><p>6 dígitos, 10 min, 5 tentativas.</p></div>
-          <div class="flow-step"><span class="sn">3</span><h3>Login · JWT</h3><p>HS256, 15 min, emissor e audiência fixos.</p></div>
-          <div class="flow-step"><span class="sn">4</span><h3>RBAC</h3><p>ALUNO · ATLETICA · ADMIN em cada rota.</p></div>
-          <div class="flow-step"><span class="sn">5</span><h3>Acesso</h3><p>401 sem token; 403 com papel errado.</p></div>
+        <div class="flow arrive" style="--i:3" role="group" aria-label="Etapas da autenticação">
+          <button type="button" class="flow-step is-active" data-auth-step="0" aria-pressed="true" aria-controls="auth-code-body"><span class="sn">1</span><h3>Cadastro</h3><p>CPF + matrícula + e-mail institucional.</p></button>
+          <button type="button" class="flow-step" data-auth-step="1" aria-pressed="false" aria-controls="auth-code-body"><span class="sn">2</span><h3>OTP</h3><p>6 dígitos, 10 min, 5 tentativas.</p></button>
+          <button type="button" class="flow-step" data-auth-step="2" aria-pressed="false" aria-controls="auth-code-body"><span class="sn">3</span><h3>Login · JWT</h3><p>HS256, 15 min, emissor e audiência fixos.</p></button>
+          <button type="button" class="flow-step" data-auth-step="3" aria-pressed="false" aria-controls="auth-code-body"><span class="sn">4</span><h3>RBAC</h3><p>ALUNO · ATLETICA · ADMIN em cada rota.</p></button>
+          <button type="button" class="flow-step" data-auth-step="4" aria-pressed="false" aria-controls="auth-code-body"><span class="sn">5</span><h3>Acesso</h3><p>401 sem token; 403 com papel errado.</p></button>
         </div>
+        <p class="flow-hint arrive" style="--i:3"><span aria-hidden="true">↳</span> Clique em uma etapa para trocar o trecho de código do card abaixo.</p>
         <div class="grid-4">
           <span class="chip arrive" style="--i:4"><span class="dot"></span>Rate limit 5/15 min</span>
           <span class="chip arrive" style="--i:5"><span class="dot"></span>Mensagem anti-enumeração</span>
@@ -608,10 +617,19 @@
           <span class="chip arrive" style="--i:10"><span class="dot"></span>Prisma parametrizado</span>
           <span class="chip arrive" style="--i:11"><span class="dot"></span>Auditoria sem dados sensíveis</span>
         </div>
-        <div class="codebox arrive" style="--i:12">
-          <span class="cm">// api/src/modules/torneios/torneios.routes.ts</span><br>
-          <span class="kw">router</span>.<span class="fn">patch</span>(<span class="st">'/partidas/:id'</span>,<br>
-          &nbsp;&nbsp;autenticar, <span class="fn">autorizar</span>(<span class="st">'ADMIN'</span>, <span class="st">'ATLETICA'</span>), controller.atualizar)
+        <div class="codebox arrive" style="--i:12" id="auth-code">
+          <div class="code-head"><b id="auth-code-step">1 · Cadastro</b><span id="auth-code-file">auth.schemas.ts + auth.service.ts</span></div>
+          <div id="auth-code-body" aria-live="polite">
+            <span class="cm">// auth.schemas.ts — validação do cadastro</span><br>
+            senha: z.string().min(<span class="st">8</span>).max(<span class="st">128</span>)<br>
+            &nbsp;&nbsp;.regex(<span class="st">/[A-Za-z]/</span>).regex(<span class="st">/\d/</span>).regex(<span class="st">/[^A-Za-z0-9]/</span>)<br>
+            aceiteLgpd: z.literal(<span class="kw">true</span>)<br><br>
+            <span class="cm">// auth.service.ts — persistência</span><br>
+            <span class="kw">await</span> prisma.usuario.<span class="fn">create</span>({ data: {<br>
+            &nbsp;&nbsp;...dados, senhaHash: <span class="kw">await</span> <span class="fn">gerarHashSenha</span>(senha),<br>
+            &nbsp;&nbsp;papel: <span class="st">'ALUNO'</span><br>
+            }})
+          </div>
         </div>
       </div>
     </section>
@@ -848,6 +866,94 @@
     </a>`
   ).join('');
 
+  /* Slide 7: cada etapa troca o trecho de código do card. */
+  const authSnippets = [
+    {
+      step: '1 · Cadastro',
+      file: 'auth.schemas.ts + auth.service.ts',
+      code: `<span class="cm">// auth.schemas.ts — validação do cadastro</span><br>
+senha: z.string().min(<span class="st">8</span>).max(<span class="st">128</span>)<br>
+&nbsp;&nbsp;.regex(<span class="st">/[A-Za-z]/</span>).regex(<span class="st">/\\d/</span>).regex(<span class="st">/[^A-Za-z0-9]/</span>)<br>
+aceiteLgpd: z.literal(<span class="kw">true</span>)<br><br>
+<span class="cm">// auth.service.ts — persistência</span><br>
+<span class="kw">await</span> prisma.usuario.<span class="fn">create</span>({ data: {<br>
+&nbsp;&nbsp;...dados, senhaHash: <span class="kw">await</span> <span class="fn">gerarHashSenha</span>(senha),<br>
+&nbsp;&nbsp;papel: <span class="st">'ALUNO'</span><br>
+}})`,
+    },
+    {
+      step: '2 · OTP',
+      file: 'auth.service.ts',
+      code: `<span class="cm">// auth.service.ts — emitir OTP</span><br>
+<span class="kw">const</span> codigo = <span class="fn">gerarCodigoOtp</span>() <span class="cm">// 6 dígitos CSPRNG</span><br>
+<span class="kw">await</span> prisma.codigoVerificacao.<span class="fn">create</span>({ data: {<br>
+&nbsp;&nbsp;usuarioId, finalidade,<br>
+&nbsp;&nbsp;codigoHash: <span class="fn">sha256</span>(codigo),<br>
+&nbsp;&nbsp;expiraEm: <span class="kw">new</span> <span class="fn">Date</span>(Date.now() + <span class="st">10</span> * <span class="st">60_000</span>)<br>
+}})<br><br>
+<span class="cm">// consumirCodigo: hashesIguais + tentativas++</span>`,
+    },
+    {
+      step: '3 · Login · JWT',
+      file: 'tokens.ts + auth.service.ts',
+      code: `<span class="cm">// tokens.ts — JWT de acesso</span><br>
+jwt.<span class="fn">sign</span>({ papel }, env.JWT_SECRET, {<br>
+&nbsp;&nbsp;algorithm: <span class="st">'HS256'</span>, subject: usuario.id,<br>
+&nbsp;&nbsp;issuer, audience, expiresIn: <span class="st">15</span> * <span class="st">60</span><br>
+})<br><br>
+<span class="cm">// auth.service.ts — refresh opaco</span><br>
+<span class="kw">await</span> prisma.sessao.<span class="fn">create</span>({ data: {<br>
+&nbsp;&nbsp;tokenHash: <span class="fn">sha256</span>(refreshToken), expiraEm<br>
+}})`,
+    },
+    {
+      step: '4 · RBAC',
+      file: 'middlewares/autenticacao.ts',
+      code: `<span class="cm">// middlewares/autenticacao.ts</span><br>
+<span class="kw">export function</span> <span class="fn">autorizar</span>(...papeis: Papel[]) {<br>
+&nbsp;&nbsp;<span class="kw">return</span> (req, res, next) => {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> (!req.usuario) <span class="kw">throw</span> <span class="fn">naoAutenticado</span>() <span class="cm">// 401</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> (!papeis.includes(req.usuario.papel)) <span class="kw">throw</span> <span class="fn">semPermissao</span>() <span class="cm">// 403</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">next</span>()<br>
+&nbsp;&nbsp;}<br>
+}`,
+    },
+    {
+      step: '5 · Acesso',
+      file: 'torneios.routes.ts + RotaProtegida.tsx',
+      code: `<span class="cm">// torneios.routes.ts — JWT + papel</span><br>
+router.<span class="fn">patch</span>(<span class="st">'/partidas/:id'</span>,<br>
+&nbsp;&nbsp;autenticar, <span class="fn">autorizar</span>(<span class="st">'ADMIN'</span>, <span class="st">'ATLETICA'</span>),<br>
+&nbsp;&nbsp;controller.atualizar)<br><br>
+<span class="cm">// front — RotaProtegida</span><br>
+<span class="kw">if</span> (!usuario) <span class="kw">return</span> &lt;Navigate to=<span class="st">"/entrar"</span> /&gt;<br>
+<span class="kw">if</span> (!papeis.includes(usuario.papel)) <span class="kw">return</span> &lt;AcessoNegado /&gt;`,
+    },
+  ];
+
+  const authButtons = Array.from(document.querySelectorAll('[data-auth-step]'));
+  const authStepLabel = document.getElementById('auth-code-step');
+  const authFileLabel = document.getElementById('auth-code-file');
+  const authCodeBody = document.getElementById('auth-code-body');
+
+  function selectAuthStep(index) {
+    const item = authSnippets[index];
+    if (!item || !authStepLabel || !authFileLabel || !authCodeBody) return;
+    authButtons.forEach((button, position) => {
+      const ativo = position === index;
+      button.classList.toggle('is-active', ativo);
+      button.setAttribute('aria-pressed', String(ativo));
+    });
+    authStepLabel.textContent = item.step;
+    authFileLabel.textContent = item.file;
+    authCodeBody.innerHTML = item.code;
+  }
+
+  authButtons.forEach((button, index) => {
+    button.addEventListener('click', () => selectAuthStep(index));
+  });
+  selectAuthStep(0);
+
   slides.forEach((slide, index) => {
     const option = document.createElement('option');
     option.value = String(index);
@@ -891,7 +997,7 @@
   });
 
   window.addEventListener('keydown', (event) => {
-    if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable], button.flow-step')) return;
     const key = event.key;
     if (key === 'ArrowRight' || key === 'ArrowDown' || key === ' ' || key === 'PageDown') {
       event.preventDefault(); go(current + 1);
