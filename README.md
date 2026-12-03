@@ -50,6 +50,7 @@ Uma plataforma web responsiva para centralizar modalidades, turmas, inscrições
 | Nova identidade visual (assinatura horizontal) | ✅ app + apresentação |
 | Modelo de dados (MER, 23 tabelas) | ✅ [`docs/06-modelo-de-dados.md`](docs/06-modelo-de-dados.md) |
 | Execução local (Docker Compose: PostgreSQL + Mailpit) | ✅ ver "Como rodar" |
+| Auditoria de segurança (QA de rotas, sessão e infra) | ✅ [`docs/qa/relatorio-seguranca-2026-12-03.md`](docs/qa/relatorio-seguranca-2026-12-03.md) |
 | Hospedagem da API e do banco | Fora do escopo: o sistema roda localmente; o front está no GitHub Pages em modo protótipo |
 
 Publicado em `https://raphaelphillipe07.github.io/IF-Esportes/` (deploy automático a cada push na `feat/entrega-02`, branch de front/design mockado). A `feat/entrega-03` é a versão completa e será mergeada na `main`. Em desenvolvimento, `npm run dev` serve `http://localhost:5173`; o build de produção roda em `http://localhost:4173/IF-Esportes/` após `npm run build && npm run preview`. A entrega das telas fica em `/galeria`.
@@ -162,8 +163,9 @@ Galeria com todas as telas: `/galeria`. Essa galeria é a **entrega oficial das 
 - [Modelo de dados](docs/06-modelo-de-dados.md) — MER, entidades, restrições e evolução planejada.
 - [Roteiro da apresentação](docs/07-roteiro-apresentacao.md) — roteiro do vídeo (TAP + demonstração), cenários prontos e apontamentos.
 - [Deck da apresentação](docs/presentation/index.html) — slides navegáveis do TAP e da demonstração.
-- [Roteiro do apresentador](docs/09-roteiro-apresentador.md) — runbook da gravação: ambiente, tempos, falas, demo e perguntas prováveis.
 - [Riscos e mitigações](docs/08-riscos.md) — matriz do TAP, aderência na prática, divergências justificadas e plano de ação.
+- [Roteiro do apresentador](docs/09-roteiro-apresentador.md) — runbook da gravação: ambiente, tempos, falas, demo e perguntas prováveis.
+- [Auditoria de segurança](docs/qa/relatorio-seguranca-2026-12-03.md) — matriz rota × perfil, achados por severidade (OWASP) e plano de correção.
 - [Validação com usuários](docs/validacao/README.md) — ficha de sessão e roteiro de testes.
 - [Créditos das imagens](docs/creditos-imagens.md).
 
@@ -193,6 +195,7 @@ design/
   wireframes/   # 8 SVGs de referência
 docs/
   prints/       # capturas usadas na documentação
+  qa/           # relatório de auditoria de segurança
   validacao/    # ficha de sessão e roteiro de testes
 .github/        # CI, deploy do Pages e template de PR
 public/
