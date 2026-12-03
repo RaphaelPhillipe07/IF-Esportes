@@ -161,6 +161,7 @@ Galeria com todas as telas: `/galeria`. Essa galeria é a **entrega oficial das 
 - [Modelo de dados](docs/06-modelo-de-dados.md) — MER, entidades, restrições e evolução planejada.
 - [Roteiro da apresentação](docs/07-roteiro-apresentacao.md) — roteiro do vídeo (TAP + demonstração), cenários prontos e apontamentos.
 - [Deck da apresentação](docs/presentation/index.html) — slides navegáveis do TAP e da demonstração.
+- [Roteiro do apresentador](docs/09-roteiro-apresentador.md) — runbook da gravação: ambiente, tempos, falas, demo e perguntas prováveis.
 - [Riscos e mitigações](docs/08-riscos.md) — matriz do TAP, aderência na prática, divergências justificadas e plano de ação.
 - [Validação com usuários](docs/validacao/README.md) — ficha de sessão e roteiro de testes.
 - [Créditos das imagens](docs/creditos-imagens.md).

@@ -3,7 +3,9 @@
 Apresentação em HTML (slides) do TAP e da demonstração do sistema **IF Esportes**,
 Plataforma de Esportes e Gestão Atlética do IFAL Campus Maceió.
 
-> **Branch:** esta apresentação vive na branch `feat/entrega-03`.
+> **Branch:** esta apresentação vive na `feat/presentation` e na `feat/entrega-03`.
+>
+> **Runbook do apresentador:** [`docs/09-roteiro-apresentador.md`](../09-roteiro-apresentador.md) — ambiente, tempos, falas e passo a passo da demo.
 
 ## Como abrir
 

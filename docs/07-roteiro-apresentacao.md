@@ -5,6 +5,8 @@
 
 > Deck de apoio: [`docs/presentation/index.html`](presentation/index.html), com 12 slides. Os slides organizam a fala; a demonstração deve ser feita no sistema real, com o código aberto.
 >
+> Runbook operacional do apresentador: [`docs/09-roteiro-apresentador.md`](09-roteiro-apresentador.md) — ambiente, tempos, falas e passo a passo da demo.
+>
 > O roteiro segue a ordem obrigatória da atividade. Para cada item, indica **o que mostrar na tela**, **o que falar** e **onde está no código**. Os tempos são proporcionais: ajuste ao limite definido pelo professor (o enunciado deixou o valor em branco). A coluna "Quem" é para a equipe distribuir. **Todos os integrantes precisam falar.**
 >
 > Itens marcados com ⚠️ dependem de conteúdo do **TAP**, que não está versionado no repositório. Confira com o documento oficial antes de gravar.
