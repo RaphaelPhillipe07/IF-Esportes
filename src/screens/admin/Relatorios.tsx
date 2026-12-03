@@ -8,6 +8,8 @@ import {
   Users,
 } from 'lucide-react'
 import { inscritosPorModalidade, logsAuditoria, ocupacaoPorHorario, ocupacaoSemana } from '@/data/mock'
+import { apiHabilitada } from '@/lib/api'
+import { RelatoriosIntegrado } from './RelatoriosIntegrado'
 import { BarChart, Heatmap, LineChart } from '@/components/charts'
 import {
   Alert,
@@ -32,6 +34,11 @@ const evolucao = [
 ]
 
 export function Relatorios() {
+  return apiHabilitada ? <RelatoriosIntegrado /> : <RelatoriosPrototipo />
+}
+
+/** Versão do protótipo (GitHub Pages), com os dados de src/data/mock.ts. */
+function RelatoriosPrototipo() {
   return (
     <div className="space-y-6">
       <PageHeader

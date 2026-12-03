@@ -27,6 +27,12 @@ Thumbs.db
 # Ferramentas locais / agentes
 .reasonix
 
+# Apresentação: deck de referência (não versionado)
+docs/presentation/ref/
+
 # Deploy
 .vercel
 .netlify
+
+# Prisma Client gerado (npm install / npm run db:generate)
+api/src/generated

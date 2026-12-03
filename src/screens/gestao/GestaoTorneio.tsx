@@ -29,7 +29,9 @@ import {
 } from '@/components/ui'
 import { Bracket } from '@/components/Bracket'
 import { StatusBadge } from '@/components/cards'
+import { apiHabilitada } from '@/lib/api'
 import { NotFound } from '../NotFound'
+import { GestaoTorneioIntegrada } from './GestaoTorneioIntegrada'
 
 const abas = [
   { value: 'chaves', label: 'Chaves' },
@@ -39,6 +41,12 @@ const abas = [
 ]
 
 export function GestaoTorneio() {
+  const { slug } = useParams()
+  return apiHabilitada && slug ? <GestaoTorneioIntegrada slug={slug} /> : <GestaoTorneioPrototipo />
+}
+
+/** Versão do protótipo (GitHub Pages), com os dados de src/data/mock.ts. */
+function GestaoTorneioPrototipo() {
   const { slug } = useParams()
   const [aba, setAba] = useState('chaves')
   const [homologar, setHomologar] = useState(true)

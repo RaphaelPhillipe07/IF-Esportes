@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, CalendarDays, Clock, Info, MapPin, Search, Ticket, XCircle } from 'lucide-react'
-import { inscricoes } from '@/data/mock'
+import { AlertTriangle, ArrowRight, CalendarDays, CheckCircle2, Clock, Info, MapPin, Search, Ticket, XCircle } from 'lucide-react'
+import { recarregarCatalogo } from '@/data/catalogo'
+import { emAndamento, useInscricoesAluno, type ItemInscricao } from '@/data/inscricoesAluno'
+import { ApiError, apiHabilitada, inscricoesApi } from '@/lib/api'
 import {
   Alert,
   Badge,
@@ -16,17 +18,64 @@ import {
 import { SportIcon } from '@/components/Brand'
 import { StatusBadge } from '@/components/cards'
 
-const abas = [
-  { value: 'ativas', label: 'Ativas', count: 2 },
-  { value: 'fila', label: 'Fila de espera', count: 1 },
-  { value: 'historico', label: 'Histórico', count: 1 },
-]
-
 export function MinhasInscricoes() {
   const [aba, setAba] = useState('ativas')
-  const lista = inscricoes.filter((inscricao) =>
-    aba === 'ativas' ? inscricao.status === 'ativa' : aba === 'fila' ? inscricao.status === 'fila' : ['concluida', 'cancelada'].includes(inscricao.status),
-  )
+  const { itens, carregando, erro: erroCarga, recarregar } = useInscricoesAluno()
+  const [erroAcao, setErro] = useState<string | null>(null)
+  const [aviso, setAviso] = useState<string | null>(null)
+  const [processando, setProcessando] = useState<string | null>(null)
+  const erro = erroAcao ?? erroCarga
+
+  async function executar(id: string, acao: () => Promise<unknown>, sucesso: string) {
+    setProcessando(id)
+    setErro(null)
+    setAviso(null)
+    try {
+      await acao()
+      setAviso(sucesso)
+      await recarregar()
+      void recarregarCatalogo()
+    } catch (falha) {
+      setErro(falha instanceof ApiError ? falha.message : 'Não foi possível concluir a ação.')
+    } finally {
+      setProcessando(null)
+    }
+  }
+
+  function cancelar(item: ItemInscricao) {
+    if (!apiHabilitada) return
+    const motivo = window.prompt(`Cancelar a inscrição em ${item.modalidade}? Informe o motivo (opcional):`)
+    if (motivo === null) return
+    void executar(item.id, () => inscricoesApi.cancelar(item.id, motivo || undefined), 'Inscrição cancelada. A vaga foi liberada para a fila.')
+  }
+
+  function confirmar(item: ItemInscricao) {
+    void executar(item.id, () => inscricoesApi.confirmar(item.id), `Vaga em ${item.modalidade} confirmada!`)
+  }
+
+  const ativas = itens.filter((item) => emAndamento(item.status))
+  const naFila = itens.filter((item) => item.status === 'fila')
+  const historico = itens.filter((item) => item.status === 'concluida' || item.status === 'cancelada')
+  const lista = aba === 'ativas' ? ativas : aba === 'fila' ? naFila : historico
+  const primeiraFila = naFila[0]
+  const abas = [
+    { value: 'ativas', label: 'Ativas', count: ativas.length },
+    { value: 'fila', label: 'Fila de espera', count: naFila.length },
+    { value: 'historico', label: 'Histórico', count: historico.length },
+  ]
+  const resumo = apiHabilitada
+    ? [
+        { label: 'Inscrições em andamento', value: String(ativas.length), hint: ativas.map((item) => item.modalidade).join(' e ') || '—' },
+        { label: 'Aguardando homologação', value: String(itens.filter((item) => item.status === 'pendente').length), hint: 'Validação da coordenação' },
+        { label: 'Fila de espera', value: String(naFila.length), hint: primeiraFila ? `${primeiraFila.modalidade} · posição ${primeiraFila.posicao}` : '—' },
+        { label: 'Histórico', value: String(historico.length), hint: 'Concluídas e canceladas' },
+      ]
+    : [
+        { label: 'Inscrições ativas', value: '2', hint: 'Natação e Voleibol' },
+        { label: 'Fila de espera', value: '1', hint: 'Handebol · posição 2' },
+        { label: 'Frequência média', value: '92%', hint: 'Acima do mínimo de 75%' },
+        { label: 'Concluídas', value: '1', hint: 'Judô · 2025.2' },
+      ]
 
   return (
     <div className="space-y-6">
@@ -35,39 +84,40 @@ export function MinhasInscricoes() {
         title="Minhas inscrições"
         description="Acompanhe o status das suas solicitações, a frequência em cada turma e a posição na fila de espera."
         actions={
-          <ButtonLink to="/modalidades" size="md" icon={Search}>
+          <ButtonLink to="/app/modalidades" size="md" icon={Search}>
             Nova inscrição
           </ButtonLink>
         }
       />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {[
-          { label: 'Inscrições ativas', value: '2', hint: 'Natação e Voleibol' },
-          { label: 'Fila de espera', value: '1', hint: 'Handebol · posição 2' },
-          { label: 'Frequência média', value: '92%', hint: 'Acima do mínimo de 75%' },
-          { label: 'Concluídas', value: '1', hint: 'Judô · 2025.2' },
-        ].map((item) => (
+        {resumo.map((item) => (
           <Card key={item.label} className="p-4">
             <p className="text-[11px] font-medium text-ink-400">{item.label}</p>
             <p className="mt-1 font-display text-2xl font-bold tracking-tight text-ink-950 tabular">{item.value}</p>
-            <p className="mt-0.5 text-[10px] text-ink-400">{item.hint}</p>
+            <p className="mt-0.5 truncate text-[10px] text-ink-400">{item.hint}</p>
           </Card>
         ))}
       </div>
 
       <Tabs items={abas} value={aba} onChange={setAba} />
 
-      {aba === 'fila' ? (
+      {erro ? <Alert tone="danger" icon={AlertTriangle} title={erro} /> : null}
+      {aviso ? <Alert tone="success" icon={CheckCircle2} title={aviso} /> : null}
+
+      {aba === 'fila' && primeiraFila ? (
         <Alert tone="warning" icon={Info} title="Você está na fila de espera">
-          Quando uma vaga abrir em <strong>Handebol · Turma única</strong>, você será avisada por e-mail e terá 24 horas
-          para confirmar a matrícula. Sua posição atual é <strong>2º</strong>.
+          Quando uma vaga abrir em <strong>{primeiraFila.modalidade} · {primeiraFila.turma.split(' · ')[0]}</strong>, você
+          será avisado por e-mail e terá 24 horas para confirmar a matrícula. Sua posição atual é{' '}
+          <strong>{primeiraFila.posicao}º</strong>.
         </Alert>
       ) : null}
 
       <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
         <div className="space-y-3">
-          {lista.length ? (
+          {carregando ? (
+            <Card className="p-8 text-center text-[13px] text-ink-400">Carregando suas inscrições…</Card>
+          ) : lista.length ? (
             lista.map((inscricao) => (
               <Card key={inscricao.id} className="p-5">
                 <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
@@ -82,6 +132,7 @@ export function MinhasInscricoes() {
                       </div>
                       <p className="mt-0.5 text-[12px] text-ink-500">
                         {inscricao.turma} · {inscricao.local}
+                        {inscricao.protocolo ? <> · Protocolo {inscricao.protocolo}</> : null}
                       </p>
                       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-ink-400">
                         <span className="inline-flex items-center gap-1">
@@ -94,23 +145,28 @@ export function MinhasInscricoes() {
                           <MapPin className="h-3 w-3" aria-hidden /> {inscricao.local}
                         </span>
                       </div>
+                      {inscricao.motivoCancelamento ? (
+                        <p className="mt-2 text-[11px] text-ink-400">Motivo: {inscricao.motivoCancelamento}</p>
+                      ) : null}
                     </div>
                   </div>
 
                   <div className="flex flex-col gap-2 md:items-end">
                     <div className="flex items-center gap-2">
                       <Link
-                        to={`/modalidades/${inscricao.sport === 'handebol' ? 'handebol' : inscricao.sport === 'natacao' ? 'natacao' : 'voleibol'}`}
+                        to={`/app/modalidades/${inscricao.slug}`}
                         className="inline-flex h-9 items-center gap-1 rounded-lg border border-ink-200 px-3 text-[11px] font-semibold text-ink-700 hover:border-brand-300 hover:bg-brand-50/50"
                       >
                         Ver modalidade <ArrowRight className="h-3 w-3" aria-hidden />
                       </Link>
-                      {inscricao.status === 'ativa' ? (
+                      {emAndamento(inscricao.status) || (apiHabilitada && inscricao.status === 'fila') ? (
                         <button
                           type="button"
-                          className="inline-flex h-9 items-center gap-1 rounded-lg px-2.5 text-[11px] font-medium text-ink-400 hover:bg-red-50 hover:text-danger"
+                          onClick={() => cancelar(inscricao)}
+                          disabled={processando === inscricao.id}
+                          className="inline-flex h-9 items-center gap-1 rounded-lg px-2.5 text-[11px] font-medium text-ink-400 hover:bg-red-50 hover:text-danger disabled:opacity-50"
                         >
-                          <XCircle className="h-3.5 w-3.5" aria-hidden /> Cancelar
+                          <XCircle className="h-3.5 w-3.5" aria-hidden /> {inscricao.status === 'fila' ? 'Sair da fila' : 'Cancelar'}
                         </button>
                       ) : null}
                     </div>
@@ -120,7 +176,20 @@ export function MinhasInscricoes() {
                   </div>
                 </div>
 
-                {inscricao.status === 'ativa' ? (
+                {inscricao.prazoConfirmacao ? (
+                  <div className="mt-4 flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-[12px] text-amber-900">
+                      <strong>Abriu uma vaga para você!</strong> Confirme até{' '}
+                      {new Date(inscricao.prazoConfirmacao).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}, ou ela
+                      passa para o próximo da fila.
+                    </p>
+                    <Button size="sm" onClick={() => confirmar(inscricao)} disabled={processando === inscricao.id}>
+                      Confirmar vaga
+                    </Button>
+                  </div>
+                ) : null}
+
+                {inscricao.status === 'ativa' && (!apiHabilitada || typeof inscricao.frequenciaPercentual === 'number') ? (
                   <div className="mt-4 grid gap-3 border-t border-ink-100 pt-4 sm:grid-cols-[1fr_auto] sm:items-center">
                     <Progress
                       value={inscricao.frequencia}
@@ -128,9 +197,11 @@ export function MinhasInscricoes() {
                       tone={inscricao.frequencia >= 85 ? 'brand' : 'amber'}
                     />
                     <p className="text-[11px] text-ink-400">
-                      {inscricao.frequencia >= 85
-                        ? 'Você está acima da frequência mínima de 75%.'
-                        : 'Atenção: abaixo da frequência mínima de 75%.'}
+                      {inscricao.alertaFrequencia
+                        ? 'Alerta: abaixo de 75%. Se continuar na próxima chamada, a vaga é liberada.'
+                        : inscricao.frequencia >= 75
+                          ? 'Você está acima da frequência mínima de 75%.'
+                          : 'Atenção: abaixo da frequência mínima de 75%.'}
                     </p>
                   </div>
                 ) : null}
@@ -141,7 +212,7 @@ export function MinhasInscricoes() {
               icon={Ticket}
               title="Nenhuma inscrição nesta categoria"
               description="Explore as modalidades disponíveis e solicite sua vaga."
-              action={<ButtonLink to="/modalidades">Ver modalidades</ButtonLink>}
+              action={<ButtonLink to="/app/modalidades">Ver modalidades</ButtonLink>}
             />
           )}
         </div>

@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main, develop, feat/entrega-03]
   pull_request:
 
 jobs:
@@ -33,3 +33,49 @@ jobs:
           name: dist
           path: dist
           retention-days: 7
+
+  api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: ifesportes
+          POSTGRES_PASSWORD: ifesportes
+          POSTGRES_DB: ifesportes_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ifesportes"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://ifesportes:ifesportes@localhost:5432/ifesportes_test
+      DATABASE_URL_TEST: postgresql://ifesportes:ifesportes@localhost:5432/ifesportes_test
+      JWT_SECRET: segredo-do-ci-com-mais-de-32-caracteres-aleatorios
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+
+      - name: Instalar dependências (gera o Prisma Client)
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Testes (migrations + Vitest/Supertest)
+        run: npm test
+
+      - name: Build
+        run: npm run build

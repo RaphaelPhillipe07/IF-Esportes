@@ -15,12 +15,19 @@ import {
   X,
 } from 'lucide-react'
 import { inscricoesRecentes, inscritosPorModalidade, ocupacaoSemana, torneios } from '@/data/mock'
+import { apiHabilitada } from '@/lib/api'
+import { PainelAdminIntegrado } from './PainelAdminIntegrado'
 import { BarChart, Donut, Heatmap } from '@/components/charts'
 import { Badge, Button, ButtonLink, Card, PageHeader, StatCard, Td, Th } from '@/components/ui'
 
 const colunas = ['06h', '07h', '08h', '17h', '18h', '19h', '20h', '21h']
 
 export function PainelAdmin() {
+  return apiHabilitada ? <PainelAdminIntegrado /> : <PainelAdminPrototipo />
+}
+
+/** Versão do protótipo (GitHub Pages), com os dados de src/data/mock.ts. */
+function PainelAdminPrototipo() {
   return (
     <div className="space-y-6">
       <PageHeader

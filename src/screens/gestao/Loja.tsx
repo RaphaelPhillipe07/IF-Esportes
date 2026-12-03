@@ -1,6 +1,8 @@
 import { AlertTriangle, ClipboardList, Package, ShoppingBag } from 'lucide-react'
 import { encomendasAtletica, produtosAtletica } from '@/data/mock'
 import { Badge, Card, PageHeader, StatCard } from '@/components/ui'
+import { apiHabilitada } from '@/lib/api'
+import { LojaIntegrada } from './LojaIntegrada'
 
 const encomendaTone: Record<string, 'green' | 'gray' | 'blue'> = {
   Aberta: 'blue',
@@ -9,6 +11,11 @@ const encomendaTone: Record<string, 'green' | 'gray' | 'blue'> = {
 }
 
 export function Loja() {
+  return apiHabilitada ? <LojaIntegrada /> : <LojaPrototipo />
+}
+
+/** Versão do protótipo (GitHub Pages), com os dados de src/data/mock.ts. */
+function LojaPrototipo() {
   const estoqueBaixo = produtosAtletica.filter((produto) => produto.estoque <= produto.minimo).length
   const encomendasAbertas = encomendasAtletica.filter((encomenda) => encomenda.status === 'Aberta').length
 

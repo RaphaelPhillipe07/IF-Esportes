@@ -14,8 +14,15 @@ import {
   SearchInput,
 } from '@/components/ui'
 import { SportIcon } from '@/components/Brand'
+import { apiHabilitada } from '@/lib/api'
+import { EquipesIntegrada } from './EquipesIntegrada'
 
 export function Equipes() {
+  return apiHabilitada ? <EquipesIntegrada /> : <EquipesPrototipo />
+}
+
+/** Versão do protótipo (GitHub Pages), com os dados de src/data/mock.ts. */
+function EquipesPrototipo() {
   const [selecionada, setSelecionada] = useState(equipes[1]?.id ?? equipes[0].id)
   const [busca, setBusca] = useState('')
   const equipe = equipes.find((item) => item.id === selecionada) ?? equipes[0]

@@ -162,6 +162,7 @@ export const requisitos: Requisito[] = [
   { codigo: 'RN-06', grupo: 'RN-06', titulo: 'Disponibilidade dos dados', tipo: 'RN', criterio: 'Alterações homologadas refletem em até 5 s nas telas de modalidades, torneios e perfil.' },
   { codigo: 'RN-07', grupo: 'RN-07', titulo: 'Frequência mínima de 75%', tipo: 'RN', criterio: 'Abaixo de 75%: alerta; mantendo-se, desligamento e liberação da vaga para a fila.' },
   { codigo: 'RN-08', grupo: 'RN-08', titulo: 'Vínculo esportivo único', tipo: 'RN', criterio: 'Um atleta por equipe e por modalidade; 8 a 14 atletas por equipe.', sugerido: true },
+  { codigo: 'RN-09', grupo: 'RN-09', titulo: 'Homologação e grade oficial', tipo: 'RN', criterio: 'Resultados e inscrições: ADMIN/ATLETICA. Modalidade, turma e horário: somente ADMIN. Atlética e papéis: somente ADMIN.' },
 
   // RNF — Requisitos não funcionais
   { codigo: 'RNF-01', grupo: 'RNF-01', titulo: 'Desempenho', tipo: 'RNF', criterio: 'p95 < 2 s em rede institucional; API < 500 ms em consultas simples.' },
@@ -259,6 +260,7 @@ export const grupos: GrupoTelas[] = [
       { n: '04', titulo: 'Solicitação de vaga', path: '/modalidades/natacao/inscricao', desc: 'Stepper com turma, conflito de horário e confirmação.', rf: ['RF-03.1', 'RF-03.2', 'RF-03.4'], rn: ['RN-01', 'RN-02'], entrevistas: ['ENT-AL2', 'ENT-C2', 'ENT-C3'], validacoes: ['VAL-2'] },
       { n: '05', titulo: 'Torneios', path: '/torneios', desc: 'Lista, destaque, calendário e filtros por status.', rf: ['RF-04.1', 'RF-04.7', 'RF-04.8', 'RF-09.1', 'RF-09.2', 'RF-09.3'], rn: ['RN-06'], entrevistas: ['ENT-C6', 'ENT-A4'], validacoes: [] },
       { n: '06', titulo: 'Detalhe do torneio', path: '/torneios/jogos-internos-2026', desc: 'Chaves, classificação, resultados e regulamento.', rf: ['RF-04.2', 'RF-04.6', 'RF-04.7', 'RF-04.8', 'RF-06.5'], rn: ['RN-06'], entrevistas: ['ENT-C6'], validacoes: [] },
+      { n: '23', titulo: 'Detalhe da notícia', path: '/noticias/copa-das-atleticas-inscricoes', desc: 'Conteúdo completo, autoria, data e anexos do edital.', rf: ['RF-06.2', 'RF-06.5'], rn: [], entrevistas: ['ENT-A8'], validacoes: [] },
       { n: '07', titulo: 'Notícias e editais', path: '/noticias', desc: 'Destaque, filtros, editais e canais oficiais.', rf: ['RF-06.1', 'RF-06.2', 'RF-06.3', 'RF-06.5', 'RF-09.1', 'RF-09.2'], rn: [], entrevistas: ['ENT-A8'], validacoes: [] },
     ],
   },
@@ -269,6 +271,7 @@ export const grupos: GrupoTelas[] = [
     telas: [
       { n: '08', titulo: 'Entrar e criar conta', path: '/entrar', desc: 'Login e cadastro com validação de domínio institucional.', rf: ['RF-01.1', 'RF-01.3', 'RF-01.5'], rn: ['RN-04'], entrevistas: ['ENT-AL2', 'ENT-C8'], validacoes: [] },
       { n: '09', titulo: 'Verificação OTP', path: '/verificar', desc: 'Código de 6 dígitos, reenvio e segurança.', rf: ['RF-01.2'], rn: ['RN-04'], entrevistas: ['ENT-C8'], validacoes: [] },
+      { n: '22', titulo: 'Recuperação de senha', path: '/recuperar-senha', desc: 'Código por e-mail e nova senha; encerra as sessões abertas.', rf: ['RF-01.3'], rn: ['RN-04'], entrevistas: ['ENT-C8'], validacoes: [] },
     ],
   },
   {
@@ -287,9 +290,11 @@ export const grupos: GrupoTelas[] = [
     descricao: 'Gestão de equipes, atletas, torneios e comunicados.',
     icon: Users,
     telas: [
-      { n: '13', titulo: 'Painel da atlética', path: '/gestao', desc: 'Indicadores, homologações, equipes e próximos jogos.', rf: ['RF-01.4', 'RF-06.3'], rn: ['RN-05'], entrevistas: ['ENT-A1', 'ENT-A3', 'ENT-A6', 'ENT-A7', 'ENT-A8'], validacoes: ['VAL-5'] },
+      { n: '13', titulo: 'Painel da atlética', path: '/gestao', desc: 'Indicadores, homologações, equipes e próximos jogos.', rf: ['RF-01.4', 'RF-06.3'], rn: ['RN-05', 'RN-09'], entrevistas: ['ENT-A1', 'ENT-A3', 'ENT-A6', 'ENT-A7', 'ENT-A8'], validacoes: ['VAL-5'] },
       { n: '14', titulo: 'Equipes e atletas', path: '/gestao/equipes', desc: 'Seleção de equipe, elenco, frequência e vínculos.', rf: ['RF-01.4', 'RF-04.4'], rn: ['RN-05', 'RN-08'], entrevistas: ['ENT-A1', 'ENT-A2', 'ENT-A3', 'ENT-A7'], validacoes: ['VAL-5'] },
-      { n: '15', titulo: 'Gestão de torneio', path: '/gestao/torneios/jogos-internos-2026', desc: 'Chaves, lançamento de resultados, inscrições e configurações.', rf: ['RF-01.4', 'RF-04.3', 'RF-04.4', 'RF-04.5'], rn: ['RN-03', 'RN-05'], entrevistas: ['ENT-A4', 'ENT-A5', 'ENT-A6', 'ENT-A7', 'ENT-C6'], validacoes: ['VAL-5'] },
+      { n: '15', titulo: 'Gestão de torneio', path: '/gestao/torneios/jogos-internos-2026', desc: 'Chaves, lançamento de resultados, inscrições e configurações.', rf: ['RF-01.4', 'RF-04.3', 'RF-04.4', 'RF-04.5'], rn: ['RN-03', 'RN-05', 'RN-09'], entrevistas: ['ENT-A4', 'ENT-A5', 'ENT-A6', 'ENT-A7', 'ENT-C6'], validacoes: ['VAL-5'] },
+      { n: '24', titulo: 'Torneios da atlética', path: '/gestao/torneios', desc: 'Torneios organizados e disputados, com criação de novo torneio.', rf: ['RF-04.1', 'RF-04.3'], rn: ['RN-05', 'RN-09'], entrevistas: ['ENT-A4', 'ENT-C6'], validacoes: [] },
+      { n: '25', titulo: 'Publicações', path: '/gestao/noticias', desc: 'Rascunho, publicação e anexos de notícias e comunicados (modo integrado).', rf: ['RF-06.3', 'RF-06.4', 'RF-06.5'], rn: [], entrevistas: ['ENT-A8'], validacoes: [] },
       { n: '21', titulo: 'Loja e estoque', path: '/gestao/loja', desc: 'Estoque de camisas, canecas, materiais e encomendas.', rf: ['RF-14.1', 'RF-14.2', 'RF-14.3'], rn: [], entrevistas: ['ENT-A9'], validacoes: [] },
     ],
   },
@@ -299,8 +304,10 @@ export const grupos: GrupoTelas[] = [
     icon: ShieldCheck,
     telas: [
       { n: '16', titulo: 'Painel administrativo', path: '/admin', desc: 'Indicadores, ocupação, homologações e saúde do sistema.', rf: ['RF-01.4', 'RF-07.1', 'RF-07.2', 'RF-07.4'], rn: [], entrevistas: ['ENT-C5', 'ENT-C7', 'ENT-C9', 'ENT-C10'], validacoes: [] },
-      { n: '17', titulo: 'Modalidades e turmas', path: '/admin/modalidades', desc: 'Catálogo, capacidade, abertura de turmas e ocupação.', rf: ['RF-01.4', 'RF-02.4'], rn: ['RN-01'], entrevistas: ['ENT-C1', 'ENT-C2'], validacoes: [] },
+      { n: '17', titulo: 'Modalidades e turmas', path: '/admin/modalidades', desc: 'Catálogo, nova modalidade, abertura e edição de turmas, inscrições abertas/encerradas e ocupação.', rf: ['RF-01.4', 'RF-02.4'], rn: ['RN-01', 'RN-09'], entrevistas: ['ENT-C1', 'ENT-C2'], validacoes: [] },
       { n: '18', titulo: 'Relatórios e auditoria', path: '/admin/relatorios', desc: 'Gráficos, exportação CSV/PDF e log de ações.', rf: ['RF-01.4', 'RF-07.1', 'RF-07.2', 'RF-07.3', 'RF-08.1', 'RF-08.2', 'RF-08.3'], rn: ['RN-03'], entrevistas: ['ENT-C4', 'ENT-C5', 'ENT-C7', 'ENT-C8', 'ENT-C10'], validacoes: [] },
+      { n: '26', titulo: 'Chamada', path: '/admin/chamada', desc: 'Presença e falta por encontro, com alerta e desligamento por frequência (modo integrado).', rf: ['RF-11.2', 'RF-11.4'], rn: ['RN-07'], entrevistas: ['ENT-C4'], validacoes: [] },
+      { n: '27', titulo: 'Usuários e atléticas', path: '/admin/usuarios', desc: 'Papéis, vínculo de representante e criação de atlética (modo integrado).', rf: ['RF-01.4'], rn: ['RN-05'], entrevistas: ['ENT-C5'], validacoes: [] },
       { n: '20', titulo: 'Espaços e reservas', path: '/admin/espacos', desc: 'Disponibilidade de quadras, horários e conflito com aulas.', rf: ['RF-13.1', 'RF-13.2', 'RF-13.3'], rn: ['RN-06'], entrevistas: ['ENT-C1'], validacoes: [] },
     ],
   },

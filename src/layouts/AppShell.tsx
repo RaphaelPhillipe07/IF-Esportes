@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   ArrowUpRight,
   BarChart3,
@@ -13,19 +13,22 @@ import {
   MapPin,
   Menu,
   Newspaper,
-  ScrollText,
   Search,
   ShoppingBag,
   Ticket,
   Trophy,
+  UserCog,
   Users,
   X,
 } from 'lucide-react'
 import { brand } from '@/config/brand'
 import { atleta } from '@/data/mock'
+import { useAuth } from '@/auth/AuthContext'
+import { apiHabilitada } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { Avatar, Badge } from '@/components/ui'
 import { Logo } from '@/components/Brand'
+import { ThemeToggle } from '@/components/ThemeToggle'
 
 export type Role = 'aluno' | 'atletica' | 'admin'
 
@@ -62,10 +65,13 @@ const roleMeta: Record<
   },
 }
 
-const navByRole: Record<Role, { label: string; to: string; icon: typeof LayoutDashboard; end?: boolean }[]> = {
+/** `integrado`: tela que só existe com a API (fica fora do menu no modo protótipo). */
+type ItemNav = { label: string; to: string; icon: typeof LayoutDashboard; end?: boolean; integrado?: boolean }
+
+const navByRole: Record<Role, ItemNav[]> = {
   aluno: [
     { label: 'Visão geral', to: '/app', icon: LayoutDashboard, end: true },
-    { label: 'Modalidades', to: '/modalidades', icon: Trophy },
+    { label: 'Modalidades', to: '/app/modalidades', icon: Trophy },
     { label: 'Minhas inscrições', to: '/app/inscricoes', icon: Ticket },
     { label: 'Passaporte', to: '/app/atleta', icon: IdCard },
     { label: 'Presença', to: '/app/presenca', icon: ClipboardCheck },
@@ -74,24 +80,33 @@ const navByRole: Record<Role, { label: string; to: string; icon: typeof LayoutDa
   atletica: [
     { label: 'Painel da atlética', to: '/gestao', icon: LayoutDashboard, end: true },
     { label: 'Equipes e atletas', to: '/gestao/equipes', icon: Users },
-    { label: 'Torneios', to: '/gestao/torneios/jogos-internos-2026', icon: Trophy },
+    { label: 'Torneios', to: '/gestao/torneios', icon: Trophy },
     { label: 'Loja e estoque', to: '/gestao/loja', icon: ShoppingBag },
-    { label: 'Notícias e editais', to: '/noticias', icon: Newspaper },
+    { label: 'Espaços', to: '/gestao/espacos', icon: MapPin, integrado: true },
+    { label: 'Publicações', to: '/gestao/noticias', icon: Newspaper, integrado: true },
   ],
   admin: [
     { label: 'Visão geral', to: '/admin', icon: LayoutDashboard, end: true },
     { label: 'Modalidades e turmas', to: '/admin/modalidades', icon: Trophy },
+    { label: 'Chamada', to: '/admin/chamada', icon: ClipboardCheck, integrado: true },
+    { label: 'Torneios', to: '/admin/torneios', icon: Trophy },
+    { label: 'Notícias e editais', to: '/admin/noticias', icon: Newspaper, integrado: true },
     { label: 'Espaços', to: '/admin/espacos', icon: MapPin },
-    { label: 'Relatórios', to: '/admin/relatorios', icon: BarChart3 },
-    { label: 'Auditoria', to: '/admin/relatorios', icon: ScrollText },
+    { label: 'Relatórios e auditoria', to: '/admin/relatorios', icon: BarChart3 },
+    { label: 'Usuários e atléticas', to: '/admin/usuarios', icon: UserCog, integrado: true },
   ],
 }
 
 export function AppShell({ role }: { role: Role }) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const location = useLocation()
-  const meta = roleMeta[role]
-  const nav = navByRole[role]
+  const { usuario } = useAuth()
+  // Modo integrado: nome e matrícula vêm do usuário logado (API).
+  const meta =
+    apiHabilitada && usuario
+      ? { ...roleMeta[role], name: usuario.nome, sub: `${usuario.matricula} · ${usuario.email}` }
+      : roleMeta[role]
+  const nav = navByRole[role].filter((item) => apiHabilitada || !item.integrado)
   const current = nav.find((item) => (item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)))
   const pageTitle = current?.label ?? meta.label
 
@@ -150,13 +165,14 @@ export function AppShell({ role }: { role: Role }) {
 
             <div className="ml-auto flex items-center gap-1">
               <Link
-                to="/modalidades"
+                to={role === 'aluno' ? '/app/modalidades' : '/modalidades'}
                 aria-label="Buscar modalidades"
                 className="inline-flex h-9 items-center gap-2 rounded-lg px-2.5 text-[13px] text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-900"
               >
                 <Search className="h-[18px] w-[18px]" aria-hidden />
                 <span className="hidden xl:inline">Buscar</span>
               </Link>
+              <ThemeToggle />
               <button
                 type="button"
                 aria-label="Notificações"
@@ -227,8 +243,16 @@ function SidebarContent({
 }: {
   role: Role
   meta: (typeof roleMeta)[Role]
-  nav: { label: string; to: string; icon: typeof LayoutDashboard; end?: boolean }[]
+  nav: ItemNav[]
 }) {
+  const { sair } = useAuth()
+  const navigate = useNavigate()
+
+  async function sairDaConta() {
+    if (apiHabilitada) await sair()
+    navigate(apiHabilitada ? '/entrar' : '/')
+  }
+
   return (
     <>
       <div className="flex h-16 items-center border-b border-ink-100 px-5">
@@ -275,7 +299,7 @@ function SidebarContent({
 
         <div className="mt-4 border-t border-ink-100 pt-4">
           <Link
-            to={role === 'aluno' ? '/modalidades' : role === 'atletica' ? '/gestao/equipes' : '/admin/modalidades'}
+            to={role === 'aluno' ? '/app/modalidades' : role === 'atletica' ? '/gestao/equipes' : '/admin/modalidades'}
             className="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-ink-500 transition-colors hover:bg-ink-50 hover:text-ink-900"
           >
             <ArrowUpRight className="h-[18px] w-[18px] text-ink-400" aria-hidden />
@@ -306,13 +330,14 @@ function SidebarContent({
             <p className="truncate text-[11px] font-semibold text-ink-900">{meta.name}</p>
             <p className="truncate text-[10px] text-ink-400">{meta.label}</p>
           </div>
-          <Link
-            to="/"
-            aria-label="Sair da área"
+          <button
+            type="button"
+            onClick={sairDaConta}
+            aria-label="Sair da conta"
             className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-400 hover:bg-ink-100 hover:text-ink-700"
           >
             <LogOut className="h-4 w-4" aria-hidden />
-          </Link>
+          </button>
         </div>
       </div>
     </>

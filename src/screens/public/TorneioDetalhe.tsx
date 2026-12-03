@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import {
   ArrowRight,
   CalendarDays,
@@ -11,7 +11,9 @@ import {
   Trophy,
   Users,
 } from 'lucide-react'
-import { chaveFutsal, classificacaoFutsal, proximosJogos, torneios } from '@/data/mock'
+import { useTorneioDetalhe } from '@/data/torneios'
+import { ApiError, apiHabilitada, torneiosApi } from '@/lib/api'
+import { useAuth } from '@/auth/AuthContext'
 import { asset } from '@/lib/assets'
 import { cn } from '@/lib/cn'
 import { formatDate } from '@/lib/format'
@@ -41,9 +43,32 @@ const abas = [
 export function TorneioDetalhe() {
   const { slug } = useParams()
   const [aba, setAba] = useState('visao')
-  const torneio = torneios.find((item) => item.slug === slug)
+  const { dados, carregando, recarregar } = useTorneioDetalhe(slug)
+  const { usuario } = useAuth()
+  const navigate = useNavigate()
+  const [aviso, setAviso] = useState<{ tom: 'success' | 'danger'; texto: string } | null>(null)
 
-  if (!torneio) return <NotFound />
+  if (carregando) return <div className="container-page py-16 text-center text-[13px] text-ink-400">Carregando…</div>
+  if (!dados) return <NotFound />
+  const { torneio, rodadas: chaveFutsal, classificacao: classificacaoFutsal, proximosJogos, detalhe } = dados
+  const individual = detalhe?.formato === 'INDIVIDUAL'
+  const semChave = apiHabilitada && !chaveFutsal.length
+
+  /** Torneio individual: o próprio aluno se inscreve (os por equipe passam pela atlética). */
+  async function participar() {
+    if (!usuario) {
+      navigate(`/entrar?redirect=${encodeURIComponent(`/torneios/${torneio.slug}`)}`)
+      return
+    }
+    const prova = window.prompt('Em qual prova você quer competir? (opcional)') ?? undefined
+    try {
+      await torneiosApi.participar(torneio.slug, prova || undefined)
+      setAviso({ tom: 'success', texto: 'Inscrição confirmada! Ela aparece no seu passaporte.' })
+      await recarregar()
+    } catch (falha) {
+      setAviso({ tom: 'danger', texto: falha instanceof ApiError ? falha.message : 'Não foi possível se inscrever.' })
+    }
+  }
 
   return (
     <div className="container-page py-6 md:py-10">
@@ -84,14 +109,20 @@ export function TorneioDetalhe() {
               </span>
             </div>
             <div className="mt-5 flex flex-wrap items-center gap-2">
-              <ButtonLink
-                to={torneio.status === 'abertas' ? '/gestao/torneios/jogos-internos-2026' : '#chaves'}
-                variant="lime"
-                size="md"
-                iconRight={ArrowRight}
-              >
-                {torneio.status === 'abertas' ? 'Inscrever equipe' : 'Acompanhar competição'}
-              </ButtonLink>
+              {individual && apiHabilitada && torneio.status === 'abertas' ? (
+                <Button variant="lime" size="md" iconRight={ArrowRight} onClick={participar} disabled={!detalhe?.inscricoesAbertas}>
+                  {detalhe?.inscricoesAbertas ? 'Inscrever-se' : 'Inscrições encerradas'}
+                </Button>
+              ) : (
+                <ButtonLink
+                  to={torneio.status === 'abertas' ? `/gestao/torneios/${torneio.slug}` : '#chaves'}
+                  variant="lime"
+                  size="md"
+                  iconRight={ArrowRight}
+                >
+                  {torneio.status === 'abertas' ? (individual ? 'Inscrever-se' : 'Inscrever equipe') : 'Acompanhar competição'}
+                </ButtonLink>
+              )}
               <Button variant="outlineLight" size="md" icon={Share2}>
                 Compartilhar
               </Button>
@@ -102,6 +133,7 @@ export function TorneioDetalhe() {
 
       <div className="mt-5">
         <Tabs items={abas} value={aba} onChange={setAba} />
+        {aviso ? <Alert tone={aviso.tom} className="mt-4" title={aviso.texto} /> : null}
       </div>
 
       {aba === 'visao' ? (
@@ -175,7 +207,7 @@ export function TorneioDetalhe() {
             <Card className="p-6">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="eyebrow">Futsal · grupo A</p>
+                  <p className="eyebrow">{apiHabilitada ? torneio.modalidade : 'Futsal · grupo A'}</p>
                   <h2 className="mt-1 font-display text-xl font-bold tracking-tight text-ink-950">Classificação</h2>
                 </div>
                 <button
@@ -242,16 +274,28 @@ export function TorneioDetalhe() {
         <Card className="mt-6 p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="eyebrow">Futsal · eliminatórias</p>
-              <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-ink-950">Chave completa</h2>
+              <p className="eyebrow">{apiHabilitada ? `${torneio.modalidade} · ${torneio.formato}` : 'Futsal · eliminatórias'}</p>
+              <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-ink-950">
+                {individual ? 'Participantes e colocações' : 'Chave completa'}
+              </h2>
             </div>
-            <Badge tone="green">Resultados homologados até as semifinais</Badge>
+            {!apiHabilitada ? <Badge tone="green">Resultados homologados até as semifinais</Badge> : null}
           </div>
-          <Bracket rounds={chaveFutsal} className="mt-6" />
-          <p className="mt-4 text-[11px] text-ink-400">
-            Toque em uma partida para ver detalhes, escalações e súmula. A final está prevista para 22 de novembro, às
-            19h, no Ginásio Poliesportivo.
-          </p>
+          {individual ? (
+            <ParticipantesTabela participantes={detalhe?.participantes ?? []} />
+          ) : semChave ? (
+            <p className="mt-6 rounded-xl border border-dashed border-ink-200 p-6 text-center text-[13px] text-ink-400">
+              A chave ainda não foi publicada pela organização do torneio.
+            </p>
+          ) : (
+            <Bracket rounds={chaveFutsal} className="mt-6" />
+          )}
+          {!apiHabilitada ? (
+            <p className="mt-4 text-[11px] text-ink-400">
+              Toque em uma partida para ver detalhes, escalações e súmula. A final está prevista para 22 de novembro, às
+              19h, no Ginásio Poliesportivo.
+            </p>
+          ) : null}
         </Card>
       ) : null}
 
@@ -259,7 +303,7 @@ export function TorneioDetalhe() {
         <Card className="mt-6 p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="eyebrow">Futsal · grupo A</p>
+              <p className="eyebrow">{apiHabilitada ? torneio.modalidade : 'Futsal · grupo A'}</p>
               <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-ink-950">Tabela de classificação</h2>
             </div>
             <div className="flex items-center gap-3 text-[11px] text-ink-400">
@@ -270,7 +314,15 @@ export function TorneioDetalhe() {
             </div>
           </div>
           <div className="mt-5">
-            <StandingsTable rows={classificacaoFutsal} />
+            {individual ? (
+              <ParticipantesTabela participantes={detalhe?.participantes ?? []} />
+            ) : classificacaoFutsal.length ? (
+              <StandingsTable rows={classificacaoFutsal} />
+            ) : (
+              <p className="rounded-xl border border-dashed border-ink-200 p-6 text-center text-[13px] text-ink-400">
+                A classificação aparece quando houver jogos homologados.
+              </p>
+            )}
           </div>
         </Card>
       ) : null}
@@ -279,10 +331,10 @@ export function TorneioDetalhe() {
         <Card className="mt-6 p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="eyebrow">Futsal · eliminatórias</p>
+              <p className="eyebrow">{apiHabilitada ? `${torneio.modalidade} · ${torneio.formato}` : 'Futsal · eliminatórias'}</p>
               <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-ink-950">Resultados das partidas</h2>
             </div>
-            <Badge tone="outline">Atualizado em 04/11 · 09h42</Badge>
+            {!apiHabilitada ? <Badge tone="outline">Atualizado em 04/11 · 09h42</Badge> : null}
           </div>
           <div className="mt-5 divide-y divide-ink-100">
             {chaveFutsal.flatMap((round) =>
@@ -377,5 +429,38 @@ function RegulationSection({ title, children }: { title: string; children: React
       <h3 className={cn('font-display text-[15px] font-bold text-ink-950')}>{title}</h3>
       <p className="mt-1.5">{children}</p>
     </section>
+  )
+}
+
+/** Torneios individuais (natação, corrida): lista de inscritos e colocações definidas pela organização. */
+function ParticipantesTabela({
+  participantes,
+}: {
+  participantes: { id: string; nome: string; prova: string | null; colocacao: number | null; resultado: string | null }[]
+}) {
+  if (!participantes.length) {
+    return (
+      <p className="mt-6 rounded-xl border border-dashed border-ink-200 p-6 text-center text-[13px] text-ink-400">
+        Nenhum atleta inscrito ainda.
+      </p>
+    )
+  }
+  return (
+    <div className="mt-5 divide-y divide-ink-100">
+      {participantes.map((item) => (
+        <div key={item.id} className="flex items-center justify-between gap-3 py-3">
+          <div className="flex items-center gap-3">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink-50 font-display text-[12px] font-bold text-ink-700 tabular">
+              {item.colocacao ? `${item.colocacao}º` : '—'}
+            </span>
+            <div>
+              <p className="text-[13px] font-medium text-ink-900">{item.nome}</p>
+              <p className="text-[11px] text-ink-400">{item.prova ?? 'Prova a definir'}</p>
+            </div>
+          </div>
+          <span className="text-[12px] font-semibold text-ink-700 tabular">{item.resultado ?? ''}</span>
+        </div>
+      ))}
+    </div>
   )
 }

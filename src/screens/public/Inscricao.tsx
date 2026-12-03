@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { useParams, useSearchParams } from 'react-router-dom'
+import { useLocation, useParams, useSearchParams } from 'react-router-dom'
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   CalendarDays,
@@ -10,10 +11,15 @@ import {
   Lock,
   MapPin,
   ShieldCheck,
+  Users,
 } from 'lucide-react'
-import { atleta, modalidades } from '@/data/mock'
+import { atleta } from '@/data/mock'
+import { recarregarCatalogo, useModalidades } from '@/data/catalogo'
+import { useAuth } from '@/auth/AuthContext'
+import { ApiError, apiHabilitada, inscricoesApi, type InscricaoApi } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { pct } from '@/lib/format'
+import { useBaseModalidades } from '@/lib/rotas'
 import {
   Alert,
   Badge,
@@ -33,25 +39,64 @@ const passos = ['Identificação', 'Turma e horário', 'Confirmação']
 export function Inscricao() {
   const { slug } = useParams()
   const [searchParams] = useSearchParams()
+  const location = useLocation()
+  const { usuario, carregando: carregandoSessao } = useAuth()
+  const { modalidades, carregando } = useModalidades()
+  const { base, inicio } = useBaseModalidades()
   const modalidade = modalidades.find((item) => item.slug === slug)
 
+  const [step, setStep] = useState(2)
+  const [turmaEscolhida, setTurmaId] = useState<string | null>(searchParams.get('turma'))
+  // Modo integrado: o aceite precisa ser um gesto do aluno (RF-03.1); no protótipo vem marcado.
+  const [aceite, setAceite] = useState(!apiHabilitada)
+  const [enviando, setEnviando] = useState(false)
+  const [erro, setErro] = useState<string | null>(null)
+  const [resultado, setResultado] = useState<InscricaoApi | null>(null)
+
+  if (carregando || carregandoSessao) {
+    return <div className="container-page py-16 text-center text-[13px] text-ink-400">Carregando…</div>
+  }
   if (!modalidade) return <NotFound />
 
-  const turmaInicial = searchParams.get('turma') ?? modalidade.turmas[0]?.id ?? ''
-  const [step, setStep] = useState(2)
-  const [turmaId, setTurmaId] = useState(turmaInicial)
-  const [aceite, setAceite] = useState(true)
-
+  const turmaId = turmaEscolhida ?? modalidade.turmas[0]?.id ?? ''
   const turma = modalidade.turmas.find((item) => item.id === turmaId) ?? modalidade.turmas[0]
   const restantes = turma ? turma.vagas - turma.inscritos : 0
+  const precisaLogin = apiHabilitada && !usuario
+  const naoAluno = apiHabilitada && usuario !== null && usuario.papel !== 'ALUNO'
+  const dadosAluno =
+    apiHabilitada && usuario
+      ? { nome: usuario.nome, matricula: usuario.matricula, email: usuario.email }
+      : { nome: atleta.nome, matricula: atleta.matricula, email: atleta.email }
+  const naFila = resultado?.status === 'FILA'
+
+  /** Envia a solicitação. As regras (vagas, fila, conflito) são aplicadas pela API. */
+  async function enviarSolicitacao() {
+    if (!apiHabilitada) {
+      setStep(3)
+      return
+    }
+    if (!turma?.apiId) return
+    setEnviando(true)
+    setErro(null)
+    try {
+      const { inscricao } = await inscricoesApi.solicitar(turma.apiId)
+      setResultado(inscricao)
+      setStep(3)
+      void recarregarCatalogo()
+    } catch (falha) {
+      setErro(falha instanceof ApiError ? falha.message : 'Não foi possível enviar a solicitação.')
+    } finally {
+      setEnviando(false)
+    }
+  }
 
   return (
     <div className="container-page py-6 md:py-10">
       <Breadcrumb
         items={[
-          { label: 'Início', to: '/' },
-          { label: 'Modalidades', to: '/modalidades' },
-          { label: modalidade.nome, to: `/modalidades/${modalidade.slug}` },
+          { label: 'Início', to: inicio },
+          { label: 'Modalidades', to: base },
+          { label: modalidade.nome, to: `${base}/${modalidade.slug}` },
           { label: 'Inscrição' },
         ]}
       />
@@ -101,6 +146,24 @@ export function Inscricao() {
             })}
           </ol>
 
+          {precisaLogin ? (
+            <Alert tone="warning" icon={Lock} className="mt-6" title="Entre para solicitar a vaga">
+              A inscrição exige login com e-mail institucional verificado.
+              <ButtonLink
+                to={`/entrar?redirect=${encodeURIComponent(location.pathname + location.search)}`}
+                size="sm"
+                className="mt-2"
+              >
+                Entrar ou criar conta
+              </ButtonLink>
+            </Alert>
+          ) : null}
+          {naoAluno ? (
+            <Alert tone="warning" icon={Lock} className="mt-6" title="Inscrição exclusiva de alunos">
+              Seu perfil ({usuario?.papel === 'ADMIN' ? 'coordenação' : 'atlética'}) não solicita vagas em turmas.
+            </Alert>
+          ) : null}
+
           <div className="mt-7 border-t border-ink-100 pt-6">
             {step === 1 ? (
               <div>
@@ -109,10 +172,10 @@ export function Inscricao() {
                   As informações abaixo vêm do seu cadastro institucional e não podem ser alteradas aqui.
                 </p>
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                  <ReadonlyField label="Nome completo" value={atleta.nome} />
-                  <ReadonlyField label="Matrícula" value={atleta.matricula} />
-                  <ReadonlyField label="E-mail institucional" value={atleta.email} className="sm:col-span-2" />
-                  <ReadonlyField label="Curso" value={atleta.curso} className="sm:col-span-2" />
+                  <ReadonlyField label="Nome completo" value={dadosAluno.nome} />
+                  <ReadonlyField label="Matrícula" value={dadosAluno.matricula} />
+                  <ReadonlyField label="E-mail institucional" value={dadosAluno.email} className="sm:col-span-2" />
+                  {!apiHabilitada ? <ReadonlyField label="Curso" value={atleta.curso} className="sm:col-span-2" /> : null}
                 </div>
                 <Alert tone="success" icon={ShieldCheck} className="mt-5" title="Vínculo institucional confirmado">
                   Seu e-mail foi validado no cadastro. Você pode se inscrever em qualquer modalidade disponível para
@@ -127,6 +190,11 @@ export function Inscricao() {
                 <p className="mt-1 text-[13px] text-ink-500">
                   Selecione o horário que melhor se encaixa na sua grade. O sistema valida conflitos automaticamente.
                 </p>
+                {modalidade.status === 'encerrada' ? (
+                  <Alert tone="warning" icon={AlertTriangle} className="mt-4" title="Inscrições encerradas">
+                    A coordenação fechou as inscrições de {modalidade.nome} por enquanto. Novas solicitações serão recusadas.
+                  </Alert>
+                ) : null}
 
                 <div className="mt-5 space-y-2.5">
                   {modalidade.turmas.map((item) => {
@@ -148,7 +216,10 @@ export function Inscricao() {
                           name="turma"
                           value={item.id}
                           checked={selected}
-                          onChange={() => setTurmaId(item.id)}
+                          onChange={() => {
+                            setTurmaId(item.id)
+                            setErro(null)
+                          }}
                           className="mt-1 h-4 w-4 border-ink-300 text-brand-700 focus:ring-brand-500"
                         />
                         <span className="flex-1">
@@ -184,10 +255,21 @@ export function Inscricao() {
                   })}
                 </div>
 
-                <Alert tone="success" icon={CheckCircle2} className="mt-4" title="Nenhum conflito de horário identificado">
-                  Sua turma atual de Voleibol acontece às segundas e quartas, 17h. A turma selecionada não colide com
-                  esse horário (RN-02).
-                </Alert>
+                {erro ? (
+                  <Alert tone="danger" icon={AlertTriangle} className="mt-4" title="Não foi possível enviar">
+                    {erro}
+                  </Alert>
+                ) : apiHabilitada ? (
+                  <Alert tone="info" icon={Info} className="mt-4" title="Validação automática">
+                    Ao enviar, o sistema confere as vagas (RN-01) e os conflitos de dia e horário com as suas outras
+                    inscrições (RN-02). Turma lotada? Você entra na fila de espera com posição.
+                  </Alert>
+                ) : (
+                  <Alert tone="success" icon={CheckCircle2} className="mt-4" title="Nenhum conflito de horário identificado">
+                    Sua turma atual de Voleibol acontece às segundas e quartas, 17h. A turma selecionada não colide com
+                    esse horário (RN-02).
+                  </Alert>
+                )}
 
                 <label className="mt-4 flex items-start gap-2.5 text-[12px] leading-relaxed text-ink-500">
                   <input
@@ -204,15 +286,32 @@ export function Inscricao() {
 
             {step === 3 ? (
               <div className="text-center">
-                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-100 text-brand-700">
-                  <CheckCircle2 className="h-7 w-7" aria-hidden />
+                <span
+                  className={cn(
+                    'mx-auto flex h-14 w-14 items-center justify-center rounded-2xl',
+                    naFila ? 'bg-amber-100 text-amber-700' : 'bg-brand-100 text-brand-700',
+                  )}
+                >
+                  {naFila ? <Users className="h-7 w-7" aria-hidden /> : <CheckCircle2 className="h-7 w-7" aria-hidden />}
                 </span>
                 <h2 className="mt-4 font-display text-2xl font-bold tracking-tight text-ink-950">
-                  Solicitação enviada!
+                  {naFila ? 'Você entrou na fila de espera' : 'Solicitação enviada!'}
                 </h2>
                 <p className="mx-auto mt-2 max-w-md text-[13px] leading-relaxed text-ink-500">
                   Seu pedido de vaga em <strong className="text-ink-800">{modalidade.nome}</strong> foi registrado com o
-                  protocolo <strong className="text-ink-800">2026.2-{modalidade.nome.slice(0, 3).toUpperCase()}-0142</strong>.
+                  protocolo{' '}
+                  <strong className="text-ink-800">
+                    {resultado?.protocolo ?? `2026.2-${modalidade.nome.slice(0, 3).toUpperCase()}-0142`}
+                  </strong>
+                  .
+                  {naFila ? (
+                    <>
+                      {' '}
+                      A turma está lotada e sua posição na fila é{' '}
+                      <strong className="text-ink-800">{resultado?.posicaoFila}º</strong>. Se abrir uma vaga, você será
+                      avisado por e-mail e terá 24h para confirmar.
+                    </>
+                  ) : null}
                 </p>
                 <div className="mx-auto mt-6 max-w-sm rounded-xl border border-ink-200 bg-ink-50/60 p-4 text-left">
                   <div className="space-y-2 text-[12px]">
@@ -229,7 +328,7 @@ export function Inscricao() {
                   <ButtonLink to="/app/inscricoes" size="md" iconRight={ArrowRight}>
                     Ver minhas inscrições
                   </ButtonLink>
-                  <ButtonLink to="/modalidades" variant="secondary" size="md">
+                  <ButtonLink to={base} variant="secondary" size="md">
                     Explorar outras modalidades
                   </ButtonLink>
                 </div>
@@ -254,10 +353,14 @@ export function Inscricao() {
                   <Button
                     size="md"
                     iconRight={ArrowRight}
-                    disabled={!aceite || !turma}
-                    onClick={() => setStep(3)}
+                    disabled={!aceite || !turma || enviando || precisaLogin || naoAluno}
+                    onClick={enviarSolicitacao}
                   >
-                    Enviar solicitação
+                    {enviando
+                      ? 'Enviando…'
+                      : apiHabilitada && restantes <= 0
+                        ? 'Entrar na fila de espera'
+                        : 'Enviar solicitação'}
                   </Button>
                 ) : (
                   <Button size="md" iconRight={ArrowRight} onClick={() => setStep(2)}>

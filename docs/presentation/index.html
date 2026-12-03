@@ -1,0 +1,1112 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IF Esportes · Apresentação do TAP e demonstração</title>
+<meta name="description" content="Apresentação do Termo de Abertura do Projeto e demonstração do sistema IF Esportes.">
+<link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --brand-950:#042416; --brand-900:#063A22; --brand-800:#0A4B2C; --brand-700:#0E5F37;
+    --brand-600:#127A47; --brand-500:#16975A; --brand-300:#7BD9A6; --brand-100:#DDF7E8; --brand-50:#F1FBF5;
+    --lime:#C6F135; --lime-soft:#E9FBB5; --gold:#D9A21B; --danger:#C23B3B;
+    --paper:#F7F8F3; --white:#FFFFFF;
+    --ink-950:#0B1210; --ink-900:#121C18; --ink-800:#1B2721; --ink-700:#2B3A33;
+    --ink-600:#43524B; --ink-500:#5B6B63; --ink-400:#7C8B84; --ink-300:#A7B3AD;
+    --ink-200:#D5DCD8; --ink-100:#E8EDEA;
+    --display:'Archivo',ui-sans-serif,system-ui,sans-serif;
+    --sans:'Inter',ui-sans-serif,system-ui,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --radius:24px;
+    --shadow-card:0 1px 2px rgba(11,18,16,.04), 0 18px 40px -24px rgba(11,18,16,.28);
+    --shadow-float:0 24px 60px -30px rgba(4,36,22,.5);
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{background:var(--brand-950)}
+  body{
+    font-family:var(--sans); color:var(--ink-950); background:var(--paper);
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  }
+  a{color:inherit;text-decoration:none}
+  button,select{font:inherit;color:inherit}
+  img{max-width:100%;display:block}
+
+  .deck{min-height:100svh; background:var(--paper); position:relative; overflow:hidden; transition:background .35s ease}
+  .deck.is-dark{background:var(--brand-950)}
+  .deck::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.55;
+    background:
+      radial-gradient(900px 500px at 82% -10%, rgba(198,241,53,.11), transparent 65%),
+      radial-gradient(700px 500px at -10% 105%, rgba(18,122,71,.10), transparent 60%),
+      linear-gradient(rgba(11,18,16,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(11,18,16,.035) 1px, transparent 1px);
+    background-size:auto,auto,44px 44px,44px 44px;
+  }
+  .deck.is-dark::before{opacity:.25}
+
+  /* ── barra superior ─────────────────────────────────────────── */
+  .topbar{
+    position:fixed; inset:0 0 auto 0; z-index:50; height:76px;
+    display:flex; align-items:center; gap:18px;
+    padding:0 clamp(20px,3.4vw,64px);
+    background:color-mix(in srgb, var(--paper) 88%, transparent);
+    border-bottom:1px solid var(--ink-200); backdrop-filter:blur(14px);
+    transition:background .3s ease, border-color .3s ease, color .3s ease;
+  }
+  .topbar .brand{display:flex;align-items:center;gap:11px;min-width:0}
+  .logo{height:48px;width:auto;display:block}
+  .logo-dark{display:none}
+  .deck.is-dark .logo-light{display:none}
+  .deck.is-dark .logo-dark{display:block}
+  .tagline{font-size:11px;color:var(--ink-400);border-left:1px solid var(--ink-200);padding-left:16px;white-space:nowrap}
+  .topbar .meta{margin-left:auto;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-400);white-space:nowrap}
+  .deck.is-dark .topbar{background:rgba(4,36,22,.35); border-color:rgba(255,255,255,.16); color:#fff}
+  .deck.is-dark .tagline{border-color:rgba(255,255,255,.24);color:rgba(255,255,255,.62)}
+  .deck.is-dark .meta{color:rgba(255,255,255,.62)}
+
+  /* ── palco e slides ─────────────────────────────────────────── */
+  .stage{position:relative; z-index:1; height:100svh}
+  .slide{
+    position:absolute; inset:0; display:none; flex-direction:column;
+    padding:108px clamp(20px,3.4vw,64px) 116px; overflow:auto;
+  }
+  .slide.is-active{display:flex}
+  .slide-inner{width:100%;max-width:1700px;margin:0 auto;display:flex;flex-direction:column;gap:clamp(18px,2.2vh,32px)}
+
+  .kicker{display:inline-flex;align-items:center;gap:10px;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--brand-700)}
+  .kicker::before{content:"";width:26px;height:2px;background:currentColor;border-radius:2px}
+  .kicker.pill{background:var(--brand-800);color:#fff;padding:9px 15px;border-radius:999px;letter-spacing:.15em;align-self:flex-start}
+  .kicker.pill::before{width:7px;height:7px;border-radius:50%;background:var(--lime)}
+  .deck.is-dark .kicker{color:var(--lime)}
+  .deck.is-dark .kicker.pill{color:#fff}
+
+  .headline{
+    margin:0; font-family:var(--display); font-weight:800; letter-spacing:-.045em;
+    line-height:.96; font-size:clamp(38px,4.8vw,80px); text-wrap:balance;
+  }
+  .headline em{font-style:normal;color:var(--brand-800);background:linear-gradient(var(--lime),var(--lime)) 0 86%/100% 7px no-repeat;padding-bottom:8px}
+  .deck.is-dark .headline{color:#fff}
+  .deck.is-dark .headline em{color:var(--lime);background:none;padding-bottom:0}
+  .headline.sm{font-size:clamp(32px,3.6vw,58px)}
+  .lead{font-size:clamp(14px,1.12vw,19px);line-height:1.55;color:var(--ink-600);max-width:58ch;margin:0}
+  .headline + .lead{margin-top:18px}
+  .deck.is-dark .lead{color:rgba(255,255,255,.76)}
+  .eyebrow{font-size:10px;letter-spacing:.17em;text-transform:uppercase;font-weight:700;color:var(--ink-400);margin:0}
+  .deck.is-dark .eyebrow{color:rgba(255,255,255,.55)}
+
+  .arrive{opacity:0}
+  .slide.is-active .arrive{animation:arrive .55s cubic-bezier(.2,.7,.3,1) both;animation-delay:calc(var(--i,0) * 55ms)}
+  @keyframes arrive{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  /* ── capa ───────────────────────────────────────────────────── */
+  .slide-cover{padding-top:120px;justify-content:space-between}
+  .cover-bg{position:absolute;inset:0;background:url("./assets/hero-track.jpg") center 38%/cover no-repeat}
+  .cover-bg::after{
+    content:"";position:absolute;inset:0;
+    background:
+      linear-gradient(90deg,rgba(4,36,22,.97) 0%,rgba(4,36,22,.86) 44%,rgba(4,36,22,.42) 100%),
+      linear-gradient(0deg,rgba(4,36,22,.98) 0%,rgba(4,36,22,.15) 55%);
+  }
+  .slide-cover .slide-inner{position:relative;z-index:2;flex:1;justify-content:center}
+  .cover-grid{display:grid;grid-template-columns:1.35fr .65fr;gap:clamp(24px,5vw,90px);align-items:end}
+  .cover-main .kicker{margin-bottom:18px}
+  .cover-main .headline{color:#fff;font-size:clamp(44px,5.6vw,92px);max-width:14ch}
+  .cover-main .headline em{color:var(--lime);background:none}
+  .cover-main .lead{color:rgba(255,255,255,.78);margin-top:20px;max-width:46ch}
+  .start-point{margin-top:28px;padding-left:18px;border-left:3px solid var(--lime);max-width:44ch}
+  .start-point .eyebrow{color:rgba(255,255,255,.52);margin-bottom:7px}
+  .start-point p{margin:0;font-size:clamp(13px,1vw,16px);line-height:1.5;color:rgba(255,255,255,.86)}
+  .cover-side{border-left:1px solid rgba(255,255,255,.22);padding-left:24px;margin-bottom:8px}
+  .cover-side .eyebrow{color:rgba(255,255,255,.5)}
+  .cover-side p{margin:12px 0 0;font-size:clamp(14px,1.05vw,17px);line-height:1.55;color:#fff;max-width:24ch}
+  .cover-side .dot{color:var(--lime);font-size:22px;line-height:1;display:block;margin-bottom:12px}
+  .pillars{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.16);border-radius:20px;overflow:hidden;margin-top:34px}
+  .pillar{display:flex;gap:14px;align-items:flex-start;padding:18px 20px;background:rgba(4,36,22,.55);backdrop-filter:blur(8px)}
+  .pillar .num{font-family:var(--display);font-size:12px;font-weight:700;color:rgba(255,255,255,.45);padding-top:4px}
+  .pillar .icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(198,241,53,.16);color:var(--lime);flex:none}
+  .pillar h3{margin:0;font-family:var(--display);font-size:15px;font-weight:700;color:#fff;letter-spacing:-.01em}
+  .pillar p{margin:4px 0 0;font-size:11.5px;line-height:1.45;color:rgba(255,255,255,.62)}
+
+  /* ── componentes de conteúdo ────────────────────────────────── */
+  .split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,3.4vw,56px);align-items:start}
+  .split.tight{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+  .stack-24{display:flex;flex-direction:column;gap:22px}
+  .card{background:var(--white);border:1px solid var(--ink-200);border-radius:var(--radius);box-shadow:var(--shadow-card)}
+  .card.pad{padding:clamp(18px,1.7vw,28px)}
+  .deck.is-dark .card{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.16);box-shadow:none;color:#fff}
+  .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .grid-5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+
+  .profile{border:1px solid var(--ink-200);border-radius:16px;padding:14px;background:var(--white)}
+  .profile .icon{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--brand-50);color:var(--brand-700);margin-bottom:10px}
+  .profile b{display:block;font-size:12.5px;font-weight:700;color:var(--ink-900)}
+  .profile span{display:block;margin-top:3px;font-size:11px;line-height:1.4;color:var(--ink-500)}
+
+  .browser-frame{border:1px solid var(--ink-200);border-radius:18px;overflow:hidden;background:var(--white);box-shadow:var(--shadow-card)}
+  .browser-bar{display:flex;align-items:center;gap:6px;padding:9px 12px;background:#EEF1EC;border-bottom:1px solid var(--ink-200)}
+  .browser-bar i{width:8px;height:8px;border-radius:50%;background:var(--ink-300);display:block}
+  .browser-bar span{margin-left:8px;font-size:10px;color:var(--ink-400);font-family:var(--mono)}
+  .browser-frame img{width:100%;height:clamp(220px,30vh,360px);object-fit:cover;object-position:top}
+
+  .chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--ink-200);background:var(--white);border-radius:999px;padding:6px 11px;font-size:11px;font-weight:600;color:var(--ink-600)}
+  .chip .dot{width:6px;height:6px;border-radius:50%;background:var(--brand-500)}
+  .chip.lime .dot{background:var(--lime)}
+  .chip.gold .dot{background:var(--gold)}
+
+  .stack-card{padding:20px;display:flex;flex-direction:column;gap:10px;min-height:168px}
+  .stack-card .icon{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--brand-50);color:var(--brand-700)}
+  .deck.is-dark .stack-card .icon{background:rgba(198,241,53,.14);color:var(--lime)}
+  .stack-card h3{margin:0;font-family:var(--display);font-size:17px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+  .stack-card p{margin:0;font-size:11.5px;line-height:1.5;color:var(--ink-500)}
+  .deck.is-dark .stack-card p{color:rgba(255,255,255,.64)}
+  .stack-card .tag{margin-top:auto;font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--brand-600)}
+  .deck.is-dark .stack-card .tag{color:var(--lime)}
+
+  /* timeline */
+  .timeline{display:flex;flex-direction:column;gap:0;position:relative}
+  .tl-item{display:grid;grid-template-columns:34px 1fr;gap:12px;position:relative;padding-bottom:18px}
+  .tl-item:not(:last-child)::before{content:"";position:absolute;left:16px;top:30px;bottom:0;width:2px;background:var(--ink-200)}
+  .tl-node{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-size:12px;font-weight:700;background:var(--ink-100);color:var(--ink-500);z-index:1}
+  .tl-item.done .tl-node{background:var(--brand-800);color:#fff}
+  .tl-item.now .tl-node{background:var(--lime);color:var(--brand-950);box-shadow:0 0 0 5px rgba(198,241,53,.22)}
+  .tl-body b{display:block;font-size:12.5px;font-weight:700;color:var(--ink-900);line-height:1.25}
+  .tl-body span{display:block;font-size:10.5px;color:var(--ink-400);margin-top:2px}
+  .tl-body p{margin:4px 0 0;font-size:10.5px;line-height:1.4;color:var(--ink-500)}
+
+  .risk{padding:13px 14px;border-radius:14px;border:1px solid var(--ink-200);background:var(--white)}
+  .risk .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+  .risk b{font-size:11px;font-weight:700;color:var(--ink-800)}
+  .risk p{margin:0;font-size:10.5px;line-height:1.42;color:var(--ink-500)}
+  .risk .sev{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:var(--brand-50);color:var(--brand-700)}
+  .risk .sev.alto{background:#FDF1E7;color:#9A5B12}
+  .risk .sev.critico{background:#FBEAEA;color:var(--danger)}
+
+  /* MER */
+  .entity-group{padding:16px;border:1px solid var(--ink-200);border-radius:18px;background:var(--white)}
+  .entity-group h4{margin:0 0 10px;display:flex;align-items:center;gap:7px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--brand-700)}
+  .entity{border:1px solid var(--ink-100);border-radius:11px;padding:9px 10px;background:var(--paper);margin-top:7px}
+  .entity .en{display:flex;align-items:center;justify-content:space-between;gap:6px;font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--ink-800)}
+  .entity .pk{font-size:8px;font-weight:700;letter-spacing:.07em;color:var(--brand-700);background:var(--brand-50);border-radius:4px;padding:2px 5px}
+  .entity ul{margin:4px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:3px 8px}
+  .entity li{font-size:9.5px;color:var(--ink-500)}
+  .rel-strip{display:flex;flex-wrap:wrap;gap:7px}
+  .rel{font-size:10px;color:var(--ink-600);border:1px solid var(--ink-200);border-radius:999px;padding:5px 10px;background:var(--white)}
+  .rel b{color:var(--brand-700)}
+  .rel i{font-style:normal;color:var(--ink-400);font-family:var(--mono);font-size:9px}
+
+  /* demo */
+  .demo-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:7px}
+  .tile{display:flex;flex-direction:column;gap:2px;padding:9px 9px 8px;border:1px solid var(--ink-200);border-top:3px solid var(--brand-500);border-radius:9px;background:var(--white);min-height:86px;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
+  .tile:hover{transform:translateY(-2px);border-color:var(--brand-300);box-shadow:var(--shadow-card)}
+  .tile[data-area="aluno"]{border-top-color:var(--lime)}
+  .tile[data-area="atletica"]{border-top-color:var(--gold)}
+  .tile[data-area="admin"]{border-top-color:var(--ink-800)}
+  .tile .n{font-size:9px;font-weight:700;letter-spacing:.08em;color:var(--ink-400);font-family:var(--mono)}
+  .tile .name{font-family:var(--display);font-size:10.5px;font-weight:700;line-height:1.15;color:var(--ink-900)}
+  .tile .route{margin-top:auto;font-family:var(--mono);font-size:8px;line-height:1.25;color:var(--ink-400);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:10px;color:var(--ink-500)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend i{width:8px;height:8px;border-radius:2px;background:var(--brand-500);display:block}
+  .legend i.aluno{background:var(--lime)}.legend i.atletica{background:var(--gold)}.legend i.admin{background:var(--ink-800)}
+
+  /* auth flow */
+  .flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:1px solid var(--ink-200);border-radius:18px;overflow:hidden;background:var(--white)}
+  .flow-step{padding:15px 14px;position:relative;background:transparent;border:0;text-align:left;font:inherit;cursor:pointer;transition:background .2s ease, box-shadow .2s ease}
+  .flow-step:not(:last-child){border-right:1px solid var(--ink-200)}
+  .flow-step:hover{background:var(--brand-50)}
+  .flow-step.is-active{background:var(--brand-50);box-shadow:inset 0 -3px 0 var(--lime)}
+  .flow-step:focus-visible{outline:2px solid var(--brand-600);outline-offset:-2px}
+  .flow-step .sn{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-size:10px;font-weight:700;background:var(--brand-800);color:#fff;margin-bottom:9px;transition:background .2s ease,color .2s ease}
+  .flow-step.is-active .sn{background:var(--lime);color:var(--brand-950)}
+  .flow-step h3{margin:0;font-family:var(--display);font-size:12.5px;font-weight:700;color:var(--ink-900)}
+  .flow-step p{margin:4px 0 0;font-size:10px;line-height:1.4;color:var(--ink-500)}
+  .flow-hint{margin:8px 0 0;font-size:10px;color:var(--ink-400);display:flex;align-items:center;gap:6px}
+  .code-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,.14);font-size:9px;letter-spacing:.12em;text-transform:uppercase}
+  .code-head b{color:var(--lime);font-weight:700}
+  .code-head span:last-child{color:rgba(255,255,255,.55);font-family:var(--mono);letter-spacing:0;text-transform:none;font-size:10px}
+  .demo-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch}
+  .demo-layout .browser-frame{grid-column:1;grid-row:1}
+  .demo-layout .codebox{grid-column:2;grid-row:1;height:100%;min-height:0}
+  .demo-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .demo-cards.left{grid-column:1;grid-row:2}
+  .demo-cards.right{grid-column:2;grid-row:2}
+  .demo-step{display:block;font:inherit;text-align:left;cursor:pointer;transition:border-color .2s ease,box-shadow .2s ease,background .2s ease}
+  .demo-step:hover{border-color:var(--brand-300);background:var(--brand-50)}
+  .demo-step.is-active{border-color:var(--brand-300);box-shadow:inset 0 -3px 0 var(--lime)}
+  .demo-step:focus-visible{outline:2px solid var(--brand-600);outline-offset:2px}
+  .token-card{padding:18px 20px;display:flex;flex-direction:column;gap:11px}
+  .token-row{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
+  .token-row .icon{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--brand-50);color:var(--brand-700)}
+  .token-row b{display:block;font-size:11.5px;font-weight:700;color:var(--ink-900)}
+  .token-row span{display:block;font-size:10px;line-height:1.4;color:var(--ink-500)}
+
+  /* code */
+  .codebox{background:var(--brand-950);border-radius:18px;padding:18px 20px;color:#E8EDEA;font-family:var(--mono);font-size:11px;line-height:1.62;overflow:auto;border:1px solid rgba(255,255,255,.1)}
+  .codebox .cm{color:#7C8B84}
+  .codebox .kw{color:var(--lime)}
+  .codebox .fn{color:#7BD9A6}
+  .codebox .st{color:#F3D27A}
+  .codebox .ln{display:block}
+
+  /* table */
+  .mini-table{width:100%;border-collapse:collapse;font-size:10.5px}
+  .mini-table th{text-align:left;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-400);padding:0 8px 7px;border-bottom:1px solid var(--ink-200)}
+  .mini-table td{padding:7px 8px;border-bottom:1px solid var(--ink-100);color:var(--ink-600);vertical-align:top}
+  .mini-table td:first-child{font-weight:700;color:var(--ink-900)}
+  .mini-table tr:last-child td{border-bottom:0}
+
+  /* team */
+  .member{padding:20px 18px;display:flex;flex-direction:column;gap:4px}
+  .avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:14px;color:#fff;background:var(--brand-800);margin-bottom:10px}
+  .member h3{margin:0;font-family:var(--display);font-size:14px;font-weight:700;letter-spacing:-.01em;color:var(--ink-900)}
+  .member .role{font-size:10.5px;color:var(--brand-700);font-weight:600}
+  .member .mail{margin-top:auto;font-size:9.5px;color:var(--ink-400);word-break:break-all}
+
+  /* encerramento */
+  .slide-closing{color:#fff;justify-content:center}
+  .closing-bg{position:absolute;inset:0;background:url("./assets/estadio.jpg") center/cover no-repeat}
+  .closing-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,36,22,.97),rgba(4,36,22,.72)),linear-gradient(0deg,rgba(4,36,22,.95),transparent 60%)}
+  .slide-closing .slide-inner{position:relative;z-index:2;justify-content:center;gap:28px}
+  .closing-title{font-family:var(--display);font-weight:800;letter-spacing:-.05em;line-height:.94;font-size:clamp(48px,6.4vw,108px);margin:0;max-width:16ch}
+  .closing-title em{font-style:normal;color:var(--lime)}
+  .stats{display:flex;flex-wrap:wrap;gap:10px}
+  .stat{border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:8px 14px;font-size:11px;color:rgba(255,255,255,.82);background:rgba(255,255,255,.06)}
+  .stat b{color:#fff;font-family:var(--display);font-size:14px;margin-right:5px}
+  .closing-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+  .link-pill{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.24);border-radius:999px;padding:9px 14px;font-size:11px;font-weight:600;color:#fff;background:rgba(255,255,255,.06)}
+  .link-pill.lime{background:var(--lime);color:var(--brand-950);border-color:var(--lime)}
+
+  /* ── rodapé fixo e controles ────────────────────────────────── */
+  .deck-footer{
+    position:fixed;left:0;right:0;bottom:0;z-index:45;height:74px;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 clamp(20px,3.4vw,64px);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-400);
+    pointer-events:none;
+  }
+  .deck-footer b{color:var(--ink-700);font-weight:700}
+  .deck.is-dark .deck-footer{color:rgba(255,255,255,.52)}
+  .deck.is-dark .deck-footer b{color:#fff}
+
+  .toolbar{
+    position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;
+    display:flex;align-items:center;gap:6px;padding:7px;
+    background:rgba(255,255,255,.96);border:1px solid var(--ink-200);border-radius:16px;box-shadow:var(--shadow-float);
+    backdrop-filter:blur(12px);
+  }
+  .toolbar button,.toolbar select{
+    border:0;background:transparent;border-radius:10px;height:40px;padding:0 13px;
+    font-size:11.5px;font-weight:600;color:var(--ink-700);cursor:pointer;
+  }
+  .toolbar button:hover,.toolbar select:hover{background:var(--ink-100)}
+  .toolbar button:disabled{opacity:.35;cursor:default;background:transparent}
+  .toolbar .primary:disabled{opacity:1;background:var(--ink-100);color:var(--ink-400)}
+  .toolbar .primary{background:var(--brand-800);color:#fff;padding:0 18px}
+  .toolbar .primary:hover{background:var(--brand-700)}
+  .toolbar .icon-btn{width:40px;padding:0;display:grid;place-items:center;font-size:16px}
+  .toolbar select{appearance:none;padding-right:30px;background-image:linear-gradient(45deg,transparent 50%,var(--ink-500) 50%),linear-gradient(135deg,var(--ink-500) 50%,transparent 50%);background-position:calc(100% - 15px) 17px,calc(100% - 10px) 17px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+  .progress{position:fixed;left:0;right:0;bottom:0;height:3px;background:rgba(11,18,16,.08);z-index:55}
+  .progress span{display:block;height:100%;width:10%;background:linear-gradient(90deg,var(--brand-600),var(--lime));transition:width .3s cubic-bezier(.2,.7,.3,1)}
+
+  @media (min-height:820px){
+    .slide:not(.slide-cover):not(.slide-closing) .slide-inner{flex:1;justify-content:center}
+  }
+  @media (max-height:850px){
+    .slide{padding-top:96px;padding-bottom:108px}
+    .headline{font-size:clamp(34px,4.2vw,64px)}
+    .headline.sm{font-size:clamp(28px,3.2vw,48px)}
+    .cover-main .headline{font-size:clamp(38px,4.6vw,66px)}
+    .cover-main .lead{margin-top:12px}
+    .start-point{margin-top:16px}
+    .pillars{margin-top:18px}
+    .pillar{padding:12px 14px}
+  }
+  @media (max-width:1100px){
+    .topbar .tagline{display:none}
+    .split,.split.tight,.cover-grid{grid-template-columns:1fr}
+    .cover-side{border-left:0;border-top:1px solid rgba(255,255,255,.2);padding:18px 0 0}
+    .pillars{grid-template-columns:1fr}
+    .demo-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+    .demo-layout{grid-template-columns:1fr}
+    .demo-layout .browser-frame,.demo-layout .codebox,.demo-cards.left,.demo-cards.right{grid-column:1;grid-row:auto}
+    .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .flow-step:not(:last-child){border-right:0;border-bottom:1px solid var(--ink-200)}
+    .grid-3,.grid-4,.grid-5{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .slide{padding-bottom:150px}
+  }
+  @media (max-width:720px){
+    .topbar{height:64px}.topbar .meta{display:none}
+    .slide{padding-top:88px}
+    .demo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .demo-cards{grid-template-columns:1fr}
+    .grid-2,.grid-3,.grid-4,.grid-5{grid-template-columns:1fr}
+    .deck-footer{display:none}
+    .toolbar{bottom:12px}
+    .closing-title{font-size:clamp(38px,9vw,64px)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
+    .arrive{opacity:1}
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <header class="topbar">
+    <a class="brand" href="#slide-1" aria-label="IF Esportes — início da apresentação">
+      <img class="logo logo-light" src="./assets/logo-if-esportes.svg" alt="IF Esportes">
+      <img class="logo logo-dark" src="./assets/logo-if-esportes-dark.svg" alt="" aria-hidden="true">
+    </a>
+    <span class="tagline">O esporte do campus em um só lugar</span>
+    <span class="meta">IFAL · Campus Maceió · BSI 2026.2</span>
+  </header>
+
+  <main class="stage" id="stage">
+
+    <!-- 01 · CAPA -->
+    <section class="slide slide-cover is-active" data-theme="dark" data-section="ABERTURA" data-title="Capa" id="slide-1">
+      <div class="cover-bg" aria-hidden="true"></div>
+      <div class="slide-inner">
+        <div class="cover-grid">
+          <div class="cover-main">
+            <span class="kicker pill">Por que fizemos este projeto?</span>
+            <h1 class="headline">O esporte do campus.<br><em>Em um só lugar.</em></h1>
+            <p class="lead">Centralizamos modalidades, turmas, inscrições, torneios e o passaporte esportivo do aluno do IFAL Campus Maceió — do primeiro treino ao pódio.</p>
+            <div class="start-point">
+              <p class="eyebrow">Nosso ponto de partida</p>
+              <p>“Só consegui me inscrever porque fui falar direto com o professor.” — relato da Atlética Overclock, que virou requisito de produto.</p>
+            </div>
+          </div>
+          <aside class="cover-side">
+            <span class="dot" aria-hidden="true">●</span>
+            <p class="eyebrow">Projeto Integrador · Sistemas de Informação</p>
+            <p>Uma plataforma web responsiva, com API própria, banco relacional e autenticação real.</p>
+          </aside>
+        </div>
+        <div class="pillars">
+          <div class="pillar arrive" style="--i:1">
+            <span class="num">01</span>
+            <span class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a3 3 0 0 0 3 3M17 6h3a3 3 0 0 1-3 3"/></svg></span>
+            <div><h3>Modalidades</h3><p>Catálogo, horários, vagas e pré-requisitos.</p></div>
+          </div>
+          <div class="pillar arrive" style="--i:2">
+            <span class="num">02</span>
+            <span class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a2 2 0 0 0 0 4v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4a2 2 0 0 0 0-4V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v4Z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg></span>
+            <div><h3>Inscrições</h3><p>Fluxo com conflito de horário, fila e homologação.</p></div>
+          </div>
+          <div class="pillar arrive" style="--i:3">
+            <span class="num">03</span>
+            <span class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-1.5 1.5-2 3-2s2.5.5 3 2M15 10h4M15 14h4"/></svg></span>
+            <div><h3>Passaporte</h3><p>Histórico, frequência, medalhas e ranking.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 · PROBLEMA -->
+    <section class="slide" data-section="PROBLEMA" data-title="Problema e público" id="slide-2">
+      <div class="slide-inner">
+        <div class="split">
+          <div class="stack-24">
+            <div>
+              <span class="kicker arrive" style="--i:0">O problema</span>
+              <h2 class="headline arrive" style="--i:1">O esporte existe.<br><em>A gestão está espalhada.</em></h2>
+              <p class="lead arrive" style="--i:2">Murais, planilhas, grupos de mensagem e inscrição presencial. Sem uma visão única de vagas, turmas, torneios e do histórico esportivo do atleta.</p>
+            </div>
+            <div class="card pad arrive" style="--i:3">
+              <p class="eyebrow">Objetivo</p>
+              <p style="margin:7px 0 0;font-size:14px;line-height:1.5;color:var(--ink-700)">Uma plataforma web responsiva que reúne catálogo, inscrição sem burocracia, frequência e passaporte esportivo — com transparência de horários e vagas em tempo real.</p>
+            </div>
+            <div class="grid-4">
+              <div class="profile arrive" style="--i:4"><div class="icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div><b>Visitante</b><span>Catálogo, torneios, notícias e editais.</span></div>
+              <div class="profile arrive" style="--i:5"><div class="icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/></svg></div><b>Aluno-atleta</b><span>Inscrição, frequência e passaporte.</span></div>
+              <div class="profile arrive" style="--i:6"><div class="icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg></div><b>Atlética</b><span>Equipes, torneios e resultados.</span></div>
+              <div class="profile arrive" style="--i:7"><div class="icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg></div><b>Coordenação</b><span>Modalidades, homologações e relatórios.</span></div>
+            </div>
+          </div>
+          <div class="stack-24">
+            <div class="browser-frame arrive" style="--i:2">
+              <div class="browser-bar"><i></i><i></i><i></i><span>raphaelphillipe07.github.io/IF-Esportes</span></div>
+              <img src="./assets/home.png" alt="Home do IF Esportes com destaque de torneio e indicadores do campus">
+            </div>
+            <div class="card pad arrive" style="--i:4">
+              <p class="eyebrow">O que mudou na prática</p>
+              <div class="grid-2" style="margin-top:12px">
+                <div><b style="display:block;font-family:var(--display);font-size:22px;color:var(--brand-800)">58</b><span style="font-size:10px;color:var(--ink-500)">requisitos mapeados</span></div>
+                <div><b style="display:block;font-family:var(--display);font-size:22px;color:var(--brand-800)">27</b><span style="font-size:10px;color:var(--ink-500)">telas navegáveis</span></div>
+                <div><b style="display:block;font-family:var(--display);font-size:22px;color:var(--brand-800)">4</b><span style="font-size:10px;color:var(--ink-500)">perfis de acesso</span></div>
+                <div><b style="display:block;font-family:var(--display);font-size:22px;color:var(--brand-800)">23</b><span style="font-size:10px;color:var(--ink-500)">tabelas no banco</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 · STACK -->
+    <section class="slide" data-theme="dark" data-section="DECISÕES" data-title="Stack e arquitetura" id="slide-3">
+      <div class="slide-inner">
+        <div style="max-width:70ch">
+          <span class="kicker arrive" style="--i:0">Decisões tecnológicas</span>
+          <h2 class="headline arrive" style="--i:1">Uma stack só.<br><em>Do banco à interface.</em></h2>
+          <p class="lead arrive" style="--i:2">TypeScript no front e na API, PostgreSQL com Prisma, autenticação explícita e testes de integração. Menos troca de contexto, mais tipagem ponta a ponta.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card stack-card arrive" style="--i:2"><span class="icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg></span><h3>React 19 + TypeScript + Vite</h3><p>UI declarativa por componentes, tipagem estática e build rápido para o GitHub Pages.</p><span class="tag">Interface</span></div>
+          <div class="card stack-card arrive" style="--i:3"><span class="icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 17l9 5 9-5"/></svg></span><h3>Tailwind + design tokens</h3><p>Tema próprio (brand, lime, ink, paper) replicado de <code style="font-family:var(--mono);font-size:10px">design/tokens.json</code>.</p><span class="tag">Design system</span></div>
+          <div class="card stack-card arrive" style="--i:4"><span class="icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v16H4z"/><path d="M9 9h6v6H9z"/></svg></span><h3>Node 22 + Express 5</h3><p>API REST na mesma linguagem do front, organizada por domínio (auth, inscrições, torneios…).</p><span class="tag">API</span></div>
+          <div class="card stack-card arrive" style="--i:5"><span class="icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0"/></svg></span><h3>PostgreSQL 17 + Prisma 7</h3><p>Transações ACID e <code style="font-family:var(--mono);font-size:10px">SELECT … FOR UPDATE</code> para não estourar vagas; schema legível como MER.</p><span class="tag">Dados</span></div>
+          <div class="card stack-card arrive" style="--i:6"><span class="icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg></span><h3>Argon2id + JWT</h3><p>Senhas com Argon2id; JWT curto em memória e refresh token opaco em cookie httpOnly.</p><span class="tag">Segurança</span></div>
+          <div class="card stack-card arrive" style="--i:7"><span class="icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span><h3>Vitest + Supertest + CI</h3><p>73 testes de integração cobrindo auth, inscrições, torneios, presença, relatórios e loja.</p><span class="tag">Qualidade</span></div>
+        </div>
+        <div class="card pad arrive" style="--i:8;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+          <p class="eyebrow" style="margin:0 10px 0 0">Infra e apoio</p>
+          <span class="chip">Docker Compose · PostgreSQL 17 + Mailpit</span>
+          <span class="chip">GitHub Actions · CI + Pages</span>
+          <span class="chip">Nodemailer · OTP</span>
+          <span class="chip">Prisma Studio · inspeção do banco</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 · ROADMAP E RISCOS -->
+    <section class="slide" data-section="PLANEJAMENTO" data-title="Etapas e riscos" id="slide-4">
+      <div class="slide-inner">
+        <div class="split">
+          <div class="stack-24">
+            <div>
+              <span class="kicker arrive" style="--i:0">Planejamento</span>
+              <h2 class="headline arrive" style="--i:1">Cinco sprints.<br><em>Um MVP demonstrável.</em></h2>
+            </div>
+            <div class="timeline">
+              <div class="tl-item done arrive" style="--i:2"><span class="tl-node">0</span><div class="tl-body"><b>Descoberta e protótipo</b><span>set / out · concluído</span><p>TAP, escopo, requisitos e 8 wireframes.</p></div></div>
+              <div class="tl-item done arrive" style="--i:3"><span class="tl-node">1</span><div class="tl-body"><b>Modalidades e vagas</b><span>out · concluído</span><p>Catálogo, filtros, detalhe e solicitação de vaga.</p></div></div>
+              <div class="tl-item done arrive" style="--i:4"><span class="tl-node">2</span><div class="tl-body"><b>Torneios e tabelas</b><span>nov · concluído</span><p>Chaves, equipes, resultados e homologação.</p></div></div>
+              <div class="tl-item done arrive" style="--i:5"><span class="tl-node">3</span><div class="tl-body"><b>Perfil do atleta</b><span>nov · concluído</span><p>Dashboard, inscrições, presença e passaporte.</p></div></div>
+              <div class="tl-item now arrive" style="--i:6"><span class="tl-node">4</span><div class="tl-body"><b>QA, homologação e apresentação</b><span>dez · em andamento</span><p>MER, backend, validação e demonstração.</p></div></div>
+            </div>
+          </div>
+          <div class="stack-24">
+            <div class="card pad arrive" style="--i:2">
+              <p class="eyebrow">Riscos do TAP · 8 mapeados</p>
+              <p style="margin:6px 0 14px;font-size:11px;color:var(--ink-500)">Cada risco tem impacto, mitigação e responsável em <code style="font-family:var(--mono);font-size:10px">docs/08-riscos.md</code>.</p>
+              <div class="grid-2">
+                <div class="risk"><div class="top"><b>LGPD e dados pessoais</b><span class="sev critico">Crítico</span></div><p>RBAC, Argon2id, tokens em hash, consentimento versionado e exportação anonimizável.</p></div>
+                <div class="risk"><div class="top"><b>Disputa de vagas</b><span class="sev">Médio</span></div><p>Transação com <code style="font-family:var(--mono);font-size:9px">FOR UPDATE</code> e índices únicos parciais.</p></div>
+                <div class="risk"><div class="top"><b>Prazo e carga do semestre</b><span class="sev alto">Alto</span></div><p>Sprints curtas, priorização MoSCoW e MVP focado em auth + inscrições.</p></div>
+                <div class="risk"><div class="top"><b>Dados da coordenação</b><span class="sev alto">Alto</span></div><p>Roteiro de validação antecipado e seed de demonstração para não bloquear o time.</p></div>
+                <div class="risk"><div class="top"><b>Backup e operação</b><span class="sev alto">Alto</span></div><p>Dumps e teste de restauração antes de qualquer implantação em produção.</p></div>
+                <div class="risk"><div class="top"><b>Curva da stack</b><span class="sev">Médio</span></div><p>Bibliotecas consolidadas, documentação e revisão por PR.</p></div>
+                <div class="risk"><div class="top"><b>Governança de papéis</b><span class="sev">Médio</span></div><p>RN-09 e matriz de permissões documentadas; RBAC aplicado no servidor e coberto por testes.</p></div>
+                <div class="risk"><div class="top"><b>Disponibilidade da equipe</b><span class="sev">Médio</span></div><p>Marcos semanais, revisão por PR e backup de responsabilidade por módulo.</p></div>
+              </div>
+            </div>
+            <div class="card pad arrive" style="--i:4">
+              <p class="eyebrow">Andamento</p>
+              <p style="margin:6px 0 0;font-size:12px;line-height:1.5;color:var(--ink-600)">Front, API, banco e autenticação entregues. Restam validação com usuários, backup e a gravação da apresentação.</p>
+            </div>
+            <div class="card pad arrive" style="--i:5">
+              <p class="eyebrow">Critério do MVP</p>
+              <p style="margin:6px 0 0;font-size:12px;line-height:1.5;color:var(--ink-600)">Fluxo completo: cadastro → OTP → login → inscrição → homologação → presença. É esse caminho que será demonstrado ao vivo.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 · MER -->
+    <section class="slide" data-section="MODELO DE DADOS" data-title="Modelo de dados" id="slide-5">
+      <div class="slide-inner">
+        <div style="max-width:75ch">
+          <span class="kicker arrive" style="--i:0">Modelo de dados</span>
+          <h2 class="headline sm arrive" style="--i:1">23 tabelas. Sete grupos.<br><em>Uma fonte da verdade.</em></h2>
+          <p class="lead arrive" style="--i:2">PostgreSQL 17 com Prisma 7. O schema é legível como MER, as migrations são versionadas e as regras críticas vivem também no banco.</p>
+          <p class="arrive" style="--i:2;margin:8px 0 0;font-size:11px;color:var(--ink-500)">Sete grupos: identidade/acesso · catálogo/inscrições · presença · torneios · conteúdo · espaços · loja.</p>
+        </div>
+        <div class="grid-3">
+          <div class="entity-group arrive" style="--i:2">
+            <h4><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/></svg> Identidade & acesso</h4>
+            <div class="entity"><div class="en">usuarios <span class="pk">PK id</span></div><ul><li>cpf único</li><li>matrícula única</li><li>email único</li><li>senha_hash</li><li>papel</li></ul></div>
+            <div class="entity"><div class="en">sessoes <span class="pk">PK id</span></div><ul><li>token_hash</li><li>expira_em</li><li>revogada_em</li></ul></div>
+            <div class="entity"><div class="en">codigos_verificacao <span class="pk">PK id</span></div><ul><li>finalidade</li><li>codigo_hash</li><li>expira_em</li><li>tentativas</li></ul></div>
+          </div>
+          <div class="entity-group arrive" style="--i:3">
+            <h4><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/></svg> Esporte & inscrições</h4>
+            <div class="entity"><div class="en">modalidades <span class="pk">PK id</span></div><ul><li>slug único</li><li>categoria</li><li>local</li><li>ativa</li></ul></div>
+            <div class="entity"><div class="en">turmas <span class="pk">PK id</span></div><ul><li>modalidade_id</li><li>dias</li><li>hora_inicio / fim</li><li>capacidade</li></ul></div>
+            <div class="entity"><div class="en">inscricoes <span class="pk">PK id</span></div><ul><li>turma_id</li><li>usuario_id</li><li>status</li><li>numero</li></ul></div>
+            <div class="entity"><div class="en">encontros · presencas <span class="pk">PK id</span></div><ul><li>data</li><li>presente</li><li>justificativa</li></ul></div>
+          </div>
+          <div class="entity-group arrive" style="--i:4">
+            <h4><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a3 3 0 0 0 3 3M17 6h3a3 3 0 0 1-3 3"/></svg> Torneios & gestão</h4>
+            <div class="entity"><div class="en">torneios <span class="pk">PK id</span></div><ul><li>slug único</li><li>formato</li><li>status</li></ul></div>
+            <div class="entity"><div class="en">equipes · equipe_atletas <span class="pk">PK id</span></div><ul><li>atletica_id</li><li>modalidade_id</li><li>usuario_id</li></ul></div>
+            <div class="entity"><div class="en">partidas <span class="pk">PK id</span></div><ul><li>torneio_id</li><li>placar</li><li>status</li></ul></div>
+            <div class="entity"><div class="en">noticias · espacos · loja <span class="pk">PK id</span></div><ul><li>publicação</li><li>reservas</li><li>estoque</li></ul></div>
+          </div>
+        </div>
+        <div class="rel-strip arrive" style="--i:5">
+          <span class="rel"><b>usuário</b> <i>1 — N</i> inscrição</span>
+          <span class="rel"><b>modalidade</b> <i>1 — N</i> turma</span>
+          <span class="rel"><b>turma</b> <i>1 — N</i> inscrição</span>
+          <span class="rel"><b>torneio</b> <i>1 — N</i> equipe</span>
+          <span class="rel"><b>equipe</b> <i>N — N</i> atleta</span>
+          <span class="rel"><b>turma</b> <i>1 — N</i> encontro</span>
+          <span class="rel"><b>encontro</b> <i>1 — N</i> presença</span>
+        </div>
+        <p class="arrive" style="--i:6;margin:0;font-size:11px;color:var(--ink-500)">Índices únicos parciais impedem inscrição duplicada; <code style="font-family:var(--mono)">CHECK</code> de horário, estoque e placar protegem a base mesmo fora da API.</p>
+      </div>
+    </section>
+
+    <!-- 06 · DEMONSTRAÇÃO -->
+    <section class="slide" data-section="DEMONSTRAÇÃO" data-title="27 telas" id="slide-6">
+      <div class="slide-inner">
+        <div class="split" style="align-items:end">
+          <div>
+            <span class="kicker arrive" style="--i:0">Demonstração do sistema</span>
+            <h2 class="headline sm arrive" style="--i:1">27 telas.<br><em>Protótipo e modo integrado.</em></h2>
+          </div>
+          <div class="arrive" style="--i:2">
+            <p class="lead">Clique em qualquer tela para abrir a versão publicada. A galeria em <b>/galeria</b> é a entrega 2 oficial, com rastreabilidade RF · RN · validação.</p>
+            <div class="legend" style="margin-top:12px"><span><i></i>Público</span><span><i class="aluno"></i>Aluno</span><span><i class="atletica"></i>Atlética</span><span><i class="admin"></i>Coordenação</span></div>
+          </div>
+        </div>
+        <div class="demo-grid arrive" style="--i:2" id="demo-grid"></div>
+        <div class="grid-3 arrive" style="--i:3;margin-top:2px">
+          <div class="card pad" style="display:flex;gap:12px;align-items:flex-start">
+            <span class="chip" style="border:0;background:var(--brand-50);color:var(--brand-700)">Protótipo</span>
+            <p style="margin:0;font-size:11px;line-height:1.45;color:var(--ink-500)">GitHub Pages com dados de demonstração; todas as telas continuam navegáveis.</p>
+          </div>
+          <div class="card pad" style="display:flex;gap:12px;align-items:flex-start">
+            <span class="chip" style="border:0;background:var(--brand-50);color:var(--brand-700)">Integrado</span>
+            <p style="margin:0;font-size:11px;line-height:1.45;color:var(--ink-500)"><code style="font-family:var(--mono);font-size:10px">VITE_API_URL</code> liga login, banco e regras de negócio reais.</p>
+          </div>
+          <div class="card pad" style="display:flex;gap:12px;align-items:flex-start">
+            <span class="chip" style="border:0;background:var(--brand-50);color:var(--brand-700)">Entrega</span>
+            <p style="margin:0;font-size:11px;line-height:1.45;color:var(--ink-500)">A galeria <b>/galeria</b> reúne as telas e a matriz de rastreabilidade dos 58 RF.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 · AUTENTICAÇÃO -->
+    <section class="slide" data-section="AUTENTICAÇÃO" data-title="Auth e segurança" id="slide-7">
+      <div class="slide-inner">
+        <div class="split">
+          <div>
+            <span class="kicker arrive" style="--i:0">Autenticação · autorização · segurança</span>
+            <h2 class="headline sm arrive" style="--i:1">Sessão curta.<br><em>Permissão explícita.</em></h2>
+            <p class="lead arrive" style="--i:2">JWT de 15 minutos em memória, refresh token opaco em cookie httpOnly e RBAC validado no servidor em toda rota privada. O front bloqueia rotas sem sessão; a API responde 401/403 mesmo se a UI for burlada.</p>
+          </div>
+          <div class="card token-card arrive" style="--i:2">
+            <p class="eyebrow">Onde ficam as credenciais</p>
+            <div class="token-row"><span class="icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg></span><div><b>JWT de acesso</b><span>Só em memória (<code style="font-family:var(--mono);font-size:9px">src/lib/api.ts</code>). Nunca em localStorage.</span></div></div>
+            <div class="token-row"><span class="icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><div><b>Refresh token</b><span>Cookie <code style="font-family:var(--mono);font-size:9px">ife_refresh</code> httpOnly, SameSite=Strict, Path=/api/auth.</span></div></div>
+            <div class="token-row"><span class="icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg></span><div><b>No banco, só hashes</b><span>Argon2id para senha; SHA-256 para OTP e refresh token.</span></div></div>
+          </div>
+        </div>
+        <div class="flow arrive" style="--i:3" role="group" aria-label="Etapas da autenticação">
+          <button type="button" class="flow-step is-active" data-auth-step="0" aria-pressed="true" aria-controls="auth-code-body"><span class="sn">1</span><h3>Cadastro</h3><p>CPF + matrícula + e-mail institucional.</p></button>
+          <button type="button" class="flow-step" data-auth-step="1" aria-pressed="false" aria-controls="auth-code-body"><span class="sn">2</span><h3>OTP</h3><p>6 dígitos, 10 min, 5 tentativas.</p></button>
+          <button type="button" class="flow-step" data-auth-step="2" aria-pressed="false" aria-controls="auth-code-body"><span class="sn">3</span><h3>Login · JWT</h3><p>HS256, 15 min, emissor e audiência fixos.</p></button>
+          <button type="button" class="flow-step" data-auth-step="3" aria-pressed="false" aria-controls="auth-code-body"><span class="sn">4</span><h3>RBAC</h3><p>ALUNO · ATLETICA · ADMIN em cada rota.</p></button>
+          <button type="button" class="flow-step" data-auth-step="4" aria-pressed="false" aria-controls="auth-code-body"><span class="sn">5</span><h3>Acesso</h3><p>401 sem token; 403 com papel errado.</p></button>
+        </div>
+        <p class="flow-hint arrive" style="--i:3"><span aria-hidden="true">↳</span> Clique em uma etapa para trocar o trecho de código do card abaixo.</p>
+        <div class="grid-4">
+          <span class="chip arrive" style="--i:4"><span class="dot"></span>Rate limit 5/15 min</span>
+          <span class="chip arrive" style="--i:5"><span class="dot"></span>Mensagem anti-enumeração</span>
+          <span class="chip arrive" style="--i:6"><span class="dot"></span>Algoritmo fixo (sem alg:none)</span>
+          <span class="chip arrive" style="--i:7"><span class="dot"></span>Rotação e detecção de reuso</span>
+          <span class="chip arrive" style="--i:8"><span class="dot"></span>Helmet + CORS restrito</span>
+          <span class="chip arrive" style="--i:9"><span class="dot"></span>Zod em toda entrada</span>
+          <span class="chip arrive" style="--i:10"><span class="dot"></span>Prisma parametrizado</span>
+          <span class="chip arrive" style="--i:11"><span class="dot"></span>Auditoria sem dados sensíveis</span>
+        </div>
+        <div class="codebox arrive" style="--i:12" id="auth-code">
+          <div class="code-head"><b id="auth-code-step">1 · Cadastro</b><span id="auth-code-file">auth.schemas.ts + auth.service.ts</span></div>
+          <div id="auth-code-body" aria-live="polite">
+            <span class="cm">// auth.schemas.ts — validação do cadastro</span><br>
+            senha: z.string().min(<span class="st">8</span>).max(<span class="st">128</span>)<br>
+            &nbsp;&nbsp;.regex(<span class="st">/[A-Za-z]/</span>).regex(<span class="st">/\d/</span>).regex(<span class="st">/[^A-Za-z0-9]/</span>)<br>
+            aceiteLgpd: z.literal(<span class="kw">true</span>)<br><br>
+            <span class="cm">// auth.service.ts — persistência</span><br>
+            <span class="kw">await</span> prisma.usuario.<span class="fn">create</span>({ data: {<br>
+            &nbsp;&nbsp;...dados, senhaHash: <span class="kw">await</span> <span class="fn">gerarHashSenha</span>(senha),<br>
+            &nbsp;&nbsp;papel: <span class="st">'ALUNO'</span><br>
+            }})
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 · CADASTRO -->
+    <section class="slide" data-section="CADASTRO" data-title="Cadastro de usuário" id="slide-8">
+      <div class="slide-inner">
+        <div>
+          <span class="kicker arrive" style="--i:0">Cadastro de usuário · RF-01.1</span>
+          <h2 class="headline sm arrive" style="--i:1">Do formulário<br><em>ao banco.</em></h2>
+        </div>
+        <div class="split tight">
+          <div class="stack-24">
+            <div class="card pad arrive" style="--i:2">
+              <p class="eyebrow">Campos e validações (Zod)</p>
+              <table class="mini-table" style="margin-top:10px">
+                <thead><tr><th>Campo</th><th>Validação</th><th>Armazenamento</th></tr></thead>
+                <tbody>
+                  <tr><td>Nome</td><td>3–120, nome e sobrenome</td><td><code>usuarios.nome</code></td></tr>
+                  <tr><td>CPF</td><td>Dígito verificador; único</td><td><code>usuarios.cpf</code></td></tr>
+                  <tr><td>Matrícula</td><td>5–20 dígitos; única</td><td><code>usuarios.matricula</code></td></tr>
+                  <tr><td>E-mail</td><td>@aluno.ifal.edu.br ou @ifal.edu.br; único</td><td><code>usuarios.email</code></td></tr>
+                  <tr><td>Senha</td><td>8–128, letra + número + especial</td><td><code>senha_hash</code> (Argon2id)</td></tr>
+                  <tr><td>LGPD</td><td>Aceite explícito (<code>true</code>)</td><td><code>consentimento_em</code> + versão</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card pad arrive" style="--i:3">
+              <p class="eyebrow">Fluxo do dado</p>
+              <p style="margin:6px 0 0;font-size:11.5px;line-height:1.6;color:var(--ink-600)"><b>Entrar.tsx</b> → <code>authApi.cadastrar</code> (<code>POST /api/auth/cadastro</code>) → <b>auth.routes</b> (rate limit) → <b>auth.controller</b> (Zod) → <b>auth.service</b> (duplicidade + Argon2id + auditoria + OTP) → Prisma → tabela <b>usuarios</b>.</p>
+            </div>
+          </div>
+          <div class="stack-24">
+            <div class="browser-frame arrive" style="--i:2">
+              <div class="browser-bar"><i></i><i></i><i></i><span>/entrar</span></div>
+              <img src="./assets/login.png" alt="Tela de autenticação com e-mail institucional e senha">
+            </div>
+            <div class="codebox arrive" style="--i:3">
+              <span class="cm">// api/src/modules/auth/auth.schemas.ts</span><br>
+              senha: z.string().min(<span class="st">8</span>).max(<span class="st">128</span>)<br>
+              &nbsp;&nbsp;.regex(<span class="st">/[A-Za-z]/</span>).regex(<span class="st">/\d/</span>).regex(<span class="st">/[^A-Za-z0-9]/</span>)<br>
+              aceiteLgpd: z.literal(<span class="kw">true</span>)<br><br>
+              <span class="cm">// auth.service.ts — grava só o hash</span><br>
+              <span class="kw">await</span> prisma.usuario.<span class="fn">create</span>({ data: {<br>
+              &nbsp;&nbsp;...dados, senhaHash: <span class="kw">await</span> <span class="fn">gerarHashSenha</span>(senha),<br>
+              &nbsp;&nbsp;papel: <span class="st">'ALUNO'</span>, consentimentoEm: <span class="kw">new</span> <span class="fn">Date</span>()<br>
+              }})
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09 · INSCRIÇÃO -->
+    <section class="slide" data-section="INSCRIÇÃO" data-title="Inscrição: cenário real" id="slide-9">
+      <div class="slide-inner">
+        <div style="max-width:80ch">
+          <span class="kicker arrive" style="--i:0">Funcionalidade principal · RF-03</span>
+          <h2 class="headline sm arrive" style="--i:1">Uma aluna.<br><em>Três regras.</em></h2>
+          <p class="lead arrive" style="--i:2">Marina já tem Voleibol (seg/qua 17h–19h) e Atletismo (ter/qui 06h30–07h30). Ela tenta Natação B (seg/qua 18h) → conflito; Turma C (sábado) → aceita; Futsal lotado → fila.</p>
+        </div>
+        <div class="demo-layout">
+          <div class="browser-frame arrive" style="--i:2">
+            <div class="browser-bar"><i></i><i></i><i></i><span>/app/inscricoes</span></div>
+            <img src="./assets/inscricoes.png" alt="Minhas inscrições com turmas ativas, frequência e fila de espera">
+          </div>
+          <div class="codebox arrive" style="--i:2" id="inscricao-code">
+            <div class="code-head"><b id="inscricao-code-step">1 · Conflito</b><span id="inscricao-code-file">inscricoes.service.ts</span></div>
+            <div id="inscricao-code-body" aria-live="polite">
+              <span class="cm">// inscricoes.service.ts — RN-02</span><br>
+              <span class="kw">if</span> (horariosConflitam(item.turma, turma)) {<br>
+              &nbsp;&nbsp;<span class="kw">throw new</span> <span class="fn">AppError</span>(<span class="st">409</span>, <span class="st">'CONFLITO_DE_HORARIO'</span>)<br>
+              }
+            </div>
+          </div>
+          <div class="demo-cards left" role="group" aria-label="Etapas da inscrição">
+            <button type="button" class="card pad demo-step is-active" data-inscricao-step="0" aria-pressed="true" aria-controls="inscricao-code-body"><p class="eyebrow">1 · Conflito</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">RN-02 compara dia + faixa de horário; retorna <code>409</code>.</p></button>
+            <button type="button" class="card pad demo-step" data-inscricao-step="1" aria-pressed="false" aria-controls="inscricao-code-body"><p class="eyebrow">2 · Vaga</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">Com vaga: <code>PENDENTE</code> e protocolo gerado.</p></button>
+            <button type="button" class="card pad demo-step" data-inscricao-step="2" aria-pressed="false" aria-controls="inscricao-code-body"><p class="eyebrow">3 · Fila</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">Sem vaga: <code>FILA</code> FIFO, com posição calculada.</p></button>
+            <button type="button" class="card pad demo-step" data-inscricao-step="3" aria-pressed="false" aria-controls="inscricao-code-body"><p class="eyebrow">4 · Homologação</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">ADMIN/ATLETICA confirma; <code>PENDENTE → ATIVA</code>, com auditoria.</p></button>
+          </div>
+          <div class="demo-cards right">
+            <div class="card pad arrive" style="--i:3"><p class="eyebrow">Transação</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">Locks na ordem usuário → turma evitam deadlock e vaga duplicada.</p></div>
+            <div class="card pad arrive" style="--i:4"><p class="eyebrow">Promoção</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">Ao liberar vaga, o primeiro da fila é promovido e tem 24 h para confirmar.</p></div>
+            <div class="card pad arrive" style="--i:5"><p class="eyebrow">Auditoria</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">Solicitação, homologação e alteração geram log com antes/depois.</p></div>
+            <div class="card pad arrive" style="--i:6"><p class="eyebrow">Prova</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">Teste de concorrência: 4 alunos × 1 vaga, sem estourar capacidade.</p></div>
+          </div>
+        </div>
+        <p class="flow-hint arrive" style="--i:3"><span aria-hidden="true">↳</span> Clique em uma etapa para trocar o trecho de código do card acima.</p>
+      </div>
+    </section>
+
+    <!-- 10 · ROTEIRO DE GRAVAÇÃO -->
+    <section class="slide" data-section="GRAVAÇÃO" data-title="Roteiro da gravação" id="slide-10">
+      <div class="slide-inner">
+        <div>
+          <span class="kicker arrive" style="--i:0">Orientações da atividade</span>
+          <h2 class="headline sm arrive" style="--i:1">Roteiro objetivo.<br><em>Até 10 minutos.</em></h2>
+          <p class="lead arrive" style="--i:2">Tela do computador com o sistema real e o código. Todos os integrantes falam; os slides são apoio, não a demonstração.</p>
+        </div>
+        <div class="split">
+          <div class="card pad arrive" style="--i:2">
+            <table class="mini-table">
+              <thead><tr><th>Tempo</th><th>O que mostrar</th><th>Quem</th></tr></thead>
+              <tbody>
+                <tr><td>0:00–1:30</td><td>Abertura, problema, objetivo e público; Home do app</td><td>Front-end / Orientação</td></tr>
+                <tr><td>1:30–3:00</td><td>Stack justificada, etapas, riscos e andamento</td><td>Back-end / Design</td></tr>
+                <tr><td>3:00–4:30</td><td>MER: 23 tabelas, entidades, atributos e relações</td><td>Back-end</td></tr>
+                <tr><td>4:30–6:00</td><td>Login real, JWT/refresh, RBAC, 401/403 e segurança</td><td>Back-end</td></tr>
+                <tr><td>6:00–7:30</td><td>Cadastro, OTP no Mailpit, validações e tabela <code>usuarios</code></td><td>Front-end / QA</td></tr>
+                <tr><td>7:30–9:00</td><td>Inscrição: conflito, vaga, fila e homologação</td><td>Front-end / QA</td></tr>
+                <tr><td>9:00–10:00</td><td>Equipe, links e entrega no Google Classroom</td><td>Todos</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="stack-24">
+            <div class="card pad arrive" style="--i:3">
+              <p class="eyebrow">Obrigatório na gravação</p>
+              <ul style="margin:8px 0 0;padding-left:16px;font-size:11px;line-height:1.7;color:var(--ink-600)">
+                <li>Gravação de tela com o sistema em execução e os trechos de código.</li>
+                <li>Login + OTP reais; explicar JWT, refresh, armazenamento e RBAC.</li>
+                <li>Cadastro com validação e persistência no PostgreSQL.</li>
+                <li>Inscrição em cenário real, com conflito, vaga e fila.</li>
+                <li>Todos os integrantes falam; linguagem técnica e objetiva.</li>
+                <li>Duração máxima de 10 min; link ou arquivo no Google Classroom.</li>
+              </ul>
+            </div>
+            <div class="card pad arrive" style="--i:4">
+              <p class="eyebrow">Plano B</p>
+              <p style="margin:5px 0 0;font-size:11px;line-height:1.55;color:var(--ink-600)">Se a API local falhar, o modo mock mantém a navegação; ainda assim, mostre o código e os testes. O modo mock não substitui a demonstração real.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 · EQUIPE -->
+    <section class="slide" data-section="EQUIPE" data-title="Equipe" id="slide-11">
+      <div class="slide-inner">
+        <div>
+          <span class="kicker arrive" style="--i:0">Equipe</span>
+          <h2 class="headline sm arrive" style="--i:1">Quem construiu<br><em>o IF Esportes.</em></h2>
+          <p class="lead arrive" style="--i:2">Projeto Integrador em Sistemas de Informação — IFAL Campus Maceió. Todos os integrantes participam da apresentação e da demonstração.</p>
+        </div>
+        <div class="grid-5">
+          <div class="card member arrive" style="--i:2"><span class="avatar">RP</span><h3>Raphael Philippe</h3><span class="role">Front-end</span><span class="mail">raphael.phillipe@aluno.ifal.edu.br</span></div>
+          <div class="card member arrive" style="--i:3"><span class="avatar" style="background:var(--brand-600)">MS</span><h3>Maria Silva</h3><span class="role">Design &amp; UX</span><span class="mail">maria.silva@aluno.ifal.edu.br</span></div>
+          <div class="card member arrive" style="--i:4"><span class="avatar" style="background:var(--brand-700)">JS</span><h3>João Santos</h3><span class="role">Back-end</span><span class="mail">joao.santos@aluno.ifal.edu.br</span></div>
+          <div class="card member arrive" style="--i:5"><span class="avatar" style="background:var(--gold)">AO</span><h3>Ana Oliveira</h3><span class="role">Qualidade &amp; testes</span><span class="mail">ana.oliveira@aluno.ifal.edu.br</span></div>
+          <div class="card member arrive" style="--i:6"><span class="avatar" style="background:var(--ink-800)">OR</span><h3>Prof. Orientador(a)</h3><span class="role">Orientação</span><span class="mail">orientador@ifal.edu.br</span></div>
+        </div>
+        <div class="grid-3 arrive" style="--i:7;margin-top:4px">
+          <div class="card pad"><p class="eyebrow">Sprints semanais</p><p style="margin:5px 0 0;font-size:11px;line-height:1.45;color:var(--ink-500)">Ciclos curtos, WIP limitado e priorização MoSCoW do MVP.</p></div>
+          <div class="card pad"><p class="eyebrow">Revisão por PR</p><p style="margin:5px 0 0;font-size:11px;line-height:1.45;color:var(--ink-500)">Typecheck, testes e build no CI antes do merge.</p></div>
+          <div class="card pad"><p class="eyebrow">Documentação</p><p style="margin:5px 0 0;font-size:11px;line-height:1.45;color:var(--ink-500)">Requisitos, MER, segurança e riscos versionados em <code style="font-family:var(--mono);font-size:10px">docs/</code>.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12 · ENCERRAMENTO -->
+    <section class="slide slide-closing" data-theme="dark" data-section="ENCERRAMENTO" data-title="Encerramento" id="slide-12">
+      <div class="closing-bg" aria-hidden="true"></div>
+      <div class="slide-inner">
+        <span class="kicker pill arrive" style="--i:0">Encerramento</span>
+        <h2 class="closing-title arrive" style="--i:1">O esporte do campus<br><em>em um só lugar.</em></h2>
+        <div class="stats arrive" style="--i:2">
+          <span class="stat"><b>27</b> telas</span>
+          <span class="stat"><b>23</b> tabelas</span>
+          <span class="stat"><b>73</b> testes</span>
+          <span class="stat"><b>58</b> requisitos</span>
+        </div>
+        <div class="closing-links arrive" style="--i:3">
+          <a class="link-pill lime" href="https://raphaelphillipe07.github.io/IF-Esportes/" target="_blank" rel="noopener">Abrir o sistema ↗</a>
+          <a class="link-pill" href="https://raphaelphillipe07.github.io/IF-Esportes/galeria" target="_blank" rel="noopener">Galeria de telas ↗</a>
+          <a class="link-pill" href="https://github.com/RaphaelPhillipe07/IF-Esportes" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+        <p class="arrive" style="--i:4;margin:0;font-size:11px;color:rgba(255,255,255,.55)">Obrigado. Perguntas? · Entrega do vídeo no Google Classroom.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="deck-footer" aria-hidden="true">
+    <span><b>IF Esportes</b> · Projeto Integrador · BSI</span>
+    <span><b id="sectionLabel">ABERTURA</b> · <span id="counter">01 / 12</span></span>
+  </footer>
+
+  <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+  <div class="toolbar" role="toolbar" aria-label="Controles da apresentação">
+    <button type="button" id="prev" aria-label="Slide anterior">Anterior</button>
+    <select id="slideSelect" aria-label="Selecionar slide"></select>
+    <button type="button" class="primary" id="next" aria-label="Próximo slide">Próxima</button>
+    <button type="button" class="icon-btn" id="fullscreen" aria-label="Tela cheia (F)" title="Tela cheia (F)">⛶</button>
+  </div>
+
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const deck = document.getElementById('deck');
+  const prevBtn = document.getElementById('prev');
+  const nextBtn = document.getElementById('next');
+  const select = document.getElementById('slideSelect');
+  const fullBtn = document.getElementById('fullscreen');
+  const sectionLabel = document.getElementById('sectionLabel');
+  const counter = document.getElementById('counter');
+  const progressBar = document.getElementById('progressBar');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let current = 0;
+  let initialized = false;
+
+  /* 27 telas: número, nome, rota e área */
+  const screens = [
+    ['01','Home','/','public'],['02','Catálogo','/modalidades','public'],['03','Modalidade','/modalidades/natacao','public'],
+    ['04','Solicitação de vaga','/modalidades/natacao/inscricao','public'],['05','Torneios','/torneios','public'],['06','Detalhe do torneio','/torneios/jogos-internos-2026','public'],
+    ['07','Notícias e editais','/noticias','public'],['08','Entrar','/entrar','public'],['09','Verificação OTP','/verificar','public'],
+    ['10','Dashboard do aluno','/app','aluno'],['11','Minhas inscrições','/app/inscricoes','aluno'],['12','Passaporte','/app/atleta','aluno'],
+    ['13','Presença','/app/presenca','aluno'],['14','Painel da atlética','/gestao','atletica'],['15','Equipes e atletas','/gestao/equipes','atletica'],
+    ['16','Gestão de torneio','/gestao/torneios/jogos-internos-2026','atletica'],['17','Loja e estoque','/gestao/loja','atletica'],['18','Painel admin','/admin','admin'],
+    ['19','Modalidades e turmas','/admin/modalidades','admin'],['20','Relatórios','/admin/relatorios','admin'],['21','Espaços e reservas','/admin/espacos','admin'],
+    ['22','Recuperar senha','/recuperar-senha','public'],['23','Detalhe da notícia','/noticias/copa-das-atleticas-inscricoes','public'],['24','Torneios da gestão','/gestao/torneios','atletica'],
+    ['25','Publicações','/gestao/noticias','atletica'],['26','Chamada','/admin/chamada','admin'],['27','Usuários e atléticas','/admin/usuarios','admin']
+  ];
+  const base = 'https://raphaelphillipe07.github.io/IF-Esportes';
+  const demoGrid = document.getElementById('demo-grid');
+  demoGrid.innerHTML = screens.map(([n, nome, rota, area]) =>
+    `<a class="tile" data-area="${area}" href="${base}${rota}" target="_blank" rel="noopener" title="${nome} — ${rota}">
+      <span class="n">${n}</span><span class="name">${nome}</span><span class="route">${rota}</span>
+    </a>`
+  ).join('');
+
+  /* Slide 7: cada etapa troca o trecho de código do card. */
+  const authSnippets = [
+    {
+      step: '1 · Cadastro',
+      file: 'auth.schemas.ts + auth.service.ts',
+      code: `<span class="cm">// auth.schemas.ts — validação do cadastro</span><br>
+senha: z.string().min(<span class="st">8</span>).max(<span class="st">128</span>)<br>
+&nbsp;&nbsp;.regex(<span class="st">/[A-Za-z]/</span>).regex(<span class="st">/\\d/</span>).regex(<span class="st">/[^A-Za-z0-9]/</span>)<br>
+aceiteLgpd: z.literal(<span class="kw">true</span>)<br><br>
+<span class="cm">// auth.service.ts — persistência</span><br>
+<span class="kw">await</span> prisma.usuario.<span class="fn">create</span>({ data: {<br>
+&nbsp;&nbsp;...dados, senhaHash: <span class="kw">await</span> <span class="fn">gerarHashSenha</span>(senha),<br>
+&nbsp;&nbsp;papel: <span class="st">'ALUNO'</span><br>
+}})`,
+    },
+    {
+      step: '2 · OTP',
+      file: 'auth.service.ts',
+      code: `<span class="cm">// auth.service.ts — emitir OTP</span><br>
+<span class="kw">const</span> codigo = <span class="fn">gerarCodigoOtp</span>() <span class="cm">// 6 dígitos CSPRNG</span><br>
+<span class="kw">await</span> prisma.codigoVerificacao.<span class="fn">create</span>({ data: {<br>
+&nbsp;&nbsp;usuarioId, finalidade,<br>
+&nbsp;&nbsp;codigoHash: <span class="fn">sha256</span>(codigo),<br>
+&nbsp;&nbsp;expiraEm: <span class="kw">new</span> <span class="fn">Date</span>(Date.now() + <span class="st">10</span> * <span class="st">60_000</span>)<br>
+}})<br><br>
+<span class="cm">// consumirCodigo: hashesIguais + tentativas++</span>`,
+    },
+    {
+      step: '3 · Login · JWT',
+      file: 'tokens.ts + auth.service.ts',
+      code: `<span class="cm">// tokens.ts — JWT de acesso</span><br>
+jwt.<span class="fn">sign</span>({ papel }, env.JWT_SECRET, {<br>
+&nbsp;&nbsp;algorithm: <span class="st">'HS256'</span>, subject: usuario.id,<br>
+&nbsp;&nbsp;issuer, audience, expiresIn: <span class="st">15</span> * <span class="st">60</span><br>
+})<br><br>
+<span class="cm">// auth.service.ts — refresh opaco</span><br>
+<span class="kw">await</span> prisma.sessao.<span class="fn">create</span>({ data: {<br>
+&nbsp;&nbsp;tokenHash: <span class="fn">sha256</span>(refreshToken), expiraEm<br>
+}})`,
+    },
+    {
+      step: '4 · RBAC',
+      file: 'middlewares/autenticacao.ts',
+      code: `<span class="cm">// middlewares/autenticacao.ts</span><br>
+<span class="kw">export function</span> <span class="fn">autorizar</span>(...papeis: Papel[]) {<br>
+&nbsp;&nbsp;<span class="kw">return</span> (req, res, next) => {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> (!req.usuario) <span class="kw">throw</span> <span class="fn">naoAutenticado</span>() <span class="cm">// 401</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> (!papeis.includes(req.usuario.papel)) <span class="kw">throw</span> <span class="fn">semPermissao</span>() <span class="cm">// 403</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">next</span>()<br>
+&nbsp;&nbsp;}<br>
+}`,
+    },
+    {
+      step: '5 · Acesso',
+      file: 'torneios.routes.ts + RotaProtegida.tsx',
+      code: `<span class="cm">// torneios.routes.ts — JWT + papel</span><br>
+router.<span class="fn">patch</span>(<span class="st">'/partidas/:id'</span>,<br>
+&nbsp;&nbsp;autenticar, <span class="fn">autorizar</span>(<span class="st">'ADMIN'</span>, <span class="st">'ATLETICA'</span>),<br>
+&nbsp;&nbsp;controller.atualizar)<br><br>
+<span class="cm">// front — RotaProtegida</span><br>
+<span class="kw">if</span> (!usuario) <span class="kw">return</span> &lt;Navigate to=<span class="st">"/entrar"</span> /&gt;<br>
+<span class="kw">if</span> (!papeis.includes(usuario.papel)) <span class="kw">return</span> &lt;AcessoNegado /&gt;`,
+    },
+  ];
+
+  const authButtons = Array.from(document.querySelectorAll('[data-auth-step]'));
+  const authStepLabel = document.getElementById('auth-code-step');
+  const authFileLabel = document.getElementById('auth-code-file');
+  const authCodeBody = document.getElementById('auth-code-body');
+
+  function selectAuthStep(index) {
+    const item = authSnippets[index];
+    if (!item || !authStepLabel || !authFileLabel || !authCodeBody) return;
+    authButtons.forEach((button, position) => {
+      const ativo = position === index;
+      button.classList.toggle('is-active', ativo);
+      button.setAttribute('aria-pressed', String(ativo));
+    });
+    authStepLabel.textContent = item.step;
+    authFileLabel.textContent = item.file;
+    authCodeBody.innerHTML = item.code;
+  }
+
+  authButtons.forEach((button, index) => {
+    button.addEventListener('click', () => selectAuthStep(index));
+  });
+  selectAuthStep(0);
+
+  /* Slide 9: etapas da inscrição trocam o trecho de código. */
+  const inscricaoSnippets = [
+    {
+      step: '1 · Conflito',
+      file: 'inscricoes.service.ts',
+      code: `<span class="cm">// inscricoes.service.ts — RN-02</span><br>
+<span class="kw">const</span> conflito = minhas.<span class="fn">find</span>((item) =><br>
+&nbsp;&nbsp;item.turma.semestre === turma.semestre &&<br>
+&nbsp;&nbsp;<span class="fn">horariosConflitam</span>(item.turma, turma)<br>
+)<br>
+<span class="kw">if</span> (conflito) <span class="kw">throw new</span> <span class="fn">AppError</span>(<br>
+&nbsp;&nbsp;<span class="st">409</span>, <span class="st">'CONFLITO_DE_HORARIO'</span>, <span class="st">'Dia/horário em conflito'</span>)`,
+    },
+    {
+      step: '2 · Vaga',
+      file: 'inscricoes.service.ts',
+      code: `<span class="cm">// transação + RN-01</span><br>
+<span class="kw">await</span> tx.$queryRaw<span class="st">\`SELECT ... FOR UPDATE\`</span><br>
+<span class="kw">const</span> { ocupadas } = <span class="kw">await</span> <span class="fn">contarOcupacao</span>(tx, turmaId)<br>
+<span class="kw">const</span> status = ocupadas &lt; turma.capacidade<br>
+&nbsp;&nbsp;? <span class="st">'PENDENTE'</span> : <span class="st">'FILA'</span><br>
+<span class="kw">await</span> tx.inscricao.<span class="fn">create</span>({<br>
+&nbsp;&nbsp;data: { usuarioId, turmaId, status }<br>
+})`,
+    },
+    {
+      step: '3 · Fila',
+      file: 'vagas.ts',
+      code: `<span class="cm">// vagas.ts — posição e promoção</span><br>
+<span class="kw">const</span> posicao = <span class="kw">await</span> <span class="fn">posicaoNaFila</span>(tx, turmaId, numero)<br><br>
+<span class="cm">// ao liberar uma vaga</span><br>
+<span class="kw">await</span> <span class="fn">promoverDaFila</span>(tx, turmaId)<br>
+<span class="cm">// 1º da fila → PENDENTE + e-mail; 24 h para confirmar</span>`,
+    },
+    {
+      step: '4 · Homologação',
+      file: 'inscricoes.service.ts',
+      code: `<span class="cm">// inscricoes.service.ts — homologar</span><br>
+<span class="kw">if</span> (inscricao.usuarioId !== ator.id && ator.papel !== <span class="st">'ADMIN'</span>)<br>
+&nbsp;&nbsp;<span class="kw">throw</span> <span class="fn">semPermissao</span>()<br>
+<span class="kw">await</span> tx.inscricao.<span class="fn">update</span>({<br>
+&nbsp;&nbsp;where: { id: inscricaoId },<br>
+&nbsp;&nbsp;data: { status: <span class="st">'ATIVA'</span> }<br>
+})<br>
+<span class="cm">// auditoria registra antes/depois</span>`,
+    },
+  ];
+
+  const inscricaoButtons = Array.from(document.querySelectorAll('[data-inscricao-step]'));
+  const inscricaoStepLabel = document.getElementById('inscricao-code-step');
+  const inscricaoFileLabel = document.getElementById('inscricao-code-file');
+  const inscricaoCodeBody = document.getElementById('inscricao-code-body');
+
+  function selectInscricaoStep(index) {
+    const item = inscricaoSnippets[index];
+    if (!item || !inscricaoStepLabel || !inscricaoFileLabel || !inscricaoCodeBody) return;
+    inscricaoButtons.forEach((button, position) => {
+      const ativo = position === index;
+      button.classList.toggle('is-active', ativo);
+      button.setAttribute('aria-pressed', String(ativo));
+    });
+    inscricaoStepLabel.textContent = item.step;
+    inscricaoFileLabel.textContent = item.file;
+    inscricaoCodeBody.innerHTML = item.code;
+  }
+
+  inscricaoButtons.forEach((button, index) => {
+    button.addEventListener('click', () => selectInscricaoStep(index));
+  });
+  selectInscricaoStep(0);
+
+  slides.forEach((slide, index) => {
+    const option = document.createElement('option');
+    option.value = String(index);
+    option.textContent = `${String(index + 1).padStart(2, '0')} · ${slide.dataset.title || slide.dataset.section}`;
+    select.append(option);
+  });
+
+  function go(index, animate = true) {
+    const next = Math.max(0, Math.min(slides.length - 1, index));
+    if (initialized && next === current && slides[next].classList.contains('is-active')) return;
+    initialized = true;
+    const direction = next > current ? 1 : -1;
+    slides[current]?.classList.remove('is-active');
+    current = next;
+    const slide = slides[current];
+    slide.classList.add('is-active');
+    deck.classList.toggle('is-dark', slide.dataset.theme === 'dark');
+    sectionLabel.textContent = slide.dataset.section || '';
+    counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+    select.value = String(current);
+    progressBar.style.width = `${((current + 1) / slides.length) * 100}%`;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === slides.length - 1;
+    history.replaceState(null, '', `#slide-${current + 1}`);
+    const inner = slide.querySelector('.slide-inner') || slide;
+    if (animate && !reducedMotion.matches && typeof inner.animate === 'function') {
+      inner.animate(
+        [{ opacity: 0, transform: `translateX(${direction * 26}px)` }, { opacity: 1, transform: 'translateX(0)' }],
+        { duration: 360, easing: 'cubic-bezier(.2,.7,.3,1)' }
+      );
+    }
+    slide.scrollTop = 0;
+  }
+
+  prevBtn.addEventListener('click', () => go(current - 1));
+  nextBtn.addEventListener('click', () => go(current + 1));
+  select.addEventListener('change', () => go(Number(select.value)));
+  fullBtn.addEventListener('click', () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  });
+
+  window.addEventListener('keydown', (event) => {
+    if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable], button.flow-step, button.demo-step')) return;
+    const key = event.key;
+    if (key === 'ArrowRight' || key === 'ArrowDown' || key === ' ' || key === 'PageDown') {
+      event.preventDefault(); go(current + 1);
+    } else if (key === 'ArrowLeft' || key === 'ArrowUp' || key === 'PageUp') {
+      event.preventDefault(); go(current - 1);
+    } else if (key === 'Home') {
+      event.preventDefault(); go(0);
+    } else if (key === 'End') {
+      event.preventDefault(); go(slides.length - 1);
+    } else if (key.toLowerCase() === 'f') {
+      event.preventDefault(); fullBtn.click();
+    }
+  });
+
+  let touchX = 0;
+  document.addEventListener('touchstart', (event) => { touchX = event.touches[0]?.clientX ?? 0; }, { passive: true });
+  document.addEventListener('touchend', (event) => {
+    const delta = (event.changedTouches[0]?.clientX ?? 0) - touchX;
+    if (Math.abs(delta) < 48) return;
+    go(current + (delta < 0 ? 1 : -1));
+  }, { passive: true });
+
+  window.addEventListener('hashchange', () => {
+    const number = Number((location.hash.match(/^#slide-(\d+)$/) || [])[1]);
+    if (Number.isFinite(number) && number > 0) go(number - 1);
+  });
+
+  const fromHash = Number((location.hash.match(/^#slide-(\d+)$/) || [])[1]);
+  go(Number.isFinite(fromHash) && fromHash > 0 ? fromHash - 1 : 0, false);
+</script>
+</body>
+</html>

@@ -11,14 +11,15 @@
 | Item | Situação |
 |---|---|
 | Repositório remoto | `origin` → `https://github.com/RaphaelPhillipe07/IF-Esportes.git` |
-| Branch estável | `main` — publicada automaticamente no GitHub Pages |
-| Branch de trabalho | `feat/telas` — entrega das telas e da matriz de rastreabilidade |
-| Entrega atual | 21 telas navegáveis, 8 wireframes SVG, 58 RF aprovados (58/58 com tela) |
-| CI | `.github/workflows/ci.yml` (typecheck + build + artefato) |
-| Deploy | `.github/workflows/deploy-pages.yml` (push na `main` → GitHub Pages) |
+| Branch estável | `main` — recebe o merge da `feat/entrega-03` |
+| Branch publicada | `feat/entrega-02` — front/design mockado; dispara o GitHub Pages |
+| Branch completa | `feat/entrega-03` — API/banco, front integrado, apresentação, nova marca e dark mode (entra na `main` por Pull Request) |
+| Entrega atual | 27 telas navegáveis, 8 wireframes SVG, 58 RF aprovados (58/58 com tela), API REST com todos os módulos (73 testes) e front integrado |
+| CI | `.github/workflows/ci.yml` (front: typecheck + build + artefato · API: typecheck + testes com PostgreSQL + build) |
+| Deploy | `.github/workflows/deploy-pages.yml` (push na `feat/entrega-02` → GitHub Pages) |
 | Template de PR | `.github/pull_request_template.md` |
 
-O protótipo é 100% front-end com dados de demonstração (`src/data/mock.ts`). Backend/API é a próxima etapa.
+O front funciona em dois modos: **protótipo** (dados de `src/data/mock.ts`, é o que o GitHub Pages publica) e **integrado** (com `VITE_API_URL`, consumindo a API de `api/`). Detalhes em [`05-backend-e-seguranca.md`](05-backend-e-seguranca.md).
 
 ---
 
@@ -45,10 +46,11 @@ IF-Esportes/
 ├─ public/
 │  ├─ images/                      # fotos de demonstração
 │  ├─ wireframes/                  # cópia dos SVGs servida pelo preview
-│  ├─ logo-if-esportes.svg
-│  ├─ logo-if-esportes-dark.svg
-│  ├─ app-icon.svg
-│  └─ favicon.svg
+│  ├─ logo-if-esportes.svg        # assinatura clara
+│  ├─ logo-if-esportes-dark.svg   # assinatura para fundo escuro
+│  ├─ app-icon.svg                # ícone de app
+│  ├─ favicon.svg                 # favicon
+│  └─ logo-mark.png               # símbolo recortado, sem wordmark
 ├─ scripts/
 │  ├─ generate-wireframes.py       # regenera os 8 SVGs de referência
 │  └─ pages-postbuild.mjs          # gera dist/404.html e dist/.nojekyll
@@ -61,7 +63,7 @@ IF-Esportes/
 │  │  └─ rastreabilidade.ts        # fonte única: telas ↔ RF/RN ↔ entrevistas ↔ validação
 │  ├─ layouts/                     # público, autenticação e app shell
 │  ├─ lib/                         # utilitários (cn, percentuais, assets)
-│  ├─ screens/                     # 21 telas + Galeria + NotFound
+│  ├─ screens/                     # 27 telas + Galeria + NotFound
 │  ├─ App.tsx
 │  ├─ index.css
 │  └─ main.tsx
@@ -74,17 +76,19 @@ IF-Esportes/
 └─ README.md
 ```
 
-Quando o backend entrar, a estrutura pode evoluir para monorepo:
+Com o backend, entraram duas pastas na raiz (o front continua na raiz para não alterar o deploy do Pages):
 
 ```text
-apps/
-  web/        # React + Vite
-  api/        # Node/TypeScript ou Spring Boot
-packages/
-  ui/         # componentes compartilhados
-  config/     # ESLint, TS, Tailwind
-infra/        # docker, migrations, seeds
+├─ api/                            # API REST — Node/TypeScript, Express, Prisma (ver api/README.md)
+│  ├─ prisma/                      # schema.prisma, migrations/ e seed.ts
+│  ├─ src/                         # config, middlewares, modules/<domínio>, lib
+│  └─ tests/                       # Vitest + Supertest
+└─ infra/
+   ├─ docker-compose.yml           # PostgreSQL 17 (porta 5433) + Mailpit (SMTP de testes)
+   └─ postgres/init.sql            # cria o banco de testes
 ```
+
+Se o projeto crescer, a evolução natural continua sendo o monorepo (`apps/web`, `apps/api`, `packages/`).
 
 ---
 
@@ -111,12 +115,15 @@ npm run dev      # http://localhost:5173
 
 | Branch | Estado / uso |
 |---|---|
-| `main` | Versão estável; todo push dispara o deploy do Pages |
-| `feat/telas` | Trabalho atual (galeria, rastreabilidade e ajustes de telas) |
-| `feat/RF-03-inscricao` | Nova funcionalidade ligada a um RF |
-| `fix/fila-espera-posicao` | Correção |
-| `docs/requisitos-v1` | Documentação |
-| `design/tela-passaporte` | Protótipo e design |
+| `main` | Versão estável completa; recebe o merge da `feat/entrega-03` |
+| `feat/entrega-02` | Front/design mockado publicado no GitHub Pages |
+| `feat/entrega-03` | Branch completa: API, front integrado, apresentação, nova marca e dark mode; entra na `main` por Pull Request |
+| `feat/backend-api` | Histórico do backend: API, modelo de dados e front integrado |
+| `feat/presentation` | Histórico do front + apresentação + nova marca |
+| `feat/RF-03-inscricao` | Exemplo de nome: nova funcionalidade ligada a um RF |
+| `fix/fila-espera-posicao` | Exemplo de nome: correção |
+| `docs/requisitos-v1` | Exemplo de nome: documentação |
+| `design/tela-passaporte` | Exemplo de nome: protótipo e design |
 
 **Conventional Commits:**
 
@@ -218,9 +225,18 @@ O `npm run build` roda `scripts/pages-postbuild.mjs`, que gera `dist/404.html` (
 2. **Settings → Branches:** proteja `main` exigindo PR + status check do CI.
 3. Se o repositório mudar de nome, ajuste `PAGES_BASE` em `vite.config.ts`.
 
-Quando o backend existir, acrescente ao CI:
+### API — job `api` em `.github/workflows/ci.yml`
 
-- `npm test` (Vitest) e cobertura;
+Sobe um PostgreSQL 17 como *service container* e, em `api/`:
+
+1. `npm ci` (gera o Prisma Client no `postinstall`)
+2. `npm run typecheck`
+3. `npm test` (aplica as migrations no banco de teste e roda Vitest + Supertest)
+4. `npm run build`
+
+Próximos acréscimos ao CI:
+
+- relatório de cobertura;
 - `npx playwright test` para E2E;
 - lint (ESLint) e formatação (Prettier);
 - análise de segurança (CodeQL) e Dependabot.
@@ -232,24 +248,29 @@ Quando o backend existir, acrescente ao CI:
 | Ambiente | URL |
 |---|---|
 | Desenvolvimento | `http://localhost:5173` |
+| API (dev) | `http://localhost:3000/api` (o Vite faz proxy de `/api`) |
+| E-mails de dev (Mailpit) | `http://localhost:8025` |
 | Preview do build | `http://localhost:4173/IF-Esportes/` |
-| Produção | `https://raphaelphillipe07.github.io/IF-Esportes/` |
+| Produção | `https://raphaelphillipe07.github.io/IF-Esportes/` (modo protótipo) |
 
 Crie `.env` a partir de `.env.example` (nunca commite o `.env` real):
 
 ```env
-VITE_API_URL=http://localhost:3000/api
+VITE_API_URL=/api          # vazio/ausente = modo protótipo
 VITE_APP_ENV=development
 ```
 
-No backend:
+No backend (`api/.env`, a partir de `api/.env.example`):
 
 ```env
-DATABASE_URL=postgresql://user:password@host:5432/db
-JWT_SECRET=troque-por-um-segredo-forte
-SMTP_HOST=smtp.exemplo.com
-SMTP_USER=no-reply@ifal.edu.br
-SMTP_PASS=troque
+DATABASE_URL=postgresql://ifesportes:ifesportes@localhost:5433/ifesportes
+DATABASE_URL_TEST=postgresql://ifesportes:ifesportes@localhost:5433/ifesportes_test
+JWT_SECRET=troque-por-um-segredo-forte-com-pelo-menos-32-caracteres
+ACCESS_TOKEN_MINUTOS=15
+REFRESH_TOKEN_DIAS=7
+CORS_ORIGIN=http://localhost:5173
+SMTP_HOST=localhost        # Mailpit; vazio = OTP impresso no console
+SMTP_PORT=1025
 ```
 
 ---
@@ -316,7 +337,8 @@ Regra prática: toda alteração de tela ou de requisito passa por `rastreabilid
 | Out–Nov | 21 telas de alta fidelidade + galeria com rastreabilidade | ✅ |
 | Nov | Deploy no GitHub Pages | ✅ |
 | Nov–Dez | VALIDAÇÃO dos fluxos e ajustes apontados | 🔄 |
-| Dez | MER, backend, QA e apresentação | ⏳ |
+| Nov | MER e backend completo (todos os módulos) + front integrado | ✅ |
+| Dez | QA, execução local para a demonstração e apresentação | ⏳ |
 
 ---
 
@@ -331,11 +353,11 @@ Regra prática: toda alteração de tela ou de requisito passa por `rastreabilid
 
 ## 14. Próximos passos técnicos
 
-1. Revisar as 21 telas com a equipe e a coordenação pela galeria.
+1. Revisar as 27 telas com a equipe e a coordenação pela galeria.
 2. Registrar a validação em `docs/validacao/` e aplicar os ajustes.
-3. Merge de `feat/telas` na `main` para publicar a entrega no Pages.
-4. Adicionar ESLint + Prettier + Vitest ao CI.
-5. Modelar o MER e criar as migrations.
-6. Implementar autenticação com OTP e RBAC.
-7. Trocar os dados mockados por uma API real.
+3. Merge de `feat/entrega-03` na `main` por Pull Request, após revisão e CI verde.
+4. Adicionar ESLint + Prettier ao CI e testes no front; os testes da API (Vitest + Supertest) já rodam no CI.
+5. ~~Modelar o MER e criar as migrations.~~ ✅ (`api/prisma`, `docs/06`)
+6. ~~Implementar autenticação com OTP e RBAC.~~ ✅ (`docs/05`)
+7. ~~Trocar os dados mockados por uma API real.~~ ✅ (modo integrado com `VITE_API_URL`)
 8. Adicionar testes E2E dos fluxos críticos e configurar backup.

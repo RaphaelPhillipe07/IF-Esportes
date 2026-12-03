@@ -205,6 +205,7 @@ Legenda de prioridade (MoSCoW): **M** = Must (MVP), **S** = Should, **C** = Coul
 | RN-06 | Disponibilidade dos dados | Alterações homologadas refletem em até 5 s nas telas de modalidades, torneios e perfil |
 | RN-07 | Frequência mínima de 75% | Abaixo de 75%: alerta ao atleta; mantendo-se, desligamento automático e liberação da vaga para o próximo da fila, com notificação |
 | RN-08 (sugerida) | Vínculo esportivo único | Um atleta por equipe e por modalidade em cada torneio; limite de 8 a 14 atletas por equipe |
+| RN-09 | Homologação e grade oficial | Resultados de partida e inscrições em turma: ADMIN e ATLETICA. Modalidade, turma e horário: somente ADMIN. Atlética e papéis: somente ADMIN. Alterar resultado homologado exige justificativa (RN-03) |
 
 ---
 

@@ -1,12 +1,13 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
         brand: {
-          50: '#F1FBF5',
-          100: '#DDF7E8',
+          50: 'rgb(var(--brand-50) / <alpha-value>)',
+          100: 'rgb(var(--brand-100) / <alpha-value>)',
           200: '#B6EBCE',
           300: '#7BD9A6',
           400: '#35B874',
@@ -24,19 +25,19 @@ export default {
           500: '#A8D51C',
         },
         ink: {
-          50: '#F6F8F7',
-          100: '#E8EDEA',
-          200: '#D5DCD8',
-          300: '#A7B3AD',
-          400: '#7C8B84',
-          500: '#5B6B63',
-          600: '#43524B',
-          700: '#2B3A33',
-          800: '#1B2721',
-          900: '#121C18',
-          950: '#0B1210',
+          50: 'rgb(var(--ink-50) / <alpha-value>)',
+          100: 'rgb(var(--ink-100) / <alpha-value>)',
+          200: 'rgb(var(--ink-200) / <alpha-value>)',
+          300: 'rgb(var(--ink-300) / <alpha-value>)',
+          400: 'rgb(var(--ink-400) / <alpha-value>)',
+          500: 'rgb(var(--ink-500) / <alpha-value>)',
+          600: 'rgb(var(--ink-600) / <alpha-value>)',
+          700: 'rgb(var(--ink-700) / <alpha-value>)',
+          800: 'rgb(var(--ink-800) / <alpha-value>)',
+          900: 'rgb(var(--ink-900) / <alpha-value>)',
+          950: 'rgb(var(--ink-950) / <alpha-value>)',
         },
-        paper: '#F7F8F3',
+        paper: 'rgb(var(--paper) / <alpha-value>)',
         gold: '#D9A21B',
         danger: '#C23B3B',
         info: '#2563EB',

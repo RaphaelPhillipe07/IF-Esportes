@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Filter, Search, SlidersHorizontal, X } from 'lucide-react'
-import { modalidades } from '@/data/mock'
+import { useModalidades } from '@/data/catalogo'
 import { cn } from '@/lib/cn'
 import {
   Button,
@@ -15,9 +15,9 @@ import { ModalidadeCard } from '@/components/cards'
 
 const categorias = ['Todas', 'Coletiva', 'Individual', 'Aquática', 'Combate', 'Mental', 'Praia']
 const dias = ['Todos', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
-const locais = ['Todos', ...Array.from(new Set(modalidades.map((modalidade) => modalidade.local)))]
-
 export function Modalidades() {
+  const { modalidades } = useModalidades()
+  const locais = ['Todos', ...Array.from(new Set(modalidades.map((modalidade) => modalidade.local)))]
   const [busca, setBusca] = useState('')
   const [categoria, setCategoria] = useState('Todas')
   const [local, setLocal] = useState('Todos')
@@ -45,7 +45,7 @@ export function Modalidades() {
       if (ordenacao === 'procuradas') return b.inscritos - a.inscritos
       return b.vagas - b.inscritos - (a.vagas - a.inscritos)
     })
-  }, [busca, categoria, local, dia, somenteVagas, ordenacao])
+  }, [modalidades, busca, categoria, local, dia, somenteVagas, ordenacao])
 
   const temFiltro = busca || categoria !== 'Todas' || local !== 'Todos' || dia !== 'Todos' || somenteVagas
 

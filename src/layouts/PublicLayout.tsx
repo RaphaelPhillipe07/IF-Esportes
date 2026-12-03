@@ -13,8 +13,10 @@ import {
 } from 'lucide-react'
 import { brand } from '@/config/brand'
 import { cn } from '@/lib/cn'
-import { ButtonLink } from '@/components/ui'
-import { Logo, LogoMark } from '@/components/Brand'
+import { inicioPorPapel, useAuth } from '@/auth/AuthContext'
+import { Avatar, ButtonLink } from '@/components/ui'
+import { Logo } from '@/components/Brand'
+import { ThemeToggle } from '@/components/ThemeToggle'
 
 const navItems = [
   { label: 'Início', to: '/' },
@@ -26,6 +28,9 @@ const navItems = [
 export function PublicLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
+  // Modo integrado com sessão aberta: em vez de "Entrar / Criar conta", leva à área do usuário.
+  const { usuario } = useAuth()
+  const minhaArea = usuario ? inicioPorPapel[usuario.papel] : null
 
   useEffect(() => {
     setMenuOpen(false)
@@ -83,6 +88,7 @@ export function PublicLayout() {
           </nav>
 
           <div className="hidden items-center gap-1.5 lg:flex">
+            <ThemeToggle />
             <Link
               to="/modalidades"
               aria-label="Buscar modalidades"
@@ -90,12 +96,26 @@ export function PublicLayout() {
             >
               <Search className="h-[18px] w-[18px]" aria-hidden />
             </Link>
-            <ButtonLink to="/entrar" variant="ghost" size="sm">
-              Entrar
-            </ButtonLink>
-            <ButtonLink to="/entrar?tab=cadastro" size="sm">
-              Criar conta
-            </ButtonLink>
+            {usuario && minhaArea ? (
+              <>
+                <span className="ml-1 flex items-center gap-2 text-[12px] font-medium text-ink-700">
+                  <Avatar name={usuario.nome} size="sm" />
+                  {usuario.nome.split(' ')[0]}
+                </span>
+                <ButtonLink to={minhaArea} size="sm">
+                  Minha área
+                </ButtonLink>
+              </>
+            ) : (
+              <>
+                <ButtonLink to="/entrar" variant="ghost" size="sm">
+                  Entrar
+                </ButtonLink>
+                <ButtonLink to="/entrar?tab=cadastro" size="sm">
+                  Criar conta
+                </ButtonLink>
+              </>
+            )}
           </div>
 
           <button
@@ -123,13 +143,25 @@ export function PublicLayout() {
                 </Link>
               ))}
             </nav>
-            <div className="mt-4 grid grid-cols-2 gap-2">
-              <ButtonLink to="/entrar" variant="secondary" size="sm">
-                Entrar
-              </ButtonLink>
-              <ButtonLink to="/entrar?tab=cadastro" size="sm">
-                Criar conta
-              </ButtonLink>
+            {usuario && minhaArea ? (
+              <div className="mt-4">
+                <ButtonLink to={minhaArea} size="sm" className="w-full justify-center">
+                  Minha área · {usuario.nome.split(' ')[0]}
+                </ButtonLink>
+              </div>
+            ) : (
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                <ButtonLink to="/entrar" variant="secondary" size="sm">
+                  Entrar
+                </ButtonLink>
+                <ButtonLink to="/entrar?tab=cadastro" size="sm">
+                  Criar conta
+                </ButtonLink>
+              </div>
+            )}
+            <div className="mt-4 flex items-center justify-between rounded-lg border border-ink-200 px-3 py-1.5">
+              <span className="text-sm font-medium text-ink-700">Tema</span>
+              <ThemeToggle />
             </div>
           </div>
         ) : null}
@@ -150,12 +182,9 @@ function Footer() {
       <div className="container-page py-14">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
           <div>
-            <div className="flex items-center gap-2.5">
-              <LogoMark className="h-10 w-10" />
-              <div>
-                <p className="font-display text-lg font-extrabold leading-none">{brand.name}</p>
-                <p className="mt-1 text-[11px] text-white/50">{brand.institution}</p>
-              </div>
+            <div>
+              <Logo variant="light" />
+              <p className="mt-2 text-[11px] text-white/50">{brand.institution}</p>
             </div>
             <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-white/60">{brand.tagline}</p>
             <div className="mt-5 flex items-center gap-2">

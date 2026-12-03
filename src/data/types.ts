@@ -9,7 +9,11 @@ export type SportKey =
   | 'handebol'
   | 'praia'
 
-export type ModalidadeStatus = 'aberta' | 'ultimas' | 'lotada'
+/**
+ * Só no modo integrado: `encerrada` (a coordenação fechou as inscrições) e
+ * `breve` (modalidade nova, ainda sem turmas).
+ */
+export type ModalidadeStatus = 'aberta' | 'ultimas' | 'lotada' | 'encerrada' | 'breve'
 
 export type Turma = {
   id: string
@@ -20,6 +24,12 @@ export type Turma = {
   vagas: number
   inscritos: number
   status: ModalidadeStatus
+  /** UUID da turma na API (só no modo integrado — ver src/data/catalogo.ts). */
+  apiId?: string
+  /** Alunos na fila de espera (só no modo integrado). */
+  fila?: number
+  /** Dias da semana e início/fim "HH:MM" (só no modo integrado). */
+  agenda?: { dias: ('DOM' | 'SEG' | 'TER' | 'QUA' | 'QUI' | 'SEX' | 'SAB')[]; horaInicio: string; horaFim: string }
 }
 
 export type Modalidade = {
@@ -36,6 +46,8 @@ export type Modalidade = {
   inscritos: number
   nivel: string
   status: ModalidadeStatus
+  /** Chave "Inscrições abertas" da coordenação (só no modo integrado). */
+  inscricoesAbertas?: boolean
   prerequisitos: string[]
   equipamentos: string[]
   imagem: string
@@ -77,7 +89,7 @@ export type Noticia = {
   destaque?: boolean
 }
 
-export type InscricaoStatus = 'ativa' | 'fila' | 'concluida' | 'cancelada'
+export type InscricaoStatus = 'pendente' | 'ativa' | 'fila' | 'concluida' | 'cancelada'
 
 export type Inscricao = {
   id: string

@@ -2,6 +2,8 @@ import { AlertTriangle, Building2, Clock, MapPin, Users } from 'lucide-react'
 import { espacos } from '@/data/mock'
 import type { Espaco } from '@/data/types'
 import { Badge, Card, PageHeader, StatCard } from '@/components/ui'
+import { apiHabilitada } from '@/lib/api'
+import { EspacosIntegrado } from './EspacosIntegrado'
 
 const statusInfo: Record<Espaco['status'], { label: string; tone: 'green' | 'amber' | 'blue' }> = {
   livre: { label: 'Livre', tone: 'green' },
@@ -10,6 +12,11 @@ const statusInfo: Record<Espaco['status'], { label: string; tone: 'green' | 'amb
 }
 
 export function Espacos() {
+  return apiHabilitada ? <EspacosIntegrado /> : <EspacosPrototipo />
+}
+
+/** Versão do protótipo (GitHub Pages), com os dados de src/data/mock.ts. */
+function EspacosPrototipo() {
   const livres = espacos.filter((espaco) => espaco.status === 'livre').length
   const ocupados = espacos.filter((espaco) => espaco.status === 'ocupado').length
   const reservados = espacos.filter((espaco) => espaco.status === 'reservado').length

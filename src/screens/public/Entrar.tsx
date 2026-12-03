@@ -1,11 +1,18 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { ArrowRight, CheckCircle2, Eye, EyeOff, Lock, Mail, ShieldCheck, User } from 'lucide-react'
+import { AlertTriangle, ArrowRight, CheckCircle2, Eye, EyeOff, Lock, Mail, ShieldCheck, User } from 'lucide-react'
 import { brand } from '@/config/brand'
 import { cn } from '@/lib/cn'
+import { ApiError, apiHabilitada, authApi } from '@/lib/api'
+import { inicioPorPapel, useAuth } from '@/auth/AuthContext'
 import { Alert, Badge, Button, Input } from '@/components/ui'
 
 type Aba = 'entrar' | 'cadastro'
+
+/** Só aceita redirecionar para caminhos internos (evita open redirect: ?redirect=https://site-malicioso). */
+function destinoSeguro(valor: string | null) {
+  return valor && valor.startsWith('/') && !valor.startsWith('//') ? valor : null
+}
 
 export function Entrar() {
   const [searchParams] = useSearchParams()
@@ -14,10 +21,65 @@ export function Entrar() {
   const [aba, setAba] = useState<Aba>(abaInicial)
   const [mostrarSenha, setMostrarSenha] = useState(false)
   const [aceite, setAceite] = useState(false)
+  const [enviando, setEnviando] = useState(false)
+  const [erros, setErros] = useState<Record<string, string>>({})
+  const [erroGeral, setErroGeral] = useState<string | null>(null)
+  const { entrar } = useAuth()
+  const redirect = destinoSeguro(searchParams.get('redirect'))
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  function trocarAba(nova: Aba) {
+    setAba(nova)
+    setErros({})
+    setErroGeral(null)
+  }
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    navigate('/verificar')
+    if (!apiHabilitada) {
+      navigate('/verificar')
+      return
+    }
+
+    const form = new FormData(event.currentTarget)
+    const campo = (nome: string) => String(form.get(nome) ?? '')
+    const email = campo('email').trim().toLowerCase()
+    setErros({})
+    setErroGeral(null)
+
+    if (aba === 'cadastro' && campo('senha') !== campo('confirmar-senha')) {
+      setErros({ 'confirmar-senha': 'As senhas não conferem.' })
+      return
+    }
+
+    setEnviando(true)
+    try {
+      if (aba === 'entrar') {
+        const usuario = await entrar(email, campo('senha'))
+        navigate(redirect ?? inicioPorPapel[usuario.papel], { replace: true })
+      } else {
+        await authApi.cadastrar({
+          nome: campo('nome'),
+          cpf: campo('cpf'),
+          matricula: campo('matricula'),
+          email,
+          curso: campo('curso').trim() || undefined,
+          senha: campo('senha'),
+          aceiteLgpd: aceite,
+        })
+        navigate(`/verificar?email=${encodeURIComponent(email)}`)
+      }
+    } catch (falha) {
+      if (!(falha instanceof ApiError)) throw falha
+      if (falha.codigo === 'EMAIL_NAO_VERIFICADO') {
+        await authApi.reenviarCodigo(email).catch(() => undefined)
+        navigate(`/verificar?email=${encodeURIComponent(email)}`)
+        return
+      }
+      setErros(Object.fromEntries(Object.keys(falha.campos).map((nome) => [nome, falha.campo(nome) ?? ''])))
+      setErroGeral(falha.message)
+    } finally {
+      setEnviando(false)
+    }
   }
 
   return (
@@ -45,7 +107,7 @@ export function Entrar() {
           <button
             key={item.value}
             type="button"
-            onClick={() => setAba(item.value)}
+            onClick={() => trocarAba(item.value)}
             className={cn(
               'h-9 rounded-lg text-[12px] font-semibold transition-colors',
               aba === item.value ? 'bg-white text-ink-900 shadow-sm' : 'text-ink-500 hover:text-ink-800',
@@ -56,7 +118,12 @@ export function Entrar() {
         ))}
       </div>
 
-      <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+      <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate={apiHabilitada}>
+        {erroGeral ? (
+          <Alert tone="danger" icon={AlertTriangle} title={erroGeral} />
+        ) : searchParams.get('senha') === 'redefinida' && aba === 'entrar' ? (
+          <Alert tone="success" icon={CheckCircle2} title="Senha redefinida. Entre com a nova senha." />
+        ) : null}
         {aba === 'entrar' ? (
           <>
             <Input
@@ -66,6 +133,7 @@ export function Entrar() {
               placeholder="seu.nome@aluno.ifal.edu.br"
               icon={Mail}
               autoComplete="email"
+              error={erros.email}
               required
             />
             <Input
@@ -75,6 +143,7 @@ export function Entrar() {
               placeholder="Sua senha"
               icon={Lock}
               autoComplete="current-password"
+              error={erros.senha}
               required
               trailing={
                 <button
@@ -96,13 +165,13 @@ export function Entrar() {
                 />
                 Lembrar de mim
               </label>
-              <Link to="/entrar" className="text-[11px] font-semibold text-brand-700 hover:text-brand-900">
+              <Link to="/recuperar-senha" className="text-[11px] font-semibold text-brand-700 hover:text-brand-900">
                 Esqueci minha senha
               </Link>
             </div>
 
-            <Button type="submit" size="lg" className="w-full justify-center" iconRight={ArrowRight}>
-              Entrar na plataforma
+            <Button type="submit" size="lg" className="w-full justify-center" iconRight={ArrowRight} disabled={enviando}>
+              {enviando ? 'Entrando…' : 'Entrar na plataforma'}
             </Button>
 
             <div className="flex items-center gap-2">
@@ -121,10 +190,25 @@ export function Entrar() {
           </>
         ) : (
           <>
-            <Input label="Nome completo" name="nome" placeholder="Como está no seu cadastro" icon={User} required />
+            <Input
+              label="Nome completo"
+              name="nome"
+              placeholder="Como está no seu cadastro"
+              icon={User}
+              autoComplete="name"
+              error={erros.nome}
+              required
+            />
             <div className="grid gap-4 sm:grid-cols-2">
-              <Input label="CPF" name="cpf" placeholder="000.000.000-00" required />
-              <Input label="Matrícula ou SIAPE" name="matricula" placeholder="2023110405" required />
+              <Input label="CPF" name="cpf" placeholder="000.000.000-00" inputMode="numeric" error={erros.cpf} required />
+              <Input
+                label="Matrícula ou SIAPE"
+                name="matricula"
+                placeholder="2023110405"
+                inputMode="numeric"
+                error={erros.matricula}
+                required
+              />
             </div>
             <Input
               label="E-mail institucional"
@@ -133,7 +217,16 @@ export function Entrar() {
               placeholder="seu.nome@aluno.ifal.edu.br"
               icon={Mail}
               hint="Alunos: @aluno.ifal.edu.br · Servidores: @ifal.edu.br"
+              autoComplete="email"
+              error={erros.email}
               required
+            />
+            <Input
+              label="Curso (opcional)"
+              name="curso"
+              placeholder="Ex.: Bacharelado em Sistemas de Informação"
+              hint="Aparece no seu passaporte esportivo."
+              error={erros.curso}
             />
             <Input
               label="Senha"
@@ -142,6 +235,8 @@ export function Entrar() {
               placeholder="Mínimo de 8 caracteres"
               icon={Lock}
               hint="Use letras, números e pelo menos um caractere especial."
+              autoComplete="new-password"
+              error={erros.senha}
               required
               trailing={
                 <button
@@ -160,6 +255,8 @@ export function Entrar() {
               type={mostrarSenha ? 'text' : 'password'}
               placeholder="Repita a senha"
               icon={Lock}
+              autoComplete="new-password"
+              error={erros['confirmar-senha']}
               required
             />
 
@@ -173,8 +270,8 @@ export function Entrar() {
               Li e aceito o regulamento de uso e o tratamento dos meus dados conforme a LGPD.
             </label>
 
-            <Button type="submit" size="lg" className="w-full justify-center" iconRight={ArrowRight} disabled={!aceite}>
-              Criar conta e verificar e-mail
+            <Button type="submit" size="lg" className="w-full justify-center" iconRight={ArrowRight} disabled={!aceite || enviando}>
+              {enviando ? 'Criando conta…' : 'Criar conta e verificar e-mail'}
             </Button>
 
             <Alert tone="success" icon={CheckCircle2} title="Vínculo validado por código">
@@ -189,7 +286,7 @@ export function Entrar() {
         {aba === 'entrar' ? 'Primeiro acesso?' : 'Já tem conta?'}{' '}
         <button
           type="button"
-          onClick={() => setAba(aba === 'entrar' ? 'cadastro' : 'entrar')}
+          onClick={() => trocarAba(aba === 'entrar' ? 'cadastro' : 'entrar')}
           className="font-semibold text-brand-700 hover:text-brand-900"
         >
           {aba === 'entrar' ? 'Criar conta' : 'Entrar'}
