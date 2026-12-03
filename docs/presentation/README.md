@@ -3,7 +3,7 @@
 Apresentação em HTML (slides) do TAP e da demonstração do sistema **IF Esportes**,
 Plataforma de Esportes e Gestão Atlética do IFAL Campus Maceió.
 
-> **Branch:** esta apresentação vive na branch `feat/backend-api` por enquanto.
+> **Branch:** esta apresentação vive na branch `feat/entrega-03`.
 
 ## Como abrir
 
@@ -48,7 +48,7 @@ permite retomar de onde parou.
 
 - Tema derivado de `design/tokens.json`: verde `brand`, lima, `ink` e `paper`.
 - Tipografia **Archivo** (display) + **Inter** (texto).
-- Logo aplicado a partir do símbolo recortado (`docs/presentation/assets/logo-mark.png`) e da assinatura oficial (`public/logo-if-esportes-dark.svg`), com o wordmark em Archivo.
+- Logo aplicado como lockup vertical: símbolo recortado (`docs/presentation/assets/logo-mark.png`) com o wordmark “ESPORTES” logo abaixo.
 - Transição entre slides com **Web Animations API** (fade + deslocamento horizontal) e
   entrada em cascata dos elementos (`.arrive` com atraso por `--i`).
 - `prefers-reduced-motion` desliga as animações.

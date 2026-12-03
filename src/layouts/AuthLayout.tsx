@@ -1,7 +1,7 @@
 import { Link, Outlet } from 'react-router-dom'
 import { ArrowLeft, CheckCircle2 } from 'lucide-react'
 import { brand } from '@/config/brand'
-import { Logo, LogoMark } from '@/components/Brand'
+import { Logo } from '@/components/Brand'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { asset } from '@/lib/assets'
 
@@ -57,8 +57,7 @@ export function AuthLayout() {
       <main className="flex min-h-screen flex-col bg-paper">
         <div className="flex items-center justify-between p-5 lg:hidden">
           <div className="flex items-center gap-2">
-            <LogoMark className="h-8 w-16" />
-            <span className="font-display text-base font-extrabold">{brand.name}</span>
+            <Logo />
           </div>
           <div className="flex items-center gap-1">
             <Link to="/" className="inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-500 hover:text-brand-700">

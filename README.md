@@ -17,7 +17,7 @@
 
 - **GitHub:** [RaphaelPhillipe07/IF-Esportes](https://github.com/RaphaelPhillipe07/IF-Esportes)
 - **Site publicado:** [raphaelphillipe07.github.io/IF-Esportes](https://raphaelphillipe07.github.io/IF-Esportes/)
-- **Branches:** `main` (estável, publicada no GitHub Pages em modo protótipo) e `feat/backend-api` (API, banco e front integrado; será incorporada à `main` por Pull Request).
+- **Branches:** `feat/entrega-03` (consolidada: API/banco, front integrado, apresentação, nova marca e dark mode), `feat/backend-api` (histórico do backend) e `feat/presentation` (histórico do front/apresentação).
 
 Processo completo — branches, commits, PR, CI/CD, issues e qualidade — em [`docs/04-repositorio-e-processo.md`](docs/04-repositorio-e-processo.md).
 
@@ -46,6 +46,8 @@ Uma plataforma web responsiva para centralizar modalidades, turmas, inscrições
 | CI + deploy no GitHub Pages | ✅ ativos (`.github/workflows/`) |
 | Backend/API — todos os módulos (auth, inscrições, presença, torneios, passaporte, notícias, relatórios, espaços, loja) | ✅ [`api/`](api/README.md) · 73 testes |
 | Front em modo integrado (todas as telas com dados reais) | ✅ com `VITE_API_URL` |
+| Tema claro/escuro (toggle + persistência) | ✅ em todas as áreas |
+| Nova identidade visual (lockup vertical) | ✅ app + apresentação |
 | Modelo de dados (MER, 23 tabelas) | ✅ [`docs/06-modelo-de-dados.md`](docs/06-modelo-de-dados.md) |
 | Execução local (Docker Compose: PostgreSQL + Mailpit) | ✅ ver "Como rodar" |
 | Hospedagem da API e do banco | Fora do escopo: o sistema roda localmente; o front está no GitHub Pages em modo protótipo |
@@ -158,6 +160,7 @@ Galeria com todas as telas: `/galeria`. Essa galeria é a **entrega oficial das 
 - [Backend e segurança](docs/05-backend-e-seguranca.md) — arquitetura da API, autenticação (JWT + refresh), RBAC, segurança, regras de inscrição e testes.
 - [Modelo de dados](docs/06-modelo-de-dados.md) — MER, entidades, restrições e evolução planejada.
 - [Roteiro da apresentação](docs/07-roteiro-apresentacao.md) — roteiro do vídeo (TAP + demonstração), cenários prontos e apontamentos.
+- [Deck da apresentação](docs/presentation/index.html) — slides navegáveis do TAP e da demonstração.
 - [Riscos e mitigações](docs/08-riscos.md) — matriz do TAP, aderência na prática, divergências justificadas e plano de ação.
 - [Validação com usuários](docs/validacao/README.md) — ficha de sessão e roteiro de testes.
 - [Créditos das imagens](docs/creditos-imagens.md).
@@ -216,7 +219,7 @@ scripts/
 5. ~~Levar os demais módulos à API.~~ ✅ Pendências menores em `docs/06` §4 (papel professor, amistosos externos, link público do passaporte, upload de arquivos).
 6. Adicionar lint e testes E2E (Playwright) no CI; os testes da API já rodam no CI.
 7. Executar a API e o banco localmente (Docker Compose) na demonstração e homologar com a Coordenação; a hospedagem em produção fica a critério do IFAL.
-8. Apresentação (roteiro em `docs/07`).
+8. Apresentação (roteiro em `docs/07` e deck em `docs/presentation/index.html`).
 
 ---
 

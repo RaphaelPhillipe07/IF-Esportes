@@ -59,13 +59,13 @@
     transition:background .3s ease, border-color .3s ease, color .3s ease;
   }
   .topbar .brand{display:flex;align-items:center;gap:11px;min-width:0}
-  .mark{width:64px;height:32px;flex:none;object-fit:contain}
-  .wordmark{font-family:var(--display);font-weight:800;letter-spacing:-.04em;font-size:19px;line-height:1;white-space:nowrap}
-  .wordmark b{color:var(--brand-800)}
+  .lockup{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+  .mark{width:64px;height:26px;flex:none;object-fit:contain}
+  .wordmark{font-family:var(--display);font-weight:800;letter-spacing:.3em;font-size:9px;line-height:1;text-transform:uppercase;color:var(--ink-800)}
   .tagline{font-size:11px;color:var(--ink-400);border-left:1px solid var(--ink-200);padding-left:16px;white-space:nowrap}
   .topbar .meta{margin-left:auto;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-400);white-space:nowrap}
   .deck.is-dark .topbar{background:rgba(4,36,22,.35); border-color:rgba(255,255,255,.16); color:#fff}
-  .deck.is-dark .wordmark,.deck.is-dark .wordmark b{color:#fff}
+  .deck.is-dark .wordmark{color:#fff}
   .deck.is-dark .tagline{border-color:rgba(255,255,255,.24);color:rgba(255,255,255,.62)}
   .deck.is-dark .meta{color:rgba(255,255,255,.62)}
 
@@ -299,6 +299,16 @@
   @media (min-height:820px){
     .slide:not(.slide-cover):not(.slide-closing) .slide-inner{flex:1;justify-content:center}
   }
+  @media (max-height:850px){
+    .slide{padding-top:96px;padding-bottom:108px}
+    .headline{font-size:clamp(34px,4.2vw,64px)}
+    .headline.sm{font-size:clamp(28px,3.2vw,48px)}
+    .cover-main .headline{font-size:clamp(38px,4.6vw,66px)}
+    .cover-main .lead{margin-top:12px}
+    .start-point{margin-top:16px}
+    .pillars{margin-top:18px}
+    .pillar{padding:12px 14px}
+  }
   @media (max-width:1100px){
     .topbar .tagline{display:none}
     .split,.split.tight,.cover-grid{grid-template-columns:1fr}
@@ -330,8 +340,10 @@
 
   <header class="topbar">
     <a class="brand" href="#slide-1" aria-label="IF Esportes — início da apresentação">
-      <img class="mark" src="./assets/logo-mark.png" alt="" aria-hidden="true">
-      <span class="wordmark"><b>IF</b> Esportes</span>
+      <span class="lockup">
+        <img class="mark" src="./assets/logo-mark.png" alt="" aria-hidden="true">
+        <span class="wordmark">Esportes</span>
+      </span>
     </a>
     <span class="tagline">O esporte do campus em um só lugar</span>
     <span class="meta">IFAL · Campus Maceió · BSI 2026.2</span>

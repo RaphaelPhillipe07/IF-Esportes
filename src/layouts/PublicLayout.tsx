@@ -15,7 +15,7 @@ import { brand } from '@/config/brand'
 import { cn } from '@/lib/cn'
 import { inicioPorPapel, useAuth } from '@/auth/AuthContext'
 import { Avatar, ButtonLink } from '@/components/ui'
-import { Logo, LogoMark } from '@/components/Brand'
+import { Logo } from '@/components/Brand'
 import { ThemeToggle } from '@/components/ThemeToggle'
 
 const navItems = [
@@ -182,12 +182,9 @@ function Footer() {
       <div className="container-page py-14">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
           <div>
-            <div className="flex items-center gap-2.5">
-              <LogoMark className="h-9 w-20" />
-              <div>
-                <p className="font-display text-lg font-extrabold leading-none">{brand.name}</p>
-                <p className="mt-1 text-[11px] text-white/50">{brand.institution}</p>
-              </div>
+            <div>
+              <Logo variant="light" />
+              <p className="mt-2 text-[11px] text-white/50">{brand.institution}</p>
             </div>
             <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-white/60">{brand.tagline}</p>
             <div className="mt-5 flex items-center gap-2">

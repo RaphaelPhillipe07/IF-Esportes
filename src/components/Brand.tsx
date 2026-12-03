@@ -40,16 +40,17 @@ export function Logo({
   asLink?: boolean
   className?: string
 }) {
-  const [first, ...rest] = brand.name.split(' ')
   const content = (
-    <span className={cn('inline-flex items-center gap-2.5', className)}>
+    <span className={cn('inline-flex flex-col items-start gap-1', className)}>
       <LogoMark className="h-8 w-16 shrink-0" />
       {!compact ? (
-        <span className="font-display text-[19px] font-extrabold leading-none tracking-tight">
-          <span className={variant === 'light' ? 'text-white' : 'text-brand-800'}>{first}</span>
-          {rest.length ? (
-            <span className={variant === 'light' ? 'text-white/90' : 'text-ink-950'}> {rest.join(' ')}</span>
-          ) : null}
+        <span
+          className={cn(
+            'font-display text-[9px] font-extrabold uppercase leading-none tracking-[0.3em]',
+            variant === 'light' ? 'text-white' : 'text-brand-800',
+          )}
+        >
+          Esportes
         </span>
       ) : null}
     </span>

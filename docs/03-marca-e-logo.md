@@ -80,10 +80,10 @@ O conjunto comunica a variedade de modalidades e a ideia de catálogo/grade orga
 ### 4.2 Assinatura
 
 - **Horizontal:** símbolo + “ESPORTES” em outline, na versão para fundo escuro (`logo-if-esportes-dark.svg`).
-- **Interface clara:** símbolo + wordmark “IF Esportes” em Archivo, montado em `Brand.tsx` — a UI não depende de uma assinatura raster.
+- **Interface (vertical):** símbolo com o wordmark “ESPORTES” logo abaixo, montado em `Brand.tsx` — é o lockup usado no topo do app e do deck.
 - **Ícone de app:** `app-icon.svg` (quadrado, com margem de segurança).
 - **Favicon:** `favicon.svg` (símbolo reduzido, legível em 16–32 px).
-- **Fundo transparente:** os três arquivos têm alpha; podem ser aplicados sobre foto com overlay de contraste.
+- **Fundo transparente:** os arquivos têm alpha; podem ser aplicados sobre foto com overlay de contraste.
 
 ### 4.3 Cores
 
@@ -101,7 +101,7 @@ O conjunto comunica a variedade de modalidades e a ideia de catálogo/grade orga
 ### 4.4 Construção e uso
 
 - Área de respiro: no mínimo a altura do ponto vermelho em todos os lados.
-- Tamanho mínimo digital: 32 px de altura para o símbolo; 120 px de largura para a assinatura horizontal.
+- Tamanho mínimo digital: 32 px de altura para o símbolo; 64 px de largura para o lockup vertical; 120 px para a assinatura horizontal.
 - Não distorcer, girar, aplicar sombra, gradiente ou contorno.
 - Não trocar as cores fora das variações previstas.
 - Sobre foto, usar overlay escuro ou faixa de contraste.

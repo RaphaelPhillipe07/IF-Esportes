@@ -12,7 +12,7 @@
 |---|---|
 | Repositório remoto | `origin` → `https://github.com/RaphaelPhillipe07/IF-Esportes.git` |
 | Branch estável | `main` — publicada automaticamente no GitHub Pages |
-| Branch de trabalho | `feat/backend-api` — API, banco de dados e front integrado (será incorporada à `main` por Pull Request) |
+| Branch de trabalho | `feat/entrega-03` — consolidada: API/banco, front integrado, apresentação, nova marca e dark mode (entra na `main` por Pull Request) |
 | Entrega atual | 27 telas navegáveis, 8 wireframes SVG, 58 RF aprovados (58/58 com tela), API REST com todos os módulos (73 testes) e front integrado |
 | CI | `.github/workflows/ci.yml` (front: typecheck + build + artefato · API: typecheck + testes com PostgreSQL + build) |
 | Deploy | `.github/workflows/deploy-pages.yml` (push na `main` → GitHub Pages) |
@@ -114,7 +114,9 @@ npm run dev      # http://localhost:5173
 | Branch | Estado / uso |
 |---|---|
 | `main` | Versão estável; todo push dispara o deploy do Pages |
-| `feat/backend-api` | Trabalho atual: API, modelo de dados e front integrado; entra na `main` por Pull Request |
+| `feat/entrega-03` | Branch consolidada: API, front integrado, apresentação, nova marca e dark mode; entra na `main` por Pull Request |
+| `feat/backend-api` | Histórico do backend: API, modelo de dados e front integrado |
+| `feat/presentation` | Histórico do front + apresentação + nova marca |
 | `feat/RF-03-inscricao` | Exemplo de nome: nova funcionalidade ligada a um RF |
 | `fix/fila-espera-posicao` | Exemplo de nome: correção |
 | `docs/requisitos-v1` | Exemplo de nome: documentação |
@@ -350,7 +352,7 @@ Regra prática: toda alteração de tela ou de requisito passa por `rastreabilid
 
 1. Revisar as 27 telas com a equipe e a coordenação pela galeria.
 2. Registrar a validação em `docs/validacao/` e aplicar os ajustes.
-3. Merge de `feat/backend-api` na `main` por Pull Request, após revisão e CI verde.
+3. Merge de `feat/entrega-03` na `main` por Pull Request, após revisão e CI verde.
 4. Adicionar ESLint + Prettier ao CI e testes no front; os testes da API (Vitest + Supertest) já rodam no CI.
 5. ~~Modelar o MER e criar as migrations.~~ ✅ (`api/prisma`, `docs/06`)
 6. ~~Implementar autenticação com OTP e RBAC.~~ ✅ (`docs/05`)
