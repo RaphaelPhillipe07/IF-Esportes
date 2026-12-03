@@ -231,6 +231,16 @@
   .code-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,.14);font-size:9px;letter-spacing:.12em;text-transform:uppercase}
   .code-head b{color:var(--lime);font-weight:700}
   .code-head span:last-child{color:rgba(255,255,255,.55);font-family:var(--mono);letter-spacing:0;text-transform:none;font-size:10px}
+  .demo-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch}
+  .demo-layout .browser-frame{grid-column:1;grid-row:1}
+  .demo-layout .codebox{grid-column:2;grid-row:1;height:100%;min-height:0}
+  .demo-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .demo-cards.left{grid-column:1;grid-row:2}
+  .demo-cards.right{grid-column:2;grid-row:2}
+  .demo-step{display:block;font:inherit;text-align:left;cursor:pointer;transition:border-color .2s ease,box-shadow .2s ease,background .2s ease}
+  .demo-step:hover{border-color:var(--brand-300);background:var(--brand-50)}
+  .demo-step.is-active{border-color:var(--brand-300);box-shadow:inset 0 -3px 0 var(--lime)}
+  .demo-step:focus-visible{outline:2px solid var(--brand-600);outline-offset:2px}
   .token-card{padding:18px 20px;display:flex;flex-direction:column;gap:11px}
   .token-row{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
   .token-row .icon{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--brand-50);color:var(--brand-700)}
@@ -323,6 +333,8 @@
     .cover-side{border-left:0;border-top:1px solid rgba(255,255,255,.2);padding:18px 0 0}
     .pillars{grid-template-columns:1fr}
     .demo-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+    .demo-layout{grid-template-columns:1fr}
+    .demo-layout .browser-frame,.demo-layout .codebox,.demo-cards.left,.demo-cards.right{grid-column:1;grid-row:auto}
     .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
     .flow-step:not(:last-child){border-right:0;border-bottom:1px solid var(--ink-200)}
     .grid-3,.grid-4,.grid-5{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -332,6 +344,7 @@
     .topbar{height:64px}.topbar .meta{display:none}
     .slide{padding-top:88px}
     .demo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .demo-cards{grid-template-columns:1fr}
     .grid-2,.grid-3,.grid-4,.grid-5{grid-template-columns:1fr}
     .deck-footer{display:none}
     .toolbar{bottom:12px}
@@ -691,38 +704,34 @@
           <h2 class="headline sm arrive" style="--i:1">Uma aluna.<br><em>Três regras.</em></h2>
           <p class="lead arrive" style="--i:2">Marina já tem Voleibol (seg/qua 17h–19h) e Atletismo (ter/qui 06h30–07h30). Ela tenta Natação B (seg/qua 18h) → conflito; Turma C (sábado) → aceita; Futsal lotado → fila.</p>
         </div>
-        <div class="split tight">
-          <div class="stack-24">
-            <div class="browser-frame arrive" style="--i:2">
-              <div class="browser-bar"><i></i><i></i><i></i><span>/app/inscricoes</span></div>
-              <img src="./assets/inscricoes.png" alt="Minhas inscrições com turmas ativas, frequência e fila de espera">
-            </div>
-            <div class="grid-2">
-              <div class="card pad arrive" style="--i:3"><p class="eyebrow">1 · Conflito</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">RN-02 compara dia + faixa de horário; retorna <code>409</code>.</p></div>
-              <div class="card pad arrive" style="--i:4"><p class="eyebrow">2 · Vaga</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">Com vaga: <code>PENDENTE</code> e protocolo gerado.</p></div>
-              <div class="card pad arrive" style="--i:5"><p class="eyebrow">3 · Fila</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">Sem vaga: <code>FILA</code> FIFO, com posição calculada.</p></div>
-              <div class="card pad arrive" style="--i:6"><p class="eyebrow">4 · Homologação</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">ADMIN/ATLETICA confirma; <code>PENDENTE → ATIVA</code>, com auditoria.</p></div>
+        <div class="demo-layout">
+          <div class="browser-frame arrive" style="--i:2">
+            <div class="browser-bar"><i></i><i></i><i></i><span>/app/inscricoes</span></div>
+            <img src="./assets/inscricoes.png" alt="Minhas inscrições com turmas ativas, frequência e fila de espera">
+          </div>
+          <div class="codebox arrive" style="--i:2" id="inscricao-code">
+            <div class="code-head"><b id="inscricao-code-step">1 · Conflito</b><span id="inscricao-code-file">inscricoes.service.ts</span></div>
+            <div id="inscricao-code-body" aria-live="polite">
+              <span class="cm">// inscricoes.service.ts — RN-02</span><br>
+              <span class="kw">if</span> (horariosConflitam(item.turma, turma)) {<br>
+              &nbsp;&nbsp;<span class="kw">throw new</span> <span class="fn">AppError</span>(<span class="st">409</span>, <span class="st">'CONFLITO_DE_HORARIO'</span>)<br>
+              }
             </div>
           </div>
-          <div class="stack-24">
-            <div class="codebox arrive" style="--i:2">
-              <span class="cm">// api/src/modules/inscricoes/inscricoes.service.ts</span><br>
-              <span class="kw">await</span> tx.$queryRaw`<span class="st">SELECT id FROM turmas WHERE id = ${turmaId}::uuid FOR UPDATE</span>`<br><br>
-              <span class="cm">// RN-02 · conflito de dia + horário</span><br>
-              <span class="kw">if</span> (horariosConflitam(item.turma, turma))<br>
-              &nbsp;&nbsp;<span class="kw">throw new</span> <span class="fn">AppError</span>(<span class="st">409</span>, <span class="st">'CONFLITO_DE_HORARIO'</span>)<br><br>
-              <span class="cm">// RN-01 · vaga ou fila</span><br>
-              <span class="kw">const</span> status = ocupadas &lt; turma.capacidade<br>
-              &nbsp;&nbsp;? <span class="st">'PENDENTE'</span> : <span class="st">'FILA'</span>
-            </div>
-            <div class="grid-2">
-              <div class="card pad arrive" style="--i:3"><p class="eyebrow">Transação</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">Locks na ordem usuário → turma evitam deadlock e vaga duplicada.</p></div>
-              <div class="card pad arrive" style="--i:4"><p class="eyebrow">Promoção</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">Ao liberar vaga, o primeiro da fila é promovido e tem 24 h para confirmar.</p></div>
-              <div class="card pad arrive" style="--i:5"><p class="eyebrow">Auditoria</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">Solicitação, homologação e alteração geram log com antes/depois.</p></div>
-              <div class="card pad arrive" style="--i:6"><p class="eyebrow">Prova</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">Teste de concorrência: 4 alunos × 1 vaga, sem estourar capacidade.</p></div>
-            </div>
+          <div class="demo-cards left" role="group" aria-label="Etapas da inscrição">
+            <button type="button" class="card pad demo-step is-active" data-inscricao-step="0" aria-pressed="true" aria-controls="inscricao-code-body"><p class="eyebrow">1 · Conflito</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">RN-02 compara dia + faixa de horário; retorna <code>409</code>.</p></button>
+            <button type="button" class="card pad demo-step" data-inscricao-step="1" aria-pressed="false" aria-controls="inscricao-code-body"><p class="eyebrow">2 · Vaga</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">Com vaga: <code>PENDENTE</code> e protocolo gerado.</p></button>
+            <button type="button" class="card pad demo-step" data-inscricao-step="2" aria-pressed="false" aria-controls="inscricao-code-body"><p class="eyebrow">3 · Fila</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">Sem vaga: <code>FILA</code> FIFO, com posição calculada.</p></button>
+            <button type="button" class="card pad demo-step" data-inscricao-step="3" aria-pressed="false" aria-controls="inscricao-code-body"><p class="eyebrow">4 · Homologação</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">ADMIN/ATLETICA confirma; <code>PENDENTE → ATIVA</code>, com auditoria.</p></button>
+          </div>
+          <div class="demo-cards right">
+            <div class="card pad arrive" style="--i:3"><p class="eyebrow">Transação</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">Locks na ordem usuário → turma evitam deadlock e vaga duplicada.</p></div>
+            <div class="card pad arrive" style="--i:4"><p class="eyebrow">Promoção</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">Ao liberar vaga, o primeiro da fila é promovido e tem 24 h para confirmar.</p></div>
+            <div class="card pad arrive" style="--i:5"><p class="eyebrow">Auditoria</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">Solicitação, homologação e alteração geram log com antes/depois.</p></div>
+            <div class="card pad arrive" style="--i:6"><p class="eyebrow">Prova</p><p style="margin:5px 0 0;font-size:11px;color:var(--ink-600)">Teste de concorrência: 4 alunos × 1 vaga, sem estourar capacidade.</p></div>
           </div>
         </div>
+        <p class="flow-hint arrive" style="--i:3"><span aria-hidden="true">↳</span> Clique em uma etapa para trocar o trecho de código do card acima.</p>
       </div>
     </section>
 
@@ -954,6 +963,77 @@ router.<span class="fn">patch</span>(<span class="st">'/partidas/:id'</span>,<br
   });
   selectAuthStep(0);
 
+  /* Slide 9: etapas da inscrição trocam o trecho de código. */
+  const inscricaoSnippets = [
+    {
+      step: '1 · Conflito',
+      file: 'inscricoes.service.ts',
+      code: `<span class="cm">// inscricoes.service.ts — RN-02</span><br>
+<span class="kw">const</span> conflito = minhas.<span class="fn">find</span>((item) =><br>
+&nbsp;&nbsp;item.turma.semestre === turma.semestre &&<br>
+&nbsp;&nbsp;<span class="fn">horariosConflitam</span>(item.turma, turma)<br>
+)<br>
+<span class="kw">if</span> (conflito) <span class="kw">throw new</span> <span class="fn">AppError</span>(<br>
+&nbsp;&nbsp;<span class="st">409</span>, <span class="st">'CONFLITO_DE_HORARIO'</span>, <span class="st">'Dia/horário em conflito'</span>)`,
+    },
+    {
+      step: '2 · Vaga',
+      file: 'inscricoes.service.ts',
+      code: `<span class="cm">// transação + RN-01</span><br>
+<span class="kw">await</span> tx.$queryRaw<span class="st">\`SELECT ... FOR UPDATE\`</span><br>
+<span class="kw">const</span> { ocupadas } = <span class="kw">await</span> <span class="fn">contarOcupacao</span>(tx, turmaId)<br>
+<span class="kw">const</span> status = ocupadas &lt; turma.capacidade<br>
+&nbsp;&nbsp;? <span class="st">'PENDENTE'</span> : <span class="st">'FILA'</span><br>
+<span class="kw">await</span> tx.inscricao.<span class="fn">create</span>({<br>
+&nbsp;&nbsp;data: { usuarioId, turmaId, status }<br>
+})`,
+    },
+    {
+      step: '3 · Fila',
+      file: 'vagas.ts',
+      code: `<span class="cm">// vagas.ts — posição e promoção</span><br>
+<span class="kw">const</span> posicao = <span class="kw">await</span> <span class="fn">posicaoNaFila</span>(tx, turmaId, numero)<br><br>
+<span class="cm">// ao liberar uma vaga</span><br>
+<span class="kw">await</span> <span class="fn">promoverDaFila</span>(tx, turmaId)<br>
+<span class="cm">// 1º da fila → PENDENTE + e-mail; 24 h para confirmar</span>`,
+    },
+    {
+      step: '4 · Homologação',
+      file: 'inscricoes.service.ts',
+      code: `<span class="cm">// inscricoes.service.ts — homologar</span><br>
+<span class="kw">if</span> (inscricao.usuarioId !== ator.id && ator.papel !== <span class="st">'ADMIN'</span>)<br>
+&nbsp;&nbsp;<span class="kw">throw</span> <span class="fn">semPermissao</span>()<br>
+<span class="kw">await</span> tx.inscricao.<span class="fn">update</span>({<br>
+&nbsp;&nbsp;where: { id: inscricaoId },<br>
+&nbsp;&nbsp;data: { status: <span class="st">'ATIVA'</span> }<br>
+})<br>
+<span class="cm">// auditoria registra antes/depois</span>`,
+    },
+  ];
+
+  const inscricaoButtons = Array.from(document.querySelectorAll('[data-inscricao-step]'));
+  const inscricaoStepLabel = document.getElementById('inscricao-code-step');
+  const inscricaoFileLabel = document.getElementById('inscricao-code-file');
+  const inscricaoCodeBody = document.getElementById('inscricao-code-body');
+
+  function selectInscricaoStep(index) {
+    const item = inscricaoSnippets[index];
+    if (!item || !inscricaoStepLabel || !inscricaoFileLabel || !inscricaoCodeBody) return;
+    inscricaoButtons.forEach((button, position) => {
+      const ativo = position === index;
+      button.classList.toggle('is-active', ativo);
+      button.setAttribute('aria-pressed', String(ativo));
+    });
+    inscricaoStepLabel.textContent = item.step;
+    inscricaoFileLabel.textContent = item.file;
+    inscricaoCodeBody.innerHTML = item.code;
+  }
+
+  inscricaoButtons.forEach((button, index) => {
+    button.addEventListener('click', () => selectInscricaoStep(index));
+  });
+  selectInscricaoStep(0);
+
   slides.forEach((slide, index) => {
     const option = document.createElement('option');
     option.value = String(index);
@@ -997,7 +1077,7 @@ router.<span class="fn">patch</span>(<span class="st">'/partidas/:id'</span>,<br
   });
 
   window.addEventListener('keydown', (event) => {
-    if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable], button.flow-step')) return;
+    if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable], button.flow-step, button.demo-step')) return;
     const key = event.key;
     if (key === 'ArrowRight' || key === 'ArrowDown' || key === ' ' || key === 'PageDown') {
       event.preventDefault(); go(current + 1);

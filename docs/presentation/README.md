@@ -83,6 +83,8 @@ permite retomar de onde parou.
   entrada em cascata dos elementos (`.arrive` com atraso por `--i`).
 - Slide 7: as cinco etapas de autenticação são **botões clicáveis**; cada clique troca o
   trecho de código e o arquivo exibidos no card.
+- Slide 9: o mesmo padrão para conflito, vaga, fila e homologação, com o print e o
+  código alinhados na mesma linha e os cards na mesma base.
 - `prefers-reduced-motion` desliga as animações.
 - Layout responsivo (o palco ocupa a viewport; em telas pequenas o conteúdo rola).
 
