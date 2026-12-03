@@ -4,6 +4,7 @@ import type { Modalidade, Noticia, Torneio } from '@/data/types'
 import { asset } from '@/lib/assets'
 import { cn } from '@/lib/cn'
 import { formatDate } from '@/lib/format'
+import { useBaseModalidades } from '@/lib/rotas'
 import { Badge } from './ui'
 import { SportArt, SportIcon } from './Brand'
 
@@ -36,9 +37,10 @@ export function StatusBadge({ status, className }: { status: string; className?:
 
 export function ModalidadeCard({ modalidade, className }: { modalidade: Modalidade; className?: string }) {
   const restantes = modalidade.vagas - modalidade.inscritos
+  const { base } = useBaseModalidades()
   return (
     <Link
-      to={`/modalidades/${modalidade.slug}`}
+      to={`${base}/${modalidade.slug}`}
       className={cn(
         'group flex flex-col overflow-hidden rounded-2xl border border-ink-200/80 bg-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-lift',
         className,

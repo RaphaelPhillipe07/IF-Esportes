@@ -84,7 +84,7 @@ export function MinhasInscricoes() {
         title="Minhas inscrições"
         description="Acompanhe o status das suas solicitações, a frequência em cada turma e a posição na fila de espera."
         actions={
-          <ButtonLink to="/modalidades" size="md" icon={Search}>
+          <ButtonLink to="/app/modalidades" size="md" icon={Search}>
             Nova inscrição
           </ButtonLink>
         }
@@ -154,7 +154,7 @@ export function MinhasInscricoes() {
                   <div className="flex flex-col gap-2 md:items-end">
                     <div className="flex items-center gap-2">
                       <Link
-                        to={`/modalidades/${inscricao.slug}`}
+                        to={`/app/modalidades/${inscricao.slug}`}
                         className="inline-flex h-9 items-center gap-1 rounded-lg border border-ink-200 px-3 text-[11px] font-semibold text-ink-700 hover:border-brand-300 hover:bg-brand-50/50"
                       >
                         Ver modalidade <ArrowRight className="h-3 w-3" aria-hidden />
@@ -212,7 +212,7 @@ export function MinhasInscricoes() {
               icon={Ticket}
               title="Nenhuma inscrição nesta categoria"
               description="Explore as modalidades disponíveis e solicite sua vaga."
-              action={<ButtonLink to="/modalidades">Ver modalidades</ButtonLink>}
+              action={<ButtonLink to="/app/modalidades">Ver modalidades</ButtonLink>}
             />
           )}
         </div>

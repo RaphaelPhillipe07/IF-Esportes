@@ -80,7 +80,7 @@ export function DashboardAluno() {
           <p className="mt-1.5 text-[13px] text-ink-500">{resumo}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <ButtonLink to="/modalidades" variant="secondary" size="md">
+          <ButtonLink to="/app/modalidades" variant="secondary" size="md">
             Explorar modalidades
           </ButtonLink>
           <ButtonLink to="/app/atleta" size="md" icon={IdCard}>
@@ -201,7 +201,7 @@ export function DashboardAluno() {
                 </div>
               )}
               <ButtonLink
-                to={integrado && !proximo ? '/modalidades' : '/app/inscricoes'}
+                to={integrado && !proximo ? '/app/modalidades' : '/app/inscricoes'}
                 variant="lime"
                 size="md"
                 iconRight={ArrowRight}
@@ -267,7 +267,7 @@ export function DashboardAluno() {
               {integrado && !carregando && !ativas.length ? (
                 <p className="rounded-xl border border-dashed border-ink-200 p-4 text-center text-[12px] text-ink-400">
                   Nenhuma modalidade em andamento.{' '}
-                  <Link to="/modalidades" className="font-semibold text-brand-700 hover:text-brand-900">
+                  <Link to="/app/modalidades" className="font-semibold text-brand-700 hover:text-brand-900">
                     Explorar modalidades
                   </Link>
                 </p>

@@ -19,6 +19,7 @@ import { useAuth } from '@/auth/AuthContext'
 import { ApiError, apiHabilitada, inscricoesApi, type InscricaoApi } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { pct } from '@/lib/format'
+import { useBaseModalidades } from '@/lib/rotas'
 import {
   Alert,
   Badge,
@@ -41,6 +42,7 @@ export function Inscricao() {
   const location = useLocation()
   const { usuario, carregando: carregandoSessao } = useAuth()
   const { modalidades, carregando } = useModalidades()
+  const { base, inicio } = useBaseModalidades()
   const modalidade = modalidades.find((item) => item.slug === slug)
 
   const [step, setStep] = useState(2)
@@ -92,9 +94,9 @@ export function Inscricao() {
     <div className="container-page py-6 md:py-10">
       <Breadcrumb
         items={[
-          { label: 'Início', to: '/' },
-          { label: 'Modalidades', to: '/modalidades' },
-          { label: modalidade.nome, to: `/modalidades/${modalidade.slug}` },
+          { label: 'Início', to: inicio },
+          { label: 'Modalidades', to: base },
+          { label: modalidade.nome, to: `${base}/${modalidade.slug}` },
           { label: 'Inscrição' },
         ]}
       />
@@ -326,7 +328,7 @@ export function Inscricao() {
                   <ButtonLink to="/app/inscricoes" size="md" iconRight={ArrowRight}>
                     Ver minhas inscrições
                   </ButtonLink>
-                  <ButtonLink to="/modalidades" variant="secondary" size="md">
+                  <ButtonLink to={base} variant="secondary" size="md">
                     Explorar outras modalidades
                   </ButtonLink>
                 </div>
