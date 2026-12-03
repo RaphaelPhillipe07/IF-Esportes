@@ -59,7 +59,7 @@
     transition:background .3s ease, border-color .3s ease, color .3s ease;
   }
   .topbar .brand{display:flex;align-items:center;gap:11px;min-width:0}
-  .mark{width:38px;height:38px;flex:none}
+  .mark{width:64px;height:32px;flex:none;object-fit:contain}
   .wordmark{font-family:var(--display);font-weight:800;letter-spacing:-.04em;font-size:19px;line-height:1;white-space:nowrap}
   .wordmark b{color:var(--brand-800)}
   .tagline{font-size:11px;color:var(--ink-400);border-left:1px solid var(--ink-200);padding-left:16px;white-space:nowrap}
@@ -330,12 +330,7 @@
 
   <header class="topbar">
     <a class="brand" href="#slide-1" aria-label="IF Esportes — início da apresentação">
-      <svg class="mark" viewBox="0 0 36 36" aria-hidden="true">
-        <rect width="36" height="36" rx="10" fill="#0A4B2C"/>
-        <path d="M10 10.5h3.8v15H10z" fill="#FFFFFF"/>
-        <path d="M17.2 10.5H26v3.3h-5v3h4.2v3.3H21v5.4h-3.8z" fill="#FFFFFF"/>
-        <circle cx="28.6" cy="9.4" r="2.4" fill="#C6F135"/>
-      </svg>
+      <img class="mark" src="./assets/logo-mark.png" alt="" aria-hidden="true">
       <span class="wordmark"><b>IF</b> Esportes</span>
     </a>
     <span class="tagline">O esporte do campus em um só lugar</span>

@@ -45,10 +45,10 @@ IF-Esportes/
 ├─ public/
 │  ├─ images/                      # fotos de demonstração
 │  ├─ wireframes/                  # cópia dos SVGs servida pelo preview
-│  ├─ logo-if-esportes.svg
-│  ├─ logo-if-esportes-dark.svg
-│  ├─ app-icon.svg
-│  └─ favicon.svg
+│  ├─ logo-if-esportes-dark.svg    # assinatura para fundo escuro
+│  ├─ app-icon.svg                 # ícone de app
+│  ├─ favicon.svg                  # favicon
+│  └─ logo-mark.png                # símbolo recortado para a UI
 ├─ scripts/
 │  ├─ generate-wireframes.py       # regenera os 8 SVGs de referência
 │  └─ pages-postbuild.mjs          # gera dist/404.html e dist/.nojekyll

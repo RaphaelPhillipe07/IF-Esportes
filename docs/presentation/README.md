@@ -48,7 +48,7 @@ permite retomar de onde parou.
 
 - Tema derivado de `design/tokens.json`: verde `brand`, lima, `ink` e `paper`.
 - Tipografia **Archivo** (display) + **Inter** (texto).
-- Logo desenhado em SVG inline, igual ao `LogoMark` de `src/components/Brand.tsx`.
+- Logo aplicado a partir do símbolo recortado (`docs/presentation/assets/logo-mark.png`) e da assinatura oficial (`public/logo-if-esportes-dark.svg`), com o wordmark em Archivo.
 - Transição entre slides com **Web Animations API** (fade + deslocamento horizontal) e
   entrada em cascata dos elementos (`.arrive` com atraso por `--i`).
 - `prefers-reduced-motion` desliga as animações.

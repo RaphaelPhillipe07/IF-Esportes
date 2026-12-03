@@ -177,7 +177,7 @@ function Footer() {
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
           <div>
             <div className="flex items-center gap-2.5">
-              <LogoMark className="h-10 w-10" />
+              <LogoMark className="h-9 w-20" />
               <div>
                 <p className="font-display text-lg font-extrabold leading-none">{brand.name}</p>
                 <p className="mt-1 text-[11px] text-white/50">{brand.institution}</p>

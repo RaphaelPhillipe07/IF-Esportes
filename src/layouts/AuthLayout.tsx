@@ -55,7 +55,7 @@ export function AuthLayout() {
       <main className="flex min-h-screen flex-col bg-paper">
         <div className="flex items-center justify-between p-5 lg:hidden">
           <div className="flex items-center gap-2">
-            <LogoMark className="h-9 w-9" />
+            <LogoMark className="h-8 w-16" />
             <span className="font-display text-base font-extrabold">{brand.name}</span>
           </div>
           <Link to="/" className="inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-500 hover:text-brand-700">
