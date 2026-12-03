@@ -14,6 +14,7 @@ import {
 import { modalidades } from '@/data/mock'
 import { cn } from '@/lib/cn'
 import { pct } from '@/lib/format'
+import { useBaseModalidades } from '@/lib/rotas'
 import {
   Alert,
   Badge,
@@ -30,6 +31,7 @@ import { NotFound } from '../NotFound'
 
 export function ModalidadeDetalhe() {
   const { slug } = useParams()
+  const { base, inicio } = useBaseModalidades()
   const modalidade = modalidades.find((item) => item.slug === slug)
 
   if (!modalidade) return <NotFound />
@@ -42,8 +44,8 @@ export function ModalidadeDetalhe() {
     <div className="container-page py-6 md:py-10">
       <Breadcrumb
         items={[
-          { label: 'Início', to: '/' },
-          { label: 'Modalidades', to: '/modalidades' },
+          { label: 'Início', to: inicio },
+          { label: 'Modalidades', to: base },
           { label: modalidade.nome },
         ]}
       />
@@ -140,7 +142,7 @@ export function ModalidadeDetalhe() {
                         />
                       </div>
                       <Link
-                        to={`/modalidades/${modalidade.slug}/inscricao?turma=${turma.id}`}
+                        to={`${base}/${modalidade.slug}/inscricao?turma=${turma.id}`}
                         className={cn(
                           'inline-flex h-9 items-center gap-1 rounded-lg border px-3 text-[11px] font-semibold transition-colors',
                           turmaRestantes > 0
@@ -227,7 +229,7 @@ export function ModalidadeDetalhe() {
             />
 
             <ButtonLink
-              to={lotada ? '/modalidades' : `/modalidades/${modalidade.slug}/inscricao`}
+              to={lotada ? base : `${base}/${modalidade.slug}/inscricao`}
               size="lg"
               className="mt-5 w-full justify-center"
               iconRight={lotada ? undefined : ArrowRight}

@@ -9,7 +9,7 @@
 
 ![Home do IF Esportes](docs/prints/home.png)
 
-*Home do protótipo em 1440 px: hero, destaque de torneio ao vivo e indicadores do campus.*
+*Home do protótipo em 1440 px no tema escuro: hero, destaque de torneio ao vivo e indicadores do campus.*
 
 ---
 
@@ -17,7 +17,7 @@
 
 - **GitHub:** [RaphaelPhillipe07/IF-Esportes](https://github.com/RaphaelPhillipe07/IF-Esportes)
 - **Site publicado:** [raphaelphillipe07.github.io/IF-Esportes](https://raphaelphillipe07.github.io/IF-Esportes/)
-- **Branches:** `main` (estável, publicada no GitHub Pages) e `feat/telas` (entrega das telas e rastreabilidade).
+- **Branches:** `main` (estável), `feat/entrega-02` (front/design em modo mockado, publicada no GitHub Pages) e `feat/entrega-03` (versão completa com backend, a ser mergeada na `main`).
 
 Processo completo — branches, commits, PR, CI/CD, issues e qualidade — em [`docs/04-repositorio-e-processo.md`](docs/04-repositorio-e-processo.md).
 
@@ -44,9 +44,11 @@ Uma plataforma web responsiva para centralizar modalidades, turmas, inscrições
 | 58 RF aprovados mapeados em tela | ✅ 58/58 atendidos |
 | Requisitos refinados | ✅ documentados |
 | CI + deploy no GitHub Pages | ✅ ativos (`.github/workflows/`) |
+| Tema claro/escuro (toggle + persistência) | ✅ |
+| Nova identidade visual (assinatura horizontal) | ✅ |
 | Backend/API | ⏳ próxima etapa |
 
-Publicado em `https://raphaelphillipe07.github.io/IF-Esportes/` (deploy automático a cada push na `main`). Em desenvolvimento, `npm run dev` serve `http://localhost:5173`; o build de produção roda em `http://localhost:4173/IF-Esportes/` após `npm run build && npm run preview`. A entrega das telas fica em `/galeria`.
+Publicado em `https://raphaelphillipe07.github.io/IF-Esportes/` (deploy automático a cada push na `feat/entrega-02`, branch de front/design mockado). A `feat/entrega-03` concentra a versão completa e será mergeada na `main`. Em desenvolvimento, `npm run dev` serve `http://localhost:5173`; o build de produção roda em `http://localhost:4173/IF-Esportes/` após `npm run build && npm run preview`. A entrega das telas fica em `/galeria`.
 
 ---
 

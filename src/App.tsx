@@ -87,6 +87,9 @@ export default function App() {
 
         <Route element={<AppShell role="aluno" />}>
           <Route path="app" element={<DashboardAluno />} />
+          <Route path="app/modalidades" element={<Modalidades />} />
+          <Route path="app/modalidades/:slug" element={<ModalidadeDetalhe />} />
+          <Route path="app/modalidades/:slug/inscricao" element={<Inscricao />} />
           <Route path="app/inscricoes" element={<MinhasInscricoes />} />
           <Route path="app/atleta" element={<Passaporte />} />
           <Route path="app/presenca" element={<Presenca />} />

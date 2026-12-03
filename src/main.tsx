@@ -4,9 +4,12 @@ import '@fontsource-variable/archivo'
 import '@fontsource-variable/inter'
 import './index.css'
 import App from './App'
+import { ThemeProvider } from './theme/ThemeProvider'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <App />
+    <ThemeProvider>
+      <App />
+    </ThemeProvider>
   </React.StrictMode>,
 )

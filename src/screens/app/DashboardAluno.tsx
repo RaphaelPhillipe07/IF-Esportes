@@ -37,7 +37,7 @@ export function DashboardAluno() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <ButtonLink to="/modalidades" variant="secondary" size="md">
+          <ButtonLink to="/app/modalidades" variant="secondary" size="md">
             Explorar modalidades
           </ButtonLink>
           <ButtonLink to="/app/atleta" size="md" icon={IdCard}>

@@ -11,11 +11,12 @@
 | Item | Situação |
 |---|---|
 | Repositório remoto | `origin` → `https://github.com/RaphaelPhillipe07/IF-Esportes.git` |
-| Branch estável | `main` — publicada automaticamente no GitHub Pages |
-| Branch de trabalho | `feat/telas` — entrega das telas e da matriz de rastreabilidade |
-| Entrega atual | 21 telas navegáveis, 8 wireframes SVG, 58 RF aprovados (58/58 com tela) |
+| Branch estável | `main` — versão estável atual; recebe o merge da `feat/entrega-03` |
+| Branch publicada | `feat/entrega-02` — front/design em modo mockado; dispara o GitHub Pages |
+| Branch completa | `feat/entrega-03` — backend, front integrado, apresentação, marca e dark mode; será mergeada na `main` |
+| Entrega atual | 21 telas navegáveis, 8 wireframes SVG, 58 RF aprovados (58/58 com tela), tema claro/escuro e nova marca |
 | CI | `.github/workflows/ci.yml` (typecheck + build + artefato) |
-| Deploy | `.github/workflows/deploy-pages.yml` (push na `main` → GitHub Pages) |
+| Deploy | `.github/workflows/deploy-pages.yml` (push na `feat/entrega-02` → GitHub Pages) |
 | Template de PR | `.github/pull_request_template.md` |
 
 O protótipo é 100% front-end com dados de demonstração (`src/data/mock.ts`). Backend/API é a próxima etapa.
@@ -45,10 +46,11 @@ IF-Esportes/
 ├─ public/
 │  ├─ images/                      # fotos de demonstração
 │  ├─ wireframes/                  # cópia dos SVGs servida pelo preview
-│  ├─ logo-if-esportes.svg
-│  ├─ logo-if-esportes-dark.svg
-│  ├─ app-icon.svg
-│  └─ favicon.svg
+│  ├─ logo-if-esportes.svg        # assinatura clara
+│  ├─ logo-if-esportes-dark.svg   # assinatura para fundo escuro
+│  ├─ logo-mark.png               # símbolo sem wordmark
+│  ├─ app-icon.svg                # ícone de app
+│  └─ favicon.svg                 # favicon
 ├─ scripts/
 │  ├─ generate-wireframes.py       # regenera os 8 SVGs de referência
 │  └─ pages-postbuild.mjs          # gera dist/404.html e dist/.nojekyll
@@ -111,8 +113,9 @@ npm run dev      # http://localhost:5173
 
 | Branch | Estado / uso |
 |---|---|
-| `main` | Versão estável; todo push dispara o deploy do Pages |
-| `feat/telas` | Trabalho atual (galeria, rastreabilidade e ajustes de telas) |
+| `main` | Versão estável atual; recebe o merge da `feat/entrega-03` |
+| `feat/entrega-02` | Front/design mockado publicado no GitHub Pages |
+| `feat/entrega-03` | Versão completa (backend, front integrado, apresentação, marca e dark mode); será mergeada na `main` |
 | `feat/RF-03-inscricao` | Nova funcionalidade ligada a um RF |
 | `fix/fila-espera-posicao` | Correção |
 | `docs/requisitos-v1` | Documentação |

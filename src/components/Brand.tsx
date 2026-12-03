@@ -1,4 +1,4 @@
-import type { ComponentType, SVGProps } from 'react'
+import type { ComponentType } from 'react'
 import { Link } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
 import {
@@ -18,14 +18,14 @@ import type { SportKey } from '@/data/types'
 import { asset } from '@/lib/assets'
 import { cn } from '@/lib/cn'
 
-export function LogoMark({ className, ...props }: SVGProps<SVGSVGElement>) {
+export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 36 36" className={cn('h-9 w-9', className)} role="img" aria-label={brand.name} {...props}>
-      <rect width="36" height="36" rx="10" fill="#0A4B2C" />
-      <path d="M10 10.5h3.8v15H10z" fill="#FFFFFF" />
-      <path d="M17.2 10.5H26v3.3h-5v3h4.2v3.3H21v5.4h-3.8z" fill="#FFFFFF" />
-      <circle cx="28.6" cy="9.4" r="2.4" fill="#C6F135" />
-    </svg>
+    <img
+      src={asset('/logo-mark.png')}
+      alt=""
+      aria-hidden="true"
+      className={cn('h-9 w-12 shrink-0 object-contain', className)}
+    />
   )
 }
 
@@ -40,18 +40,22 @@ export function Logo({
   asLink?: boolean
   className?: string
 }) {
-  const [first, ...rest] = brand.name.split(' ')
   const content = (
-    <span className={cn('inline-flex items-center gap-2.5', className)}>
-      <LogoMark className="h-9 w-9 shrink-0" />
-      {!compact ? (
-        <span className="font-display text-[19px] font-extrabold leading-none tracking-tight">
-          <span className={variant === 'light' ? 'text-white' : 'text-brand-800'}>{first}</span>
-          {rest.length ? (
-            <span className={variant === 'light' ? 'text-white/90' : 'text-ink-950'}> {rest.join(' ')}</span>
-          ) : null}
-        </span>
-      ) : null}
+    <span className={cn('inline-flex items-center', className)}>
+      {compact ? (
+        <LogoMark className="h-10 w-auto shrink-0" />
+      ) : variant === 'light' ? (
+        <img src={asset('/logo-if-esportes-dark.svg')} alt={brand.name} className="h-12 w-auto" />
+      ) : (
+        <>
+          <img src={asset('/logo-if-esportes.svg')} alt={brand.name} className="h-12 w-auto dark:hidden" />
+          <img
+            src={asset('/logo-if-esportes-dark.svg')}
+            alt={brand.name}
+            className="hidden h-12 w-auto dark:block"
+          />
+        </>
+      )}
     </span>
   )
 

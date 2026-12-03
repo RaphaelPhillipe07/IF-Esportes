@@ -1,7 +1,8 @@
 import { Link, Outlet } from 'react-router-dom'
 import { ArrowLeft, CheckCircle2 } from 'lucide-react'
 import { brand } from '@/config/brand'
-import { Logo, LogoMark } from '@/components/Brand'
+import { Logo } from '@/components/Brand'
+import { ThemeToggle } from '@/components/ThemeToggle'
 import { asset } from '@/lib/assets'
 
 const highlights = [
@@ -23,8 +24,9 @@ export function AuthLayout() {
         <div className="absolute inset-0 bg-gradient-to-b from-brand-950/60 via-brand-950/70 to-brand-950" />
         <div className="bg-dots absolute inset-0 opacity-40" />
 
-        <div className="relative z-10 p-10">
+        <div className="relative z-10 flex items-center justify-between p-10">
           <Logo variant="light" asLink />
+          <ThemeToggle tone="light" />
         </div>
 
         <div className="relative z-10 max-w-lg p-10">
@@ -55,12 +57,14 @@ export function AuthLayout() {
       <main className="flex min-h-screen flex-col bg-paper">
         <div className="flex items-center justify-between p-5 lg:hidden">
           <div className="flex items-center gap-2">
-            <LogoMark className="h-9 w-9" />
-            <span className="font-display text-base font-extrabold">{brand.name}</span>
+            <Logo />
           </div>
-          <Link to="/" className="inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-500 hover:text-brand-700">
-            <ArrowLeft className="h-4 w-4" aria-hidden /> Voltar
-          </Link>
+          <div className="flex items-center gap-1">
+            <Link to="/" className="inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-500 hover:text-brand-700">
+              <ArrowLeft className="h-4 w-4" aria-hidden /> Voltar
+            </Link>
+            <ThemeToggle />
+          </div>
         </div>
 
         <div className="flex flex-1 items-center justify-center px-5 py-10">

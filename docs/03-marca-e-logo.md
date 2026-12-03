@@ -2,7 +2,7 @@
 
 **Nome provisório:** IF Esportes
 **Assinatura:** IF Esportes · IFAL Campus Maceió
-**Versão:** 1.0 · 04/11/2026
+**Versão:** 2.0 · 02/12/2026
 
 > O nome é **provisório** e está centralizado em `src/config/brand.ts`. Para trocar, altere `brand.name` e os textos derivados; as telas, a logo e o rodapé são atualizados automaticamente.
 
@@ -16,7 +16,7 @@ Um bom nome para este projeto deve:
 2. remeter a esporte, campus ou comunidade sem ser genérico;
 3. funcionar como nome de produto, de app e de perfil social;
 4. não colidir com marcas existentes nem com o nome oficial de setores do IFAL;
-5. permitir uma logo simples, legível a 24 px;
+5. permitir uma logo simples, legível a 32 px;
 6. ser aprovado pela coordenação e pela instituição.
 
 ---
@@ -68,45 +68,55 @@ Um bom nome para este projeto deve:
 
 ### 4.1 Símbolo
 
-Um quadrado arredondado verde-profundo com o monograma **IF** em branco e um **ponto lima** no canto superior direito.
+Uma composição de **quadras esportivas em perspectiva** que forma as letras **IF**:
 
-- **IF** = Instituto Federal, vínculo institucional imediato.
-- **Ponto lima** = energia, bola, sinal de “online” e movimento.
-- **Quadrado arredondado** = app, comunidade e acesso.
-- Formas geométricas e traço uniforme para funcionar em 24 px e em bordado.
+- à esquerda, uma quadra de tênis em **lima**;
+- ao centro, um campo de futebol em **verde**;
+- na base, a curva de uma **pista** em verde-profundo;
+- à direita, uma **grade de quadrados verdes** com um **ponto vermelho** de destaque.
+
+O conjunto comunica a variedade de modalidades e a ideia de catálogo/grade organizada, sem depender de um monograma genérico. O ponto vermelho é o único acento quente e deve ser usado com moderação.
 
 ### 4.2 Assinatura
 
-- Horizontal: símbolo + “IF Esportes” (IF em verde, Esportes em grafite).
-- Vertical: símbolo acima do nome, para capas e camisetas.
-- Monocromática: branco sobre verde ou verde sobre branco.
-- Ícone de app: somente o símbolo, com margem de segurança.
+- **Horizontal (clara):** símbolo + “ESPORTES” em verde-escuro (`logo-if-esportes.svg`).
+- **Horizontal (fundo escuro):** símbolo + “ESPORTES” em outline branco (`logo-if-esportes-dark.svg`).
+- **Interface:** usa a assinatura horizontal clara ou escura conforme o tema — sem recortes e sem wordmark separado.
+- **Ícone de app:** `app-icon.svg` (quadrado, com margem de segurança).
+- **Favicon:** `favicon.svg` (símbolo reduzido, legível em 16–32 px).
+- **Fundo transparente:** os arquivos têm alpha; podem ser aplicados sobre foto com overlay de contraste.
 
 ### 4.3 Cores
 
 | Elemento | Cor |
 |---|---|
-| Fundo do símbolo | `#0A4B2C` (brand-800) |
-| Monograma | `#FFFFFF` |
-| Ponto | `#C6F135` (lime-400) |
-| Nome “IF” | `#0A4B2C` |
-| Nome “Esportes” | `#0B1210` (ink-950) |
+| Quadra lima | `#B0E000` |
+| Quadra verde | `#009030` |
+| Verde profundo (pista) | `#004020` |
+| Ponto de destaque | `#D80008` |
+| Texto/neutro | `#0B1210` (ink-950) |
+| Fundo claro | `#F8F8F8` / transparente |
+
+> Os tokens de interface continuam em `design/tokens.json` (brand, lime, ink, paper). A logo usa uma paleta mais saturada; ela funciona como acento e não substitui os tokens de UI.
 
 ### 4.4 Construção e uso
 
-- Área de respiro: no mínimo a altura do ponto lima em todos os lados.
-- Tamanho mínimo digital: 24 px de altura para o símbolo; 96 px de largura para a assinatura horizontal.
+- Área de respiro: no mínimo a altura do ponto vermelho em todos os lados.
+- Tamanho mínimo digital: 32 px de altura; 96 px de largura para a assinatura horizontal.
 - Não distorcer, girar, aplicar sombra, gradiente ou contorno.
 - Não trocar as cores fora das variações previstas.
-- Não usar a logo sobre foto sem uma área de contraste (faixa ou overlay).
+- Sobre foto, usar overlay escuro ou faixa de contraste.
+- O símbolo já tem fundo transparente; não adicionar caixa branca atrás sem necessidade.
 
 ### 4.5 Arquivos
 
-- `src/components/Brand.tsx` — componente React da marca.
-- `public/logo-if-esportes.svg` — assinatura horizontal.
-- `public/logo-if-esportes-dark.svg` — versão para fundo escuro.
+- `src/components/Brand.tsx` — componente React da marca (alterna entre a assinatura clara e a escura).
+- `public/logo-if-esportes.svg` — assinatura horizontal clara (wordmark verde).
+- `public/logo-if-esportes-dark.svg` — assinatura horizontal para fundo escuro (wordmark branco).
+- `public/logo-if-esportes.png` / `logo-if-esportes-dark.png` — versões PNG transparentes.
 - `public/app-icon.svg` — ícone quadrado.
 - `public/favicon.svg` — favicon.
+- `public/logo-mark.png` — símbolo recortado, sem o wordmark.
 
 ---
 
@@ -116,22 +126,22 @@ Use **Ideogram** ou **Recraft** quando precisar do texto correto; **Midjourney**
 
 ### 5.1 Prompt principal (PT-BR)
 
-> Logo vetorial minimalista para “IF Esportes”, plataforma de esportes do IFAL Campus Maceió. Monograma “IF” geométrico em branco dentro de um quadrado arredondado verde-profundo (#0A4B2C), com um ponto circular verde-limão (#C6F135) no canto superior direito. Estilo flat, sem gradientes, sem sombras, traço uniforme, alto contraste, legível a 24 px, símbolo de app esportivo moderno, fundo transparente, vetor, apresentação em grade com variações.
+> Logo esportiva para “IF Esportes”, plataforma de esportes do IFAL Campus Maceió. Composição em perspectiva de três quadras esportivas que forma as letras “IF”: quadra de tênis em verde-limão (#B0E000) à esquerda, campo de futebol em verde (#009030) ao centro e curva de pista em verde-profundo (#004020) na base; à direita, grade de quadrados verdes com um ponto vermelho (#D80008). Ao lado, wordmark “ESPORTES” em outline branco. Estilo flat, sem gradientes realistas, sem sombras, alto contraste, fundo transparente, aplicação em grade com variações.
 
 ### 5.2 Prompt principal (EN)
 
-> Minimalist vector logo for “IF Esportes”, a university sports platform. A geometric white “IF” monogram inside a deep green (#0A4B2C) rounded square, with a lime green (#C6F135) circular dot at the top right. Flat design, no gradients, no shadows, uniform stroke, high contrast, legible at 24 px, modern sports app icon, transparent background, vector style, logo grid presentation with variations.
+> Sports logo for “IF Esportes”, a university sports platform. A perspective composition of three sports courts forming the letters “IF”: a lime-green tennis court (#B0E000) on the left, a green football pitch (#009030) in the center, and a deep-green track curve (#004020) at the base; on the right, a grid of green rounded squares with one red dot (#D80008). Next to it, an outlined white “ESPORTES” wordmark. Flat design, no realistic gradients, no shadows, high contrast, transparent background, logo grid presentation with variations.
 
 ### 5.3 Negative prompt
 
-> 3D, realistic, glossy, gradient, drop shadow, bevel, complex detail, thin hairlines, illegible text, mockup, photo, watermark, extra letters, distorted perspective, clip art, soccer ball clipart, Olympic rings, generic shield.
+> 3D, realistic, glossy, gradient, drop shadow, bevel, complex detail, thin hairlines, illegible text, mockup, photo, watermark, extra letters, distorted perspective, clip art, generic soccer ball, Olympic rings, generic shield.
 
 ### 5.4 Variações a pedir
 
-1. Símbolo isolado em fundo transparente.
-2. Assinatura horizontal com o texto “IF Esportes”.
+1. Símbolo isolado em fundo transparente (quadras + grade + ponto).
+2. Assinatura horizontal com o wordmark “ESPORTES” em outline.
 3. Versão monocromática branca para fundo verde.
-4. Ícone de app com cantos arredondados.
+4. Ícone de app quadrado, com margem de segurança.
 5. Aplicação em camiseta e em post social (para testar leitura).
 6. Versão com “IFAL Campus Maceió” como assinatura secundária.
 

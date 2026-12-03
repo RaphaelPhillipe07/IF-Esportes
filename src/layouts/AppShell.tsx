@@ -26,6 +26,7 @@ import { atleta } from '@/data/mock'
 import { cn } from '@/lib/cn'
 import { Avatar, Badge } from '@/components/ui'
 import { Logo } from '@/components/Brand'
+import { ThemeToggle } from '@/components/ThemeToggle'
 
 export type Role = 'aluno' | 'atletica' | 'admin'
 
@@ -65,7 +66,7 @@ const roleMeta: Record<
 const navByRole: Record<Role, { label: string; to: string; icon: typeof LayoutDashboard; end?: boolean }[]> = {
   aluno: [
     { label: 'Visão geral', to: '/app', icon: LayoutDashboard, end: true },
-    { label: 'Modalidades', to: '/modalidades', icon: Trophy },
+    { label: 'Modalidades', to: '/app/modalidades', icon: Trophy },
     { label: 'Minhas inscrições', to: '/app/inscricoes', icon: Ticket },
     { label: 'Passaporte', to: '/app/atleta', icon: IdCard },
     { label: 'Presença', to: '/app/presenca', icon: ClipboardCheck },
@@ -150,13 +151,14 @@ export function AppShell({ role }: { role: Role }) {
 
             <div className="ml-auto flex items-center gap-1">
               <Link
-                to="/modalidades"
+                to={role === 'aluno' ? '/app/modalidades' : '/modalidades'}
                 aria-label="Buscar modalidades"
                 className="inline-flex h-9 items-center gap-2 rounded-lg px-2.5 text-[13px] text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-900"
               >
                 <Search className="h-[18px] w-[18px]" aria-hidden />
                 <span className="hidden xl:inline">Buscar</span>
               </Link>
+              <ThemeToggle />
               <button
                 type="button"
                 aria-label="Notificações"
@@ -275,7 +277,7 @@ function SidebarContent({
 
         <div className="mt-4 border-t border-ink-100 pt-4">
           <Link
-            to={role === 'aluno' ? '/modalidades' : role === 'atletica' ? '/gestao/equipes' : '/admin/modalidades'}
+            to={role === 'aluno' ? '/app/modalidades' : role === 'atletica' ? '/gestao/equipes' : '/admin/modalidades'}
             className="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-ink-500 transition-colors hover:bg-ink-50 hover:text-ink-900"
           >
             <ArrowUpRight className="h-[18px] w-[18px] text-ink-400" aria-hidden />

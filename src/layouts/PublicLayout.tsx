@@ -14,7 +14,8 @@ import {
 import { brand } from '@/config/brand'
 import { cn } from '@/lib/cn'
 import { ButtonLink } from '@/components/ui'
-import { Logo, LogoMark } from '@/components/Brand'
+import { Logo } from '@/components/Brand'
+import { ThemeToggle } from '@/components/ThemeToggle'
 
 const navItems = [
   { label: 'Início', to: '/' },
@@ -83,6 +84,7 @@ export function PublicLayout() {
           </nav>
 
           <div className="hidden items-center gap-1.5 lg:flex">
+            <ThemeToggle />
             <Link
               to="/modalidades"
               aria-label="Buscar modalidades"
@@ -131,6 +133,10 @@ export function PublicLayout() {
                 Criar conta
               </ButtonLink>
             </div>
+            <div className="mt-4 flex items-center justify-between rounded-lg border border-ink-200 px-3 py-1.5">
+              <span className="text-sm font-medium text-ink-700">Tema</span>
+              <ThemeToggle />
+            </div>
           </div>
         ) : null}
       </header>
@@ -150,13 +156,8 @@ function Footer() {
       <div className="container-page py-14">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
           <div>
-            <div className="flex items-center gap-2.5">
-              <LogoMark className="h-10 w-10" />
-              <div>
-                <p className="font-display text-lg font-extrabold leading-none">{brand.name}</p>
-                <p className="mt-1 text-[11px] text-white/50">{brand.institution}</p>
-              </div>
-            </div>
+            <Logo variant="light" />
+            <p className="mt-2 text-[11px] text-white/50">{brand.institution}</p>
             <p className="mt-4 max-w-xs text-[13px] leading-relaxed text-white/60">{brand.tagline}</p>
             <div className="mt-5 flex items-center gap-2">
               <a

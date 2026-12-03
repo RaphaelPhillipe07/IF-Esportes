@@ -14,6 +14,7 @@ import {
 import { atleta, modalidades } from '@/data/mock'
 import { cn } from '@/lib/cn'
 import { pct } from '@/lib/format'
+import { useBaseModalidades } from '@/lib/rotas'
 import {
   Alert,
   Badge,
@@ -33,6 +34,7 @@ const passos = ['Identificação', 'Turma e horário', 'Confirmação']
 export function Inscricao() {
   const { slug } = useParams()
   const [searchParams] = useSearchParams()
+  const { base, inicio } = useBaseModalidades()
   const modalidade = modalidades.find((item) => item.slug === slug)
 
   if (!modalidade) return <NotFound />
@@ -49,9 +51,9 @@ export function Inscricao() {
     <div className="container-page py-6 md:py-10">
       <Breadcrumb
         items={[
-          { label: 'Início', to: '/' },
-          { label: 'Modalidades', to: '/modalidades' },
-          { label: modalidade.nome, to: `/modalidades/${modalidade.slug}` },
+          { label: 'Início', to: inicio },
+          { label: 'Modalidades', to: base },
+          { label: modalidade.nome, to: `${base}/${modalidade.slug}` },
           { label: 'Inscrição' },
         ]}
       />
@@ -229,7 +231,7 @@ export function Inscricao() {
                   <ButtonLink to="/app/inscricoes" size="md" iconRight={ArrowRight}>
                     Ver minhas inscrições
                   </ButtonLink>
-                  <ButtonLink to="/modalidades" variant="secondary" size="md">
+                  <ButtonLink to={base} variant="secondary" size="md">
                     Explorar outras modalidades
                   </ButtonLink>
                 </div>
