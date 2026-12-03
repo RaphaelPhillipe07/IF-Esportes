@@ -41,18 +41,21 @@ export function Logo({
   className?: string
 }) {
   const content = (
-    <span className={cn('inline-flex flex-col items-start gap-1', className)}>
-      <LogoMark className="h-8 w-16 shrink-0" />
-      {!compact ? (
-        <span
-          className={cn(
-            'font-display text-[9px] font-extrabold uppercase leading-none tracking-[0.3em]',
-            variant === 'light' ? 'text-white' : 'text-brand-800',
-          )}
-        >
-          Esportes
-        </span>
-      ) : null}
+    <span className={cn('inline-flex items-center', className)}>
+      {compact ? (
+        <LogoMark className="h-10 w-auto shrink-0" />
+      ) : variant === 'light' ? (
+        <img src={asset('/logo-if-esportes-dark.svg')} alt={brand.name} className="h-12 w-auto" />
+      ) : (
+        <>
+          <img src={asset('/logo-if-esportes.svg')} alt={brand.name} className="h-12 w-auto dark:hidden" />
+          <img
+            src={asset('/logo-if-esportes-dark.svg')}
+            alt={brand.name}
+            className="hidden h-12 w-auto dark:block"
+          />
+        </>
+      )}
     </span>
   )
 

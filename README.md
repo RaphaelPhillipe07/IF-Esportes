@@ -47,7 +47,7 @@ Uma plataforma web responsiva para centralizar modalidades, turmas, inscrições
 | Backend/API — todos os módulos (auth, inscrições, presença, torneios, passaporte, notícias, relatórios, espaços, loja) | ✅ [`api/`](api/README.md) · 73 testes |
 | Front em modo integrado (todas as telas com dados reais) | ✅ com `VITE_API_URL` |
 | Tema claro/escuro (toggle + persistência) | ✅ em todas as áreas |
-| Nova identidade visual (lockup vertical) | ✅ app + apresentação |
+| Nova identidade visual (assinatura horizontal) | ✅ app + apresentação |
 | Modelo de dados (MER, 23 tabelas) | ✅ [`docs/06-modelo-de-dados.md`](docs/06-modelo-de-dados.md) |
 | Execução local (Docker Compose: PostgreSQL + Mailpit) | ✅ ver "Como rodar" |
 | Hospedagem da API e do banco | Fora do escopo: o sistema roda localmente; o front está no GitHub Pages em modo protótipo |

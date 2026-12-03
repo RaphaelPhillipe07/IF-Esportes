@@ -79,8 +79,9 @@ O conjunto comunica a variedade de modalidades e a ideia de catálogo/grade orga
 
 ### 4.2 Assinatura
 
-- **Horizontal:** símbolo + “ESPORTES” em outline, na versão para fundo escuro (`logo-if-esportes-dark.svg`).
-- **Interface (vertical):** símbolo com o wordmark “ESPORTES” logo abaixo, montado em `Brand.tsx` — é o lockup usado no topo do app e do deck.
+- **Horizontal (clara):** símbolo + “ESPORTES” em verde-escuro (`logo-if-esportes.svg`).
+- **Horizontal (fundo escuro):** símbolo + “ESPORTES” em outline branco (`logo-if-esportes-dark.svg`).
+- **Interface:** usa a assinatura horizontal clara ou escura conforme o tema — sem recortes e sem wordmark separado.
 - **Ícone de app:** `app-icon.svg` (quadrado, com margem de segurança).
 - **Favicon:** `favicon.svg` (símbolo reduzido, legível em 16–32 px).
 - **Fundo transparente:** os arquivos têm alpha; podem ser aplicados sobre foto com overlay de contraste.
@@ -101,7 +102,7 @@ O conjunto comunica a variedade de modalidades e a ideia de catálogo/grade orga
 ### 4.4 Construção e uso
 
 - Área de respiro: no mínimo a altura do ponto vermelho em todos os lados.
-- Tamanho mínimo digital: 32 px de altura para o símbolo; 64 px de largura para o lockup vertical; 120 px para a assinatura horizontal.
+- Tamanho mínimo digital: 32 px de altura; 96 px de largura para a assinatura horizontal.
 - Não distorcer, girar, aplicar sombra, gradiente ou contorno.
 - Não trocar as cores fora das variações previstas.
 - Sobre foto, usar overlay escuro ou faixa de contraste.
@@ -109,12 +110,14 @@ O conjunto comunica a variedade de modalidades e a ideia de catálogo/grade orga
 
 ### 4.5 Arquivos
 
-- `src/components/Brand.tsx` — componente React da marca (símbolo + wordmark).
-- `public/logo-if-esportes-dark.svg` — assinatura horizontal para fundo escuro.
+- `src/components/Brand.tsx` — componente React da marca (alterna entre a assinatura clara e a escura).
+- `public/logo-if-esportes.svg` — assinatura horizontal clara (wordmark verde).
+- `public/logo-if-esportes-dark.svg` — assinatura horizontal para fundo escuro (wordmark branco).
+- `public/logo-if-esportes.png` / `logo-if-esportes-dark.png` — versões PNG transparentes.
 - `public/app-icon.svg` — ícone quadrado.
 - `public/favicon.svg` — favicon.
-- `public/logo-mark.png` — símbolo recortado (sem margem) para a UI e para o deck.
-- `docs/presentation/assets/logo-mark.png` — cópia usada no deck.
+- `public/logo-mark.png` — símbolo recortado, sem o wordmark.
+- `docs/presentation/assets/` — cópias usadas no deck.
 
 ---
 

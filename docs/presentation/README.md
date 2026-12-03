@@ -48,7 +48,7 @@ permite retomar de onde parou.
 
 - Tema derivado de `design/tokens.json`: verde `brand`, lima, `ink` e `paper`.
 - Tipografia **Archivo** (display) + **Inter** (texto).
-- Logo aplicado como lockup vertical: símbolo recortado (`docs/presentation/assets/logo-mark.png`) com o wordmark “ESPORTES” logo abaixo.
+- Logo aplicado como assinatura horizontal: `assets/logo-if-esportes.svg` no tema claro e `assets/logo-if-esportes-dark.svg` no escuro.
 - Transição entre slides com **Web Animations API** (fade + deslocamento horizontal) e
   entrada em cascata dos elementos (`.arrive` com atraso por `--i`).
 - `prefers-reduced-motion` desliga as animações.
