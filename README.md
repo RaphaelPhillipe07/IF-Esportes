@@ -109,6 +109,7 @@ npm run preview
 | `npm run build` | Typecheck + build de produção em `dist/` (com `404.html` para o Pages) |
 | `npm run preview` | Serve o build em `http://localhost:4173/IF-Esportes/` |
 | `npm run typecheck` | Verificação de tipos |
+| `npm run slides` | Serve o deck em `http://localhost:8100/index.html` |
 | `npm run infra:up` / `infra:down` | Sobe/derruba PostgreSQL e Mailpit (Docker) |
 | `npm run api:dev` / `api:test` | API em modo dev / testes da API |
 | `python scripts/generate-wireframes.py` | Regenera os 8 SVGs de referência dos wireframes |

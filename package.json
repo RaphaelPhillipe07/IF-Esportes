@@ -9,6 +9,7 @@
     "build": "tsc --noEmit && vite build && node scripts/pages-postbuild.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "slides": "python -m http.server 8100 --directory docs/presentation",
     "infra:up": "docker compose -f infra/docker-compose.yml up -d",
     "infra:down": "docker compose -f infra/docker-compose.yml down",
     "api:dev": "npm --prefix api run dev",
