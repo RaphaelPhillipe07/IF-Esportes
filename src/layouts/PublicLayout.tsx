@@ -16,6 +16,7 @@ import { cn } from '@/lib/cn'
 import { inicioPorPapel, useAuth } from '@/auth/AuthContext'
 import { Avatar, ButtonLink } from '@/components/ui'
 import { Logo, LogoMark } from '@/components/Brand'
+import { ThemeToggle } from '@/components/ThemeToggle'
 
 const navItems = [
   { label: 'Início', to: '/' },
@@ -87,6 +88,7 @@ export function PublicLayout() {
           </nav>
 
           <div className="hidden items-center gap-1.5 lg:flex">
+            <ThemeToggle />
             <Link
               to="/modalidades"
               aria-label="Buscar modalidades"
@@ -157,6 +159,10 @@ export function PublicLayout() {
                 </ButtonLink>
               </div>
             )}
+            <div className="mt-4 flex items-center justify-between rounded-lg border border-ink-200 px-3 py-1.5">
+              <span className="text-sm font-medium text-ink-700">Tema</span>
+              <ThemeToggle />
+            </div>
           </div>
         ) : null}
       </header>

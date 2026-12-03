@@ -199,6 +199,7 @@ scripts/
 ## Acessibilidade e responsividade
 
 - Layout de 360 px a 1920 px.
+- Tema claro e escuro com alternância no cabeçalho, persistência em `localStorage` e respeito a `prefers-color-scheme` na primeira visita.
 - Foco visível, labels, `aria-label` e navegação por teclado.
 - Contraste AA e status que não dependem só de cor.
 - `prefers-reduced-motion` respeitado.

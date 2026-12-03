@@ -16,6 +16,18 @@
     />
     <meta property="og:type" content="website" />
     <title>IF Esportes · Esporte IFAL</title>
+    <script>
+      // Aplica o tema antes do React para evitar flash de tela clara.
+      (() => {
+        try {
+          const salvo = localStorage.getItem('if-esportes-tema')
+          const escuro = salvo ? salvo === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches
+          if (escuro) document.documentElement.classList.add('dark')
+        } catch {
+          /* storage indisponível */
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

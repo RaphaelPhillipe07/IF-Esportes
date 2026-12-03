@@ -28,6 +28,7 @@ import { apiHabilitada } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { Avatar, Badge } from '@/components/ui'
 import { Logo } from '@/components/Brand'
+import { ThemeToggle } from '@/components/ThemeToggle'
 
 export type Role = 'aluno' | 'atletica' | 'admin'
 
@@ -171,6 +172,7 @@ export function AppShell({ role }: { role: Role }) {
                 <Search className="h-[18px] w-[18px]" aria-hidden />
                 <span className="hidden xl:inline">Buscar</span>
               </Link>
+              <ThemeToggle />
               <button
                 type="button"
                 aria-label="Notificações"

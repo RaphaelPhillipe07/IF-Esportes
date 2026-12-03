@@ -91,7 +91,7 @@ export function LineChart({
           </linearGradient>
         </defs>
         {[8, 18, 28, 38].map((y) => (
-          <line key={y} x1="0" y1={y} x2="100" y2={y} stroke="#E8EDEA" strokeWidth="0.3" strokeDasharray="1 1" vectorEffect="non-scaling-stroke" />
+          <line key={y} x1="0" y1={y} x2="100" y2={y} stroke="var(--chart-grid)" strokeWidth="0.3" strokeDasharray="1 1" vectorEffect="non-scaling-stroke" />
         ))}
         <polygon points={area} fill={`url(#area-${id})`} />
         <polyline
@@ -104,7 +104,7 @@ export function LineChart({
           vectorEffect="non-scaling-stroke"
         />
         {points.map((point) => (
-          <circle key={point.label} cx={point.x} cy={point.y} r="1.1" fill="#FFFFFF" stroke={stroke} strokeWidth="1.4" vectorEffect="non-scaling-stroke" />
+          <circle key={point.label} cx={point.x} cy={point.y} r="1.1" fill="var(--chart-point)" stroke={stroke} strokeWidth="1.4" vectorEffect="non-scaling-stroke" />
         ))}
       </svg>
       <div className="mt-1 flex justify-between text-[10px] text-ink-400">
@@ -140,7 +140,7 @@ export function Donut({
     <div className={cn('flex flex-col items-center', className)}>
       <div className="relative" style={{ width: size, height: size }}>
         <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
-          <circle cx="50" cy="50" r={radius} fill="none" stroke="#E8EDEA" strokeWidth="9" />
+          <circle cx="50" cy="50" r={radius} fill="none" stroke="var(--chart-grid)" strokeWidth="9" />
           <circle
             cx="50"
             cy="50"
@@ -193,8 +193,8 @@ export function Heatmap({
                   title={`${row} ${column}: ${value}%`}
                   className="flex h-7 items-center justify-center rounded-md text-[9px] font-semibold"
                   style={{
-                    backgroundColor: value === 0 ? '#F6F8F7' : `rgba(18, 122, 71, ${0.12 + (value / 100) * 0.8})`,
-                    color: value > 55 ? '#FFFFFF' : '#5B6B63',
+                    backgroundColor: value === 0 ? 'var(--chart-zero)' : `rgba(18, 122, 71, ${0.12 + (value / 100) * 0.8})`,
+                    color: value > 55 ? '#FFFFFF' : 'var(--chart-text)',
                   }}
                 >
                   {value === 0 ? '—' : value}

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { Badge } from '@/components/ui'
 import { Logo } from '@/components/Brand'
+import { ThemeToggle } from '@/components/ThemeToggle'
 import { asset } from '@/lib/assets'
 import {
   entrevistasDaTela,
@@ -127,6 +128,7 @@ export function Galeria() {
         <div className="container-page flex h-16 items-center justify-between gap-4">
           <Logo />
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             <Badge tone="green">{totalTelas} telas</Badge>
             <Badge tone="outline">{wireframes.length} wireframes</Badge>
             <Link
