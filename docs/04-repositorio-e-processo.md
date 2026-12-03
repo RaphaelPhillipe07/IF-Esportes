@@ -11,11 +11,12 @@
 | Item | Situação |
 |---|---|
 | Repositório remoto | `origin` → `https://github.com/RaphaelPhillipe07/IF-Esportes.git` |
-| Branch estável | `main` — publicada automaticamente no GitHub Pages |
-| Branch de trabalho | `feat/entrega-03` — consolidada: API/banco, front integrado, apresentação, nova marca e dark mode (entra na `main` por Pull Request) |
+| Branch estável | `main` — recebe o merge da `feat/entrega-03` |
+| Branch publicada | `feat/entrega-02` — front/design mockado; dispara o GitHub Pages |
+| Branch completa | `feat/entrega-03` — API/banco, front integrado, apresentação, nova marca e dark mode (entra na `main` por Pull Request) |
 | Entrega atual | 27 telas navegáveis, 8 wireframes SVG, 58 RF aprovados (58/58 com tela), API REST com todos os módulos (73 testes) e front integrado |
 | CI | `.github/workflows/ci.yml` (front: typecheck + build + artefato · API: typecheck + testes com PostgreSQL + build) |
-| Deploy | `.github/workflows/deploy-pages.yml` (push na `main` → GitHub Pages) |
+| Deploy | `.github/workflows/deploy-pages.yml` (push na `feat/entrega-02` → GitHub Pages) |
 | Template de PR | `.github/pull_request_template.md` |
 
 O front funciona em dois modos: **protótipo** (dados de `src/data/mock.ts`, é o que o GitHub Pages publica) e **integrado** (com `VITE_API_URL`, consumindo a API de `api/`). Detalhes em [`05-backend-e-seguranca.md`](05-backend-e-seguranca.md).
@@ -114,8 +115,9 @@ npm run dev      # http://localhost:5173
 
 | Branch | Estado / uso |
 |---|---|
-| `main` | Versão estável; todo push dispara o deploy do Pages |
-| `feat/entrega-03` | Branch consolidada: API, front integrado, apresentação, nova marca e dark mode; entra na `main` por Pull Request |
+| `main` | Versão estável completa; recebe o merge da `feat/entrega-03` |
+| `feat/entrega-02` | Front/design mockado publicado no GitHub Pages |
+| `feat/entrega-03` | Branch completa: API, front integrado, apresentação, nova marca e dark mode; entra na `main` por Pull Request |
 | `feat/backend-api` | Histórico do backend: API, modelo de dados e front integrado |
 | `feat/presentation` | Histórico do front + apresentação + nova marca |
 | `feat/RF-03-inscricao` | Exemplo de nome: nova funcionalidade ligada a um RF |

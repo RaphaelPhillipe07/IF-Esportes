@@ -9,7 +9,7 @@
 
 ![Home do IF Esportes](docs/prints/home.png)
 
-*Home em 1440 px: hero, destaque de torneio ao vivo e indicadores do campus.*
+*Home em 1440 px no tema escuro: hero, destaque de torneio ao vivo e indicadores do campus.*
 
 ---
 
@@ -17,7 +17,7 @@
 
 - **GitHub:** [RaphaelPhillipe07/IF-Esportes](https://github.com/RaphaelPhillipe07/IF-Esportes)
 - **Site publicado:** [raphaelphillipe07.github.io/IF-Esportes](https://raphaelphillipe07.github.io/IF-Esportes/)
-- **Branches:** `feat/entrega-03` (consolidada: API/banco, front integrado, apresentação, nova marca e dark mode), `feat/backend-api` (histórico do backend) e `feat/presentation` (histórico do front/apresentação).
+- **Branches:** `feat/entrega-03` (versão completa: API/banco, front integrado, apresentação, nova marca e dark mode — será mergeada na `main`), `feat/entrega-02` (front/design mockado publicado no GitHub Pages) e `feat/backend-api` / `feat/presentation` (histórico).
 
 Processo completo — branches, commits, PR, CI/CD, issues e qualidade — em [`docs/04-repositorio-e-processo.md`](docs/04-repositorio-e-processo.md).
 
@@ -52,7 +52,7 @@ Uma plataforma web responsiva para centralizar modalidades, turmas, inscrições
 | Execução local (Docker Compose: PostgreSQL + Mailpit) | ✅ ver "Como rodar" |
 | Hospedagem da API e do banco | Fora do escopo: o sistema roda localmente; o front está no GitHub Pages em modo protótipo |
 
-Publicado em `https://raphaelphillipe07.github.io/IF-Esportes/` (deploy automático a cada push na `main`). Em desenvolvimento, `npm run dev` serve `http://localhost:5173`; o build de produção roda em `http://localhost:4173/IF-Esportes/` após `npm run build && npm run preview`. A entrega das telas fica em `/galeria`.
+Publicado em `https://raphaelphillipe07.github.io/IF-Esportes/` (deploy automático a cada push na `feat/entrega-02`, branch de front/design mockado). A `feat/entrega-03` é a versão completa e será mergeada na `main`. Em desenvolvimento, `npm run dev` serve `http://localhost:5173`; o build de produção roda em `http://localhost:4173/IF-Esportes/` após `npm run build && npm run preview`. A entrega das telas fica em `/galeria`.
 
 ---
 
