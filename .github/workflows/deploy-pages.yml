@@ -32,6 +32,11 @@ jobs:
 
       - name: Build (base /IF-Esportes/)
         run: npm run build
+        env:
+          # Variável do repositório (Settings > Secrets and variables > Actions > Variables).
+          # Vazia ou ausente: modo protótipo (dados mockados). Com a URL da API
+          # (ex.: https://if-esportes-api.onrender.com/api): modo integrado.
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
 
       - name: Configurar Pages
         uses: actions/configure-pages@v5

@@ -13,6 +13,9 @@ const schema = z.object({
   ACCESS_TOKEN_MINUTOS: z.coerce.number().int().positive().default(15),
   REFRESH_TOKEN_DIAS: z.coerce.number().int().positive().default(7),
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
+  // 'strict' quando front e API estão no mesmo domínio (dev, com o proxy do Vite).
+  // 'none' quando o front e a API ficam em domínios diferentes (ex.: GitHub Pages + Render).
+  COOKIE_SAMESITE: z.enum(['strict', 'lax', 'none']).default('strict'),
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().int().positive().default(1025),
   SMTP_USER: z.string().optional(),
@@ -28,4 +31,8 @@ if (!parsed.success) {
 }
 
 export const env = parsed.data
+
+if (env.COOKIE_SAMESITE === 'none' && env.NODE_ENV !== 'production') {
+  console.warn('COOKIE_SAMESITE=none exige HTTPS (cookie secure); use apenas com NODE_ENV=production.')
+}
 export const emProducao = env.NODE_ENV === 'production'
