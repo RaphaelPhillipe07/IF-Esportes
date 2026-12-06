@@ -42,6 +42,10 @@ npm run dev                   # http://localhost:5173 (proxy /api → :3000)
 
 E-mails com o código OTP: **http://localhost:8025** (Mailpit).
 
+### Produção
+
+A API está publicada em **https://if-esportes-api.onrender.com/api** (Render, com banco no Neon). Configuração, variáveis (`COOKIE_SAMESITE`, `BREVO_API_KEY` etc.) e passo a passo em [`docs/10-hospedagem.md`](../docs/10-hospedagem.md). O seed apaga tudo antes de recriar: **não rode `db:seed` contra o banco de produção** depois que houver uso real.
+
 ### Contas de demonstração (senha `Esportes@2026`)
 
 | E-mail | Papel | Para demonstrar |

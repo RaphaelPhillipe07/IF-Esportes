@@ -57,14 +57,15 @@ Legenda de status usada na seção 2:
 
 O TAP prevê dumps automáticos com `pg_dump` e versionamento em nuvem. Na prática:
 
-- a API e o banco rodam **apenas localmente** (Docker Compose). O próprio README classifica
-  “Hospedagem da API e do banco” como **fora do escopo** desta entrega;
-- sem servidor de produção, não há rotina agendada de dump nem destino de nuvem para versioná-lo;
+- desde 06/12/2026, a API roda no Render e o banco no Neon, no plano gratuito (`docs/10`). O Neon
+  guarda um histórico curto que permite restaurar o banco a um ponto recente, mas isso não substitui
+  um backup versionado;
+- ainda não há rotina agendada de `pg_dump` nem destino de nuvem para versioná-lo;
 - migrations e seed garantem **reprodutibilidade do ambiente de demonstração**, mas **não
   substituem backup** do histórico real de inscrições.
 
-**Justificativa:** a mitigação pressupõe implantação em servidor, etapa que não faz parte do
-escopo acadêmico atual. O risco permanece aberto e está registrado como pendência no
+**Justificativa:** a publicação foi feita para a demonstração, com dados fictícios do seed;
+o backup agendado não fez parte dessa etapa. O risco permanece aberto e está registrado como pendência no
 `docs/04` §14 (item 8). Antes de qualquer uso real, é necessário criar o script de dump,
 o agendamento, o destino criptografado e um teste de restauração.
 

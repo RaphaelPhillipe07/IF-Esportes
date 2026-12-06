@@ -16,8 +16,9 @@
 ## Repositório
 
 - **GitHub:** [RaphaelPhillipe07/IF-Esportes](https://github.com/RaphaelPhillipe07/IF-Esportes)
-- **Site publicado:** [raphaelphillipe07.github.io/IF-Esportes](https://raphaelphillipe07.github.io/IF-Esportes/)
-- **Branches:** `feat/entrega-03` (versão completa: API/banco, front integrado, apresentação, nova marca e dark mode — será mergeada na `main`), `feat/entrega-02` (front/design mockado publicado no GitHub Pages) e `feat/backend-api` / `feat/presentation` (histórico).
+- **Site publicado:** [if-esportes.onrender.com](https://if-esportes.onrender.com) — versão completa, com API e banco na nuvem (Render + Neon + Brevo, custo zero). Detalhes em [`docs/10-hospedagem.md`](docs/10-hospedagem.md).
+- **API:** [if-esportes-api.onrender.com/api](https://if-esportes-api.onrender.com/api/saude) · **Espelho:** [raphaelphillipe07.github.io/IF-Esportes](https://raphaelphillipe07.github.io/IF-Esportes/) (GitHub Pages, também ligado à API)
+- **Branches:** `main` (estável e publicada; recebeu a `feat/entrega-03` e o deploy em nuvem), `feat/entrega-02` (front/design mockado) e `feat/backend-api` / `feat/presentation` (histórico).
 
 Processo completo — branches, commits, PR, CI/CD, issues e qualidade — em [`docs/04-repositorio-e-processo.md`](docs/04-repositorio-e-processo.md).
 
@@ -44,6 +45,7 @@ Uma plataforma web responsiva para centralizar modalidades, turmas, inscrições
 | 58 RF aprovados mapeados em tela | ✅ 58/58 atendidos |
 | Requisitos refinados | ✅ documentados |
 | CI + deploy no GitHub Pages | ✅ ativos (`.github/workflows/`) |
+| Publicação em nuvem (front e API no Render, banco no Neon, e-mail pelo Brevo) | ✅ [if-esportes.onrender.com](https://if-esportes.onrender.com) · [`docs/10`](docs/10-hospedagem.md) |
 | Backend/API — todos os módulos (auth, inscrições, presença, torneios, passaporte, notícias, relatórios, espaços, loja) | ✅ [`api/`](api/README.md) · 73 testes |
 | Front em modo integrado (todas as telas com dados reais) | ✅ com `VITE_API_URL` |
 | Tema claro/escuro (toggle + persistência) | ✅ em todas as áreas |
@@ -51,9 +53,9 @@ Uma plataforma web responsiva para centralizar modalidades, turmas, inscrições
 | Modelo de dados (MER, 23 tabelas) | ✅ [`docs/06-modelo-de-dados.md`](docs/06-modelo-de-dados.md) |
 | Execução local (Docker Compose: PostgreSQL + Mailpit) | ✅ ver "Como rodar" |
 | Auditoria de segurança (QA de rotas, sessão e infra) | ✅ [`docs/qa/relatorio-seguranca-2026-12-03.md`](docs/qa/relatorio-seguranca-2026-12-03.md) |
-| Hospedagem da API e do banco | Fora do escopo: o sistema roda localmente; o front está no GitHub Pages em modo protótipo |
+| Backup agendado do banco (`pg_dump`) | ⏳ pendente (`docs/08` R-01) |
 
-Publicado em `https://raphaelphillipe07.github.io/IF-Esportes/` (deploy automático a cada push na `feat/entrega-02`, branch de front/design mockado). A `feat/entrega-03` é a versão completa e será mergeada na `main`. Em desenvolvimento, `npm run dev` serve `http://localhost:5173`; o build de produção roda em `http://localhost:4173/IF-Esportes/` após `npm run build && npm run preview`. A entrega das telas fica em `/galeria`.
+Publicado em `https://if-esportes.onrender.com` (deploy automático a cada merge na `main`), com a API em `https://if-esportes-api.onrender.com/api` e o banco PostgreSQL no Neon. O espelho `https://raphaelphillipe07.github.io/IF-Esportes/` usa a mesma API; sem a variável `VITE_API_URL` no Actions, ele volta ao modo protótipo. A API gratuita "dorme" após 15 min sem uso: o primeiro acesso pode levar ~50 s. Em desenvolvimento, `npm run dev` serve `http://localhost:5173`; o build de produção roda em `http://localhost:4173/IF-Esportes/` após `npm run build && npm run preview`. A entrega das telas fica em `/galeria`.
 
 ---
 
@@ -101,6 +103,8 @@ Para o build de produção:
 npm run build
 npm run preview
 ```
+
+Para publicar ou reproduzir o ambiente de nuvem (Render, Neon e Brevo), siga [`docs/10-hospedagem.md`](docs/10-hospedagem.md).
 
 ### Scripts
 
@@ -165,6 +169,7 @@ Galeria com todas as telas: `/galeria`. Essa galeria é a **entrega oficial das 
 - [Deck da apresentação](docs/presentation/index.html) — slides navegáveis do TAP e da demonstração.
 - [Riscos e mitigações](docs/08-riscos.md) — matriz do TAP, aderência na prática, divergências justificadas e plano de ação.
 - [Roteiro do apresentador](docs/09-roteiro-apresentador.md) — runbook da gravação: ambiente, tempos, falas, demo e perguntas prováveis.
+- [Hospedagem em produção](docs/10-hospedagem.md) — Render (front e API), Neon (banco) e Brevo (e-mail): endereços, configuração, reprodução e solução de problemas.
 - [Auditoria de segurança](docs/qa/relatorio-seguranca-2026-12-03.md) — matriz rota × perfil, achados por severidade (OWASP) e plano de correção.
 - [Validação com usuários](docs/validacao/README.md) — ficha de sessão e roteiro de testes.
 - [Créditos das imagens](docs/creditos-imagens.md).
@@ -223,7 +228,7 @@ scripts/
 4. ~~Modelar o MER e iniciar o backend.~~ ✅ (`api/`, `docs/06`)
 5. ~~Levar os demais módulos à API.~~ ✅ Pendências menores em `docs/06` §4 (papel professor, amistosos externos, link público do passaporte, upload de arquivos).
 6. Adicionar lint e testes E2E (Playwright) no CI; os testes da API já rodam no CI.
-7. Executar a API e o banco localmente (Docker Compose) na demonstração e homologar com a Coordenação; a hospedagem em produção fica a critério do IFAL.
+7. ~~Publicar a API e o banco.~~ ✅ Render + Neon + Brevo, custo zero (`docs/10`). Falta homologar com a Coordenação e configurar backup agendado (`docs/08` R-01).
 8. Apresentação (roteiro em `docs/07` e deck em `docs/presentation/index.html`).
 
 ---
