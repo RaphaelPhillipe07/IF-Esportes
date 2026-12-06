@@ -6,8 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 IF Esportes is an academic sports and athletics management platform for IFAL Campus Maceió. It has two parts:
 
-- **Front end** (repo root): React 19 + TypeScript + Vite 6 + Tailwind 3.4 + React Router 7. It is deployed to GitHub Pages.
-- **API** (`api/`): Node 22 + TypeScript + Express 5 + Prisma 7 + PostgreSQL 17. It is a standalone npm package with its own `package.json` and `node_modules`.
+- **Front end** (repo root): React 19 + TypeScript + Vite 6 + Tailwind 3.4 + React Router 7. It is deployed to Render (Static Site, https://if-esportes.onrender.com) and mirrored on GitHub Pages.
+- **API** (`api/`): Node 22 + TypeScript + Express 5 + Prisma 7 + PostgreSQL 17. It is a standalone npm package with its own `package.json` and `node_modules`. It is deployed to Render (Web Service) with the database on Neon and e-mail through Brevo; see `docs/10-hospedagem.md`.
 
 The UI, docs, identifiers and commit messages are in Brazilian Portuguese. Keep that language for any new UI text, docs, code identifiers and commits.
 
@@ -40,7 +40,7 @@ The front end has no linter and no tests. CI (`.github/workflows/ci.yml`) runs t
 
 - **Two front-end modes** (`src/lib/api.ts`, `apiHabilitada`):
   - With `VITE_API_URL` set (`.env`), the app runs in "integrated" mode and every screen uses the API. The `/app`, `/gestao` and `/admin` route groups are wrapped in `RotaProtegida`, which checks the user's role.
-  - Without it, the app runs in "prototype" mode: everything comes from `src/data/mock.ts`, and this is what GitHub Pages ships.
+  - Without it, the app runs in "prototype" mode: everything comes from `src/data/mock.ts`. Both published builds set it (Render: `/api`; Pages: the repository variable `VITE_API_URL`).
   - **Every change to an integrated screen must keep prototype mode working.**
   - Pattern: the screen file exports a wrapper `X()` that returns `<XIntegrado />` when `apiHabilitada`, else the untouched `XPrototipo` (for example `Presenca.tsx` + `PresencaIntegrada.tsx`).
   - Some screens are integrated-only (Chamada, Publicações, Usuários). Their nav items carry `integrado: true` in `AppShell` and are hidden in prototype mode.
@@ -66,7 +66,7 @@ The front end has no linter and no tests. CI (`.github/workflows/ci.yml`) runs t
   - The init migration has hand-written SQL (partial unique index, CHECK constraints) that Prisma doesn't model. Keep it when adding migrations.
 - **Auditing**: significant actions call `registrarLog` (`lib/auditoria.ts`). Never put passwords, tokens, OTPs or CPF in `detalhes`.
 - **Traceability** (`src/data/rastreabilidade.ts`): this file is the single source of truth for `/galeria`, which is the official screen deliverable. It maps screens to RF/RN codes, interviews and validations, and mirrors `docs/01-requisitos.md` and `docs/validacao/roteiro-testes.txt`. Update it whenever a screen or requirement changes.
-- **GitHub Pages base path**: production `base` is `/IF-Esportes/`. Reference files in `public/` through `asset()` (`src/lib/assets.ts`), never with hard-coded `/images/...`. `?capture=1` hides the floating gallery badge.
+- **Base path**: production `base` is `BASE_PATH` or, by default, `/IF-Esportes/` (GitHub Pages); the Render build sets `BASE_PATH=/`. Reference files in `public/` through `asset()` (`src/lib/assets.ts`), never with hard-coded `/images/...`. `?capture=1` hides the floating gallery badge.
 - **Docs**: `docs/05-backend-e-seguranca.md` covers the API, auth and security; `docs/06-modelo-de-dados.md` has the ER model; `docs/07-roteiro-apresentacao.md` is the presentation script. Update them when auth, schema or enrollment behaviour changes.
 
 ## Conventions (from `docs/04-repositorio-e-processo.md` and the PR template)

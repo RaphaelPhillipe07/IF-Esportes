@@ -1,8 +1,8 @@
 # Repositório, processo e qualidade
 
 **Projeto:** IF Esportes · **Repositório:** [`RaphaelPhillipe07/IF-Esportes`](https://github.com/RaphaelPhillipe07/IF-Esportes)
-**Site publicado:** [`raphaelphillipe07.github.io/IF-Esportes`](https://raphaelphillipe07.github.io/IF-Esportes/)
-**Versão:** 2.0 · 28/11/2026
+**Site publicado:** [`if-esportes.onrender.com`](https://if-esportes.onrender.com) · espelho: [`raphaelphillipe07.github.io/IF-Esportes`](https://raphaelphillipe07.github.io/IF-Esportes/)
+**Versão:** 2.1 · 06/12/2026
 
 ---
 
@@ -11,15 +11,14 @@
 | Item | Situação |
 |---|---|
 | Repositório remoto | `origin` → `https://github.com/RaphaelPhillipe07/IF-Esportes.git` |
-| Branch estável | `main` — recebe o merge da `feat/entrega-03` |
-| Branch publicada | `feat/entrega-02` — front/design mockado; dispara o GitHub Pages |
-| Branch completa | `feat/entrega-03` — API/banco, front integrado, apresentação, nova marca e dark mode (entra na `main` por Pull Request) |
+| Branch estável e publicada | `main` — recebeu a `feat/entrega-03` (PR #1) e o deploy em nuvem (PRs #2 e #3); cada merge publica no Render e no GitHub Pages |
+| Branches históricas | `feat/entrega-02` (front/design mockado) e `feat/entrega-03` (versão completa, já mergeada) |
 | Entrega atual | 27 telas navegáveis, 8 wireframes SVG, 58 RF aprovados (58/58 com tela), API REST com todos os módulos (73 testes) e front integrado |
 | CI | `.github/workflows/ci.yml` (front: typecheck + build + artefato · API: typecheck + testes com PostgreSQL + build) |
-| Deploy | `.github/workflows/deploy-pages.yml` (push na `feat/entrega-02` → GitHub Pages) |
+| Deploy | Render (front: Static Site; API: Web Service) a cada push na `main`; `.github/workflows/deploy-pages.yml` publica o espelho no GitHub Pages. Ver [`10-hospedagem.md`](10-hospedagem.md) |
 | Template de PR | `.github/pull_request_template.md` |
 
-O front funciona em dois modos: **protótipo** (dados de `src/data/mock.ts`, é o que o GitHub Pages publica) e **integrado** (com `VITE_API_URL`, consumindo a API de `api/`). Detalhes em [`05-backend-e-seguranca.md`](05-backend-e-seguranca.md).
+O front funciona em dois modos: **protótipo** (dados de `src/data/mock.ts`, sem `VITE_API_URL`) e **integrado** (com `VITE_API_URL`, consumindo a API de `api/`). O site publicado roda no modo integrado. Detalhes em [`05-backend-e-seguranca.md`](05-backend-e-seguranca.md).
 
 ---
 
@@ -224,6 +223,11 @@ O `npm run build` roda `scripts/pages-postbuild.mjs`, que gera `dist/404.html` (
 1. **Settings → Pages → Source:** *GitHub Actions*.
 2. **Settings → Branches:** proteja `main` exigindo PR + status check do CI.
 3. Se o repositório mudar de nome, ajuste `PAGES_BASE` em `vite.config.ts`.
+4. **Settings → Secrets and variables → Actions → Variables:** `VITE_API_URL` = `https://if-esportes-api.onrender.com/api` liga o Pages à API. Sem ela, o build sai no modo protótipo.
+
+### Deploy no Render
+
+O Render acompanha a `main` e publica sozinho: o Static Site `if-esportes` (build com `BASE_PATH=/` e `VITE_API_URL=/api`) e o Web Service `if-esportes-api` (pasta `api/`, migrations no início). Configuração completa em [`10-hospedagem.md`](10-hospedagem.md).
 
 ### API — job `api` em `.github/workflows/ci.yml`
 
@@ -250,8 +254,10 @@ Próximos acréscimos ao CI:
 | Desenvolvimento | `http://localhost:5173` |
 | API (dev) | `http://localhost:3000/api` (o Vite faz proxy de `/api`) |
 | E-mails de dev (Mailpit) | `http://localhost:8025` |
-| Preview do build | `http://localhost:4173/IF-Esportes/` |
-| Produção | `https://raphaelphillipe07.github.io/IF-Esportes/` (modo protótipo) |
+| Preview do build | `http://localhost:4173/IF-Esportes/` (ou `http://localhost:4173` com `BASE_PATH=/`) |
+| Produção (site) | `https://if-esportes.onrender.com` (Render Static Site, modo integrado) |
+| Produção (API) | `https://if-esportes-api.onrender.com/api` (Render Web Service + Neon) |
+| Espelho | `https://raphaelphillipe07.github.io/IF-Esportes/` (GitHub Pages, ligado à mesma API) |
 
 Crie `.env` a partir de `.env.example` (nunca commite o `.env` real):
 
@@ -338,7 +344,8 @@ Regra prática: toda alteração de tela ou de requisito passa por `rastreabilid
 | Nov | Deploy no GitHub Pages | ✅ |
 | Nov–Dez | VALIDAÇÃO dos fluxos e ajustes apontados | 🔄 |
 | Nov | MER e backend completo (todos os módulos) + front integrado | ✅ |
-| Dez | QA, execução local para a demonstração e apresentação | ⏳ |
+| Dez | Publicação em nuvem com custo zero (Render + Neon + Brevo) | ✅ |
+| Dez | QA e apresentação | ⏳ |
 
 ---
 
@@ -355,9 +362,10 @@ Regra prática: toda alteração de tela ou de requisito passa por `rastreabilid
 
 1. Revisar as 27 telas com a equipe e a coordenação pela galeria.
 2. Registrar a validação em `docs/validacao/` e aplicar os ajustes.
-3. Merge de `feat/entrega-03` na `main` por Pull Request, após revisão e CI verde.
+3. ~~Merge de `feat/entrega-03` na `main` por Pull Request, após revisão e CI verde.~~ ✅ (PR #1)
 4. Adicionar ESLint + Prettier ao CI e testes no front; os testes da API (Vitest + Supertest) já rodam no CI.
 5. ~~Modelar o MER e criar as migrations.~~ ✅ (`api/prisma`, `docs/06`)
 6. ~~Implementar autenticação com OTP e RBAC.~~ ✅ (`docs/05`)
 7. ~~Trocar os dados mockados por uma API real.~~ ✅ (modo integrado com `VITE_API_URL`)
 8. Adicionar testes E2E dos fluxos críticos e configurar backup.
+9. ~~Publicar a API e o banco.~~ ✅ (`docs/10-hospedagem.md`)

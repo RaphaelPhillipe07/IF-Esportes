@@ -20,7 +20,7 @@ Como rodar: [`api/README.md`](../api/README.md). Modelo de dados: [`06-modelo-de
 | Senhas | **Argon2id** (`argon2`) | Recomendado pela OWASP e exigido pelo RNF-03 ("Argon2id/BCrypt"). |
 | Tokens | **JWT** (`jsonwebtoken`) + refresh token opaco | Atende o RNF-03 ("JWT") e o doc 04, §11 ("JWT com expiração curta e refresh token"). |
 | Segurança HTTP | `helmet`, `cors`, `express-rate-limit`, `cookie-parser` | Cabeçalhos seguros, CORS restrito, rate limit no login/OTP e leitura do cookie httpOnly. |
-| E-mail | `nodemailer` + **Mailpit** (dev) | O OTP é enviado por SMTP. Em dev, o Mailpit captura os e-mails em `http://localhost:8025` (nada sai da máquina). |
+| E-mail | `nodemailer` + **Mailpit** (dev) · **Brevo** (produção) | Em dev, o OTP vai por SMTP para o Mailpit (`http://localhost:8025`, nada sai da máquina). Em produção, com `BREVO_API_KEY`, sai pela API HTTP do Brevo, porque o plano gratuito do Render bloqueia as portas SMTP (`docs/10`). |
 | Testes | **Vitest + Supertest** | Ferramentas sugeridas no doc 04, §10. Testes de integração batem na API real com um banco de teste. |
 | Infra local | **Docker Compose** (`infra/`) | O mesmo Postgres e SMTP para toda a equipe, com um comando. |
 
@@ -107,7 +107,7 @@ Logout     POST /auth/logout ─► sessão revogada no banco + cookie apagado
 |---|---|---|
 | Senha | Em lugar nenhum. O banco guarda só o hash Argon2id (`usuarios.senha_hash`). | Mesmo com vazamento do banco, a senha não é recuperável. |
 | Token de acesso (JWT) | **Memória do JavaScript** (variável em `src/lib/api.ts`), enviado no header `Authorization`. | `localStorage`/`sessionStorage` podem ser lidos por qualquer script injetado (XSS). Em memória, o token some ao fechar a aba. |
-| Refresh token | **Cookie** `ife_refresh` com `HttpOnly`, `SameSite=Strict`, `Path=/api/auth` e `Secure` em produção. No banco, só o SHA-256 (`sessoes.token_hash`). | O JS da página não consegue ler o cookie. Ele só vai para as rotas de sessão e nunca é enviado a partir de outros sites. |
+| Refresh token | **Cookie** `ife_refresh` com `HttpOnly`, `SameSite` configurável por `COOKIE_SAMESITE` (padrão `Strict`; `None` só quando front e API ficam em domínios diferentes, como no espelho do GitHub Pages), `Path=/api/auth` e `Secure` em produção. No banco, só o SHA-256 (`sessoes.token_hash`). | O JS da página não consegue ler o cookie. Ele só vai para as rotas de sessão e nunca é enviado a partir de outros sites. |
 | Segredo do JWT | Variável de ambiente `JWT_SECRET` (mínimo de 32 caracteres, validado na inicialização), fora do Git. | `.env` está no `.gitignore`; o CI usa um segredo próprio. |
 
 **Ao recarregar a página**, o token em memória se perde. O `AuthProvider` chama `/auth/refresh` ao abrir o app, e o cookie restaura a sessão sem pedir a senha de novo.
@@ -184,7 +184,8 @@ Há duas camadas de controle:
 - O processamento de prazos (promoção da fila que expira) é "preguiçoso", executado na próxima operação da turma; em produção, um agendador (cron) deixaria os e-mails pontuais.
 - Anexos de notícias e atestados são links; não há upload de arquivos.
 - Ao trocar o papel de alguém, o JWT antigo continua válido por até 15 min (as sessões já são revogadas na hora).
-- HTTPS é responsabilidade do servidor de produção (proxy reverso). Em dev, tudo roda em `http://localhost`.
+- HTTPS é responsabilidade do servidor de produção (proxy reverso). Em produção, o Render serve front e API em HTTPS; em dev, tudo roda em `http://localhost`.
+- No site oficial (`if-esportes.onrender.com`), o `/api` é reescrito para a API, então front e API ficam na mesma origem e o cookie é *first-party*. No espelho do Pages, o cookie é de terceiros (`SameSite=None`) e o Safari o bloqueia.
 - O `npm audit` aponta um ReDoS na biblioteca `effect`, usada **só pelo CLI do Prisma** (dependência de desenvolvimento, não roda na API).
 
 ---

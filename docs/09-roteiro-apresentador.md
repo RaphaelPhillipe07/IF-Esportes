@@ -245,8 +245,9 @@ Abra `docs/06-modelo-de-dados.md` ou o Prisma Studio e explique:
 | Por que Argon2id? | Recomendação OWASP; memory-hard, com salt e parâmetros de custo. |
 | Como a autorização funciona? | `autenticar` valida JWT; `autorizar(...papeis)` checa o papel no servidor; front é só UX; 401/403. |
 | Como evitam vaga duplicada/overbooking? | Transação com `FOR UPDATE`, índice único parcial para inscrição viva e testes de concorrência. |
-| O que é mock e o que é real? | No modo integrado (`VITE_API_URL`) tudo usa API/PostgreSQL; o GitHub Pages publica o modo protótipo/mock. |
-| O que falta? | Backup/restore, validação com usuários, hospedagem da API, upload de arquivos e alguns itens fora do escopo (`docs/06` §4). |
+| O que é mock e o que é real? | No modo integrado (`VITE_API_URL`) tudo usa API/PostgreSQL. O site publicado (`if-esportes.onrender.com`) roda nesse modo; sem `VITE_API_URL`, o app volta ao protótipo/mock. |
+| Onde está hospedado? | Front e API no Render, banco PostgreSQL no Neon e e-mail pelo Brevo, todos no plano gratuito (`docs/10`). |
+| O que falta? | Backup agendado, validação com usuários, upload de arquivos e alguns itens fora do escopo (`docs/06` §4). |
 | Como tratam LGPD? | Consentimento versionado, minimização, RBAC, sem CPF em listagens, exportação anonimizável e logs sem dados sensíveis. |
 | Como sabem que funciona? | 73 testes Vitest/Supertest, CI com PostgreSQL, typecheck e build. |
 
