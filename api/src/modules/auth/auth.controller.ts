@@ -1,5 +1,5 @@
 import type { CookieOptions, Request, Response } from 'express'
-import { emProducao } from '../../config/env.js'
+import { emProducao, env } from '../../config/env.js'
 import * as authService from './auth.service.js'
 import {
   cadastroSchema,
@@ -14,7 +14,10 @@ import {
  * Cookie do refresh token:
  * - httpOnly: JavaScript da página não lê (protege contra roubo via XSS);
  * - secure em produção: só trafega em HTTPS;
- * - sameSite strict: o navegador não envia em requisições de outros sites (CSRF);
+ * - sameSite (COOKIE_SAMESITE): 'strict' por padrão, o navegador não envia em
+ *   requisições de outros sites (CSRF). Em produção com front e API em domínios
+ *   diferentes (GitHub Pages + Render) precisa ser 'none' (sempre com secure),
+ *   e o CORS (CORS_ORIGIN + credentials) restringe quem lê as respostas;
  * - path /api/auth: só vai para as rotas de sessão, não para o resto da API.
  */
 export const COOKIE_REFRESH = 'ife_refresh'
@@ -22,7 +25,7 @@ export const COOKIE_REFRESH = 'ife_refresh'
 const opcoesCookie: CookieOptions = {
   httpOnly: true,
   secure: emProducao,
-  sameSite: 'strict',
+  sameSite: env.COOKIE_SAMESITE,
   path: '/api/auth',
 }
 
