@@ -21,6 +21,8 @@ const schema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   SMTP_FROM: z.string().default('IF Esportes <no-reply@ifal.edu.br>'),
+  // Chave da API HTTP do Brevo. Se definida, substitui o SMTP (ver lib/email.ts).
+  BREVO_API_KEY: z.string().optional(),
 })
 
 const parsed = schema.safeParse(process.env)
